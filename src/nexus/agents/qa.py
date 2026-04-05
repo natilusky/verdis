@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import structlog
@@ -13,6 +12,8 @@ from nexus.agents.secops import _extract_json_array, _strip_llm_wrapping
 from nexus.models.finding import Finding
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from nexus.llm.inference import InferenceEngine
 
 logger = structlog.get_logger(__name__)

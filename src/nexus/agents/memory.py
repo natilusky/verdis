@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import structlog
@@ -50,13 +50,15 @@ class MemoryManager:
         Returns:
             The memory record ID.
         """
-        content = json.dumps({
-            "agent_name": agent_name,
-            "findings_count": len(findings),
-            "severities": [f.severity for f in findings],
-            "rule_ids": list({f.rule_id for f in findings}),
-            "files": list({f.file_path for f in findings}),
-        })
+        content = json.dumps(
+            {
+                "agent_name": agent_name,
+                "findings_count": len(findings),
+                "severities": [f.severity for f in findings],
+                "rule_ids": list({f.rule_id for f in findings}),
+                "files": list({f.file_path for f in findings}),
+            }
+        )
 
         memory_id = await self._episodic.save(
             agent_name=agent_name,
@@ -108,14 +110,14 @@ class MemoryManager:
         Returns:
             Number of evicted memories.
         """
-        cutoff = datetime.now(tz=timezone.utc) - timedelta(days=self.max_age_days)
+        cutoff = datetime.now(tz=UTC) - timedelta(days=self.max_age_days)
         memories = await self._episodic.get_by_session(session_id)
 
         evicted = 0
         for mem in memories:
             created = datetime.fromisoformat(mem["created_at"])
             if created.tzinfo is None:
-                created = created.replace(tzinfo=timezone.utc)
+                created = created.replace(tzinfo=UTC)
             if created < cutoff:
                 await self._episodic.delete(mem["id"])
                 evicted += 1

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import structlog
 
-from nexus.models.finding import Finding
+if TYPE_CHECKING:
+    from nexus.models.finding import Finding
 
 logger = structlog.get_logger(__name__)
 

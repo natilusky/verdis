@@ -9,7 +9,6 @@ import structlog
 
 if TYPE_CHECKING:
     from nexus.agents.crew import NexusCrew
-    from nexus.agents.runner import AgentContext
     from nexus.db.repos.sqlite_store import SQLiteFindingsStore
     from nexus.models.finding import Finding
 
@@ -113,7 +112,9 @@ class AnalysisWorkflow:
                 for f in state.findings
             ]
             saved = await self._findings_store.save_findings(
-                state.project_id, state.session_id, finding_dicts,
+                state.project_id,
+                state.session_id,
+                finding_dicts,
             )
             logger.info("workflow_findings_persisted", saved=saved)
         except Exception as e:

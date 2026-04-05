@@ -70,7 +70,7 @@ class NexusCrew:
         tasks = [self._run_agent(agent, context) for agent in self.agents]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
-        for agent, result in zip(self.agents, results):
+        for agent, result in zip(self.agents, results, strict=False):
             if isinstance(result, Exception):
                 logger.warning(
                     "agent_failed",

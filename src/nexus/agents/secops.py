@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import structlog
@@ -13,6 +12,8 @@ from nexus.agents.runner import AgentContext, AgentRunner
 from nexus.models.finding import Finding
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from nexus.llm.inference import InferenceEngine
 
 logger = structlog.get_logger(__name__)
