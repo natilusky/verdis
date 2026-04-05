@@ -63,3 +63,72 @@ def test_agent_context_fields() -> None:
     )
     assert ctx.file_path == "app.py"
     assert ctx.search_results == []
+
+
+import json
+from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock
+
+
+@pytest.mark.asyncio
+async def test_cto_agent_produces_findings() -> None:
+    """CTO agent parses LLM response into Finding objects."""
+    from nexus.agents.cto import CTOAdvisor
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = json.dumps([
+        {
+            "file_path": "app.py",
+            "line_start": 10,
+            "line_end": 15,
+            "severity": "MEDIUM",
+            "confidence": "Likely",
+            "title": "Missing input validation",
+            "description": "User input not validated.",
+            "evidence": "x = input()",
+            "suggestion": "Add validation.",
+            "rule_id": "ARCH001",
+        }
+    ])
+    mock_response.tokens_per_second = 42.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=Path("prompts"))
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = input()",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    findings = await agent.run(ctx)
+
+    assert len(findings) == 1
+    assert findings[0].agent_name == "cto"
+    assert findings[0].severity == "MEDIUM"
+    assert findings[0].rule_id == "ARCH001"
+    mock_inference.analyze.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_cto_agent_handles_empty_response() -> None:
+    """CTO agent returns empty list on invalid LLM response."""
+    from nexus.agents.cto import CTOAdvisor
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = "I cannot analyze this code."
+    mock_response.tokens_per_second = 0.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=Path("prompts"))
+    ctx = AgentContext(
+        file_path="app.py",
+        code="pass",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    findings = await agent.run(ctx)
+    assert findings == []
