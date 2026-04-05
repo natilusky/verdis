@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from nexus.models.finding import Finding
@@ -23,7 +23,7 @@ class AgentContext:
     language: str
     project_path: str
     session_id: str
-    search_results: list[Any] = field(default_factory=list)
+    search_results: list[object] = field(default_factory=lambda: [])
     project_context: str = ""
 
 

@@ -34,7 +34,7 @@ class DummyAgent(AgentRunner):
         ]
 
 
-@pytest.mark.asyncio
+@pytest.mark.asyncio()
 async def test_agent_runner_contract() -> None:
     """AgentRunner subclass produces Finding objects with agent metadata."""
     agent = DummyAgent()
@@ -42,7 +42,7 @@ async def test_agent_runner_contract() -> None:
         file_path="test.py",
         code="print('hello')",
         language="python",
-        project_path="/tmp/test",
+        project_path="/tmp/test",  # noqa: S108
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
