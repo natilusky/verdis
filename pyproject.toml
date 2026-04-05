@@ -1,0 +1,106 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nexus-ai"
+version = "0.0.0"
+description = "Local-first AI code analysis engine powered by Gemma 4"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.12"
+authors = [
+    {name = "Netanel"},
+]
+keywords = ["ai", "code-analysis", "local-first", "llm", "code-review"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+dependencies = [
+    # CLI
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    # LLM inference
+    "ollama>=0.4.0",
+    "litellm>=1.40.0",
+    # Database
+    "sqlalchemy[asyncio]>=2.0.30",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.13.0",
+    # Vector search
+    "sqlite-vec>=0.1.0",
+    # Embeddings
+    "sentence-transformers>=3.0.0",
+    # Agents
+    "crewai>=1.10.0",
+    "langgraph>=0.2.0",
+    # Validation
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "pydantic-ai>=0.1.0",
+    "outlines>=0.1.0",
+    # Resilience
+    "tenacity>=9.0.0",
+    "pybreaker>=1.2.0",
+    # Logging & observability
+    "structlog>=24.4.0",
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+    # Scheduling
+    "apscheduler>=3.10.0",
+    # System
+    "psutil>=6.0.0",
+    # Config
+    "tomli>=2.0.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+    "pytest-benchmark>=4.0.0",
+    "hypothesis>=6.100.0",
+    "ruff>=0.5.0",
+    "pyright>=1.1.370",
+    "pre-commit>=3.7.0",
+    "httpx>=0.27.0",
+]
+eval = [
+    "deepeval>=1.0.0",
+    "ragas>=0.2.0",
+]
+dashboard = [
+    "fastapi>=0.111.0",
+    "uvicorn>=0.30.0",
+    "pywebview>=5.0.0",
+]
+
+[project.scripts]
+nexus = "nexus.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+include = ["src"]
+exclude = ["migrations", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests requiring Ollama",
+    "unit: marks unit tests",
+    "eval: marks LLM evaluation tests",
+]
+addopts = "--strict-markers -ra"

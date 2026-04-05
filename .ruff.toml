@@ -1,0 +1,41 @@
+# NEXUS Ruff Configuration
+target-version = "py312"
+line-length = 100
+exclude = [
+    "migrations/",
+    "__pycache__/",
+    ".venv/",
+    "node_modules/",
+]
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "TCH",  # flake8-type-checking
+    "S",    # flake8-bandit (security)
+    "PERF", # Perflint (performance)
+    "C4",   # flake8-comprehensions
+    "RET",  # flake8-return
+    "PT",   # flake8-pytest-style
+]
+ignore = [
+    "S101",  # assert is fine in tests
+    "S603",  # subprocess calls are expected
+]
+
+[lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S106"]
+
+[lint.isort]
+known-first-party = ["nexus"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
