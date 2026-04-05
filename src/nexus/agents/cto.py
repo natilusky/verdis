@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import structlog
 
 from nexus.agents.runner import AgentContext, AgentRunner
+from nexus.agents.secops import _extract_json_array, _strip_llm_wrapping
 from nexus.models.finding import Finding
 
 if TYPE_CHECKING:
@@ -37,14 +38,16 @@ class CTOAdvisor(AgentRunner):
 
     @property
     def name(self) -> str:
+        """Short identifier for this agent."""
         return "cto"
 
     @property
     def role(self) -> str:
+        """Human-readable role description."""
         return "Chief Technology Officer Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
-        """Run CTO analysis on the given code context."""
+        """Analyze code for architecture, quality, and performance issues."""
         prompt = self._build_prompt(context)
 
         try:
@@ -65,36 +68,14 @@ class CTOAdvisor(AgentRunner):
 
     def _parse_findings(self, raw: str, file_path: str) -> list[Finding]:
         """Parse LLM JSON response into Finding objects."""
-        text = raw.strip()
-
-        # Strip <think> blocks (Qwen-style)
-        if "<think>" in text:
-            think_end = text.rfind("</think>")
-            if think_end != -1:
-                text = text[think_end + 8 :].strip()
-
-        # Strip markdown code blocks
-        if "```json" in text:
-            start = text.index("```json") + 7
-            end = text.index("```", start) if "```" in text[start:] else len(text)
-            text = text[start:end].strip()
-        elif "```" in text:
-            start = text.index("```") + 3
-            end = text.index("```", start) if "```" in text[start:] else len(text)
-            text = text[start:end].strip()
+        text = _strip_llm_wrapping(raw)
 
         try:
             data = json.loads(text)
         except json.JSONDecodeError:
-            bracket_start = text.find("[")
-            bracket_end = text.rfind("]")
-            if bracket_start != -1 and bracket_end != -1:
-                try:
-                    data = json.loads(text[bracket_start : bracket_end + 1])
-                except json.JSONDecodeError:
-                    logger.warning("cto_json_parse_failed", raw_len=len(raw))
-                    return []
-            else:
+            data = _extract_json_array(text)
+            if data is None:
+                logger.warning("cto_json_parse_failed", raw_len=len(raw))
                 return []
 
         if not isinstance(data, list):

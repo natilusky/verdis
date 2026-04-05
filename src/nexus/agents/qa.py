@@ -38,13 +38,16 @@ class QAAdvisor(AgentRunner):
 
     @property
     def name(self) -> str:
+        """Short identifier for this agent."""
         return "qa"
 
     @property
     def role(self) -> str:
+        """Human-readable role description."""
         return "Quality Assurance Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
+        """Analyze code for test coverage gaps and quality issues."""
         prompt = self._build_prompt(context)
 
         try:

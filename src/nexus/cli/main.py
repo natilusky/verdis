@@ -119,7 +119,7 @@ def review(
             "-m",
             help="Ollama model name to use.",
         ),
-    ] = "qwen2.5-coder:14b",
+    ] = "",
     output: Annotated[
         str,
         typer.Option(
@@ -186,6 +186,9 @@ async def _run_review(
     single_agent: bool = False,
 ) -> None:
     """Async implementation of the review command."""
+    global _cancel_requested  # noqa: PLW0603
+    _cancel_requested = False
+
     from nexus.db.engine import get_engine, get_session_factory, init_db
     from nexus.db.repos.project_repo import ProjectRepository
     from nexus.db.repos.session_repo import SessionRepository
@@ -207,7 +210,7 @@ async def _run_review(
 
     # --- LLM setup ---
     client = OllamaClient()
-    engine_llm = InferenceEngine(client, default_model=model)
+    engine_llm = InferenceEngine(client, default_model=model) if model else InferenceEngine(client)
 
     if not offline:
         console.print("[dim]Checking Ollama...[/dim]")
@@ -252,6 +255,10 @@ async def _run_review(
         elif name == "qa":
             from nexus.agents.qa import QAAdvisor
             active_agents.append(QAAdvisor(engine_llm, prompts_dir))
+
+    if not active_agents:
+        console.print("[bold red]Error:[/bold red] No agents selected. Use --agents cto,secops,qa")
+        raise typer.Exit(code=1)
 
     crew = NexusCrew(agents=active_agents)
     console.print(f"[dim]Agents: {', '.join(a.name for a in active_agents)}[/dim]")

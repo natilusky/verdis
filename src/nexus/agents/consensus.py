@@ -86,8 +86,8 @@ class ConsensusVoter:
 
     Algorithm:
     1. Group findings by (file, rule, line)
-    2. Count agent agreement per group
-    3. Mark findings with 2+ agents as consensus=True
+    2. Count distinct agents per group
+    3. Mark findings with 2+ distinct agents as consensus=True
     """
 
     def __init__(self, line_tolerance: int = 2) -> None:
@@ -103,8 +103,8 @@ class ConsensusVoter:
 
         for group in groups:
             merged = self._merger.merge_group(group)
-            agent_count = len(group)
-            has_consensus = agent_count >= 2
+            distinct_agents = len({f.agent_name for f in group})
+            has_consensus = distinct_agents >= 2
 
             merged = merged.model_copy(
                 update={"consensus": has_consensus},

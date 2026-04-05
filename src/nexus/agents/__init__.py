@@ -1,5 +1,7 @@
 """NEXUS multi-agent analysis framework."""
 
+from __future__ import annotations
+
 from nexus.agents.consensus import ConsensusVoter, FindingMerger
 from nexus.agents.crew import NexusCrew, parse_agent_names
 from nexus.agents.cto import CTOAdvisor

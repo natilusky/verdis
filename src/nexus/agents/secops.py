@@ -39,13 +39,16 @@ class SecOpsAdvisor(AgentRunner):
 
     @property
     def name(self) -> str:
+        """Short identifier for this agent."""
         return "secops"
 
     @property
     def role(self) -> str:
+        """Human-readable role description."""
         return "Security Operations Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
+        """Analyze code for security vulnerabilities and risks."""
         prompt = self._build_prompt(context)
 
         try:

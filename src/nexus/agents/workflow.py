@@ -1,4 +1,4 @@
-"""LangGraph-based analysis workflow for the multi-agent pipeline."""
+"""Analysis workflow for the multi-agent pipeline."""
 
 from __future__ import annotations
 
@@ -34,8 +34,8 @@ class WorkflowState:
 class AnalysisWorkflow:
     """Workflow: agents → consensus → persist.
 
-    Orchestrates the multi-agent analysis pipeline using
-    structured, observable execution with error routing.
+    Orchestrates the multi-agent analysis pipeline with
+    per-file error isolation and optional DB persistence.
     """
 
     def __init__(
@@ -81,8 +81,7 @@ class AnalysisWorkflow:
                 all_findings.extend(findings)
             except Exception as e:
                 logger.error("workflow_analyze_error", file=file_path, error=str(e))
-                state.error = f"Analysis failed: {e}"
-                return state
+                # Skip this file, continue with remaining files
 
         state.findings = all_findings
         return state
@@ -94,21 +93,7 @@ class AnalysisWorkflow:
 
         try:
             finding_dicts = [
-                {
-                    "file_path": f.file_path,
-                    "rule_id": f.rule_id,
-                    "severity": f.severity,
-                    "confidence": f.confidence,
-                    "title": f.title,
-                    "description": f.description,
-                    "evidence": f.evidence,
-                    "suggestion": f.suggestion,
-                    "agent_name": f.agent_name,
-                    "line_start": f.line_start,
-                    "line_end": f.line_end,
-                    "fingerprint": f.fingerprint(),
-                    "code_snippet": f.evidence,
-                }
+                {**f.to_dict(), "fingerprint": f.fingerprint()}
                 for f in state.findings
             ]
             saved = await self._findings_store.save_findings(

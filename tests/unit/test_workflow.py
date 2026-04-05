@@ -54,7 +54,7 @@ async def test_workflow_runs_full_pipeline() -> None:
 
 @pytest.mark.asyncio
 async def test_workflow_handles_crew_error() -> None:
-    """Workflow returns partial results when crew fails."""
+    """Workflow skips failed files and continues."""
     mock_crew = MagicMock()
     mock_crew.analyze = AsyncMock(side_effect=RuntimeError("LLM down"))
 
@@ -68,8 +68,9 @@ async def test_workflow_handles_crew_error() -> None:
     )
 
     result = await workflow.run(state)
+    # File error is logged and skipped, not fatal
     assert result.findings == []
-    assert result.error is not None
+    assert result.error is None
 
 
 @pytest.mark.asyncio
