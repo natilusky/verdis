@@ -63,17 +63,27 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.2.0",
-    "pytest-asyncio>=0.23.0",
+    "pytest-asyncio>=0.25.0",
     "pytest-cov>=5.0.0",
     "pytest-benchmark>=4.0.0",
     "hypothesis>=6.100.0",
+    # Parallel execution
+    "pytest-xdist>=3.5.0",
+    # Prevent hanging LLM tests
+    "pytest-timeout>=2.3.0",
+    # Detect order-dependent tests
+    "pytest-randomly>=3.16.0",
+    # Snapshot testing for output formatters
+    "syrupy>=4.7.0",
+    # Async HTTP mocking for Ollama client tests
+    "respx>=0.21.0",
     "ruff>=0.5.0",
     "pyright>=1.1.370",
     "pre-commit>=3.7.0",
     "httpx>=0.27.0",
 ]
 eval = [
-    "deepeval>=1.0.0",
+    "deepeval>=3.0.0",
     "ragas>=0.2.0",
 ]
 dashboard = [
@@ -96,11 +106,31 @@ exclude = ["migrations", "**/__pycache__"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+timeout = 30
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks integration tests requiring Ollama",
     "unit: marks unit tests",
     "eval: marks LLM evaluation tests",
+    "benchmark: marks performance benchmark tests",
 ]
-addopts = "--strict-markers -ra"
+addopts = "--strict-markers -ra -p randomly"
+
+[tool.coverage.run]
+source = ["src/nexus"]
+branch = true
+concurrency = ["thread", "greenlet"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.",
+]
+fail_under = 80
+
+[tool.hypothesis]
+max_examples = 100
+deadline = 500
