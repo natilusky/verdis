@@ -75,14 +75,14 @@ class TestDatabaseRecoveryInit:
         recovery = DatabaseRecovery(db_path)
 
         assert recovery.db_path == db_path
-        assert recovery._backup_dir == tmp_path / ".nexus-backups"
+        assert recovery._backup_dir == tmp_path / ".verdis-backups"
 
     def test_backup_dir_property(self, tmp_path: Path) -> None:
         """Test backup directory path."""
         db_path = tmp_path / "test.db"
         recovery = DatabaseRecovery(db_path)
 
-        assert ".nexus-backups" in str(recovery._backup_dir)
+        assert ".verdis-backups" in str(recovery._backup_dir)
 
 
 @pytest.mark.asyncio
@@ -168,8 +168,8 @@ class TestBackup:
         backup_path = await recovery.backup_database()
 
         assert backup_path.exists()
-        assert backup_path.parent.name == ".nexus-backups"
-        assert backup_path.name.startswith("nexus-backup-")
+        assert backup_path.parent.name == ".verdis-backups"
+        assert backup_path.name.startswith("verdis-backup-")
 
     async def test_backup_directory_created(self, tmp_path: Path) -> None:
         """Test that backup directory is created."""
@@ -358,5 +358,5 @@ class TestRecoveryIntegration:
         assert recovery._backup_dir.exists()
 
         # Count backup files
-        backups = list(recovery._backup_dir.glob("nexus-backup-*.db"))
+        backups = list(recovery._backup_dir.glob("verdis-backup-*.db"))
         assert len(backups) >= 2

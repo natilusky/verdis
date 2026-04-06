@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from verdis.agents.crew import NexusCrew
+from verdis.agents.crew import VerdisCrew
 from verdis.agents.cto import CTOAdvisor
 from verdis.agents.memory import MemoryManager
 from verdis.agents.qa import QAAdvisor
@@ -100,7 +100,7 @@ async def test_multi_agent_analysis_with_consensus() -> None:
     secops = SecOpsAdvisor(inference_engine=secops_inference, prompts_dir=prompts_dir)
     qa = QAAdvisor(inference_engine=qa_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto, secops, qa])
+    crew = VerdisCrew(agents=[cto, secops, qa])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -145,7 +145,7 @@ async def test_single_agent_mode() -> None:
     prompts_dir = Path("prompts")
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto])
+    crew = VerdisCrew(agents=[cto])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -209,7 +209,7 @@ async def test_two_agent_subset() -> None:
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
     secops = SecOpsAdvisor(inference_engine=secops_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto, secops])
+    crew = VerdisCrew(agents=[cto, secops])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -249,7 +249,7 @@ async def test_agent_failure_partial_results() -> None:
     failing_secops.name = "secops"
     failing_secops.run = AsyncMock(side_effect=RuntimeError("LLM timeout"))
 
-    crew = NexusCrew(agents=[cto, failing_secops, qa])
+    crew = VerdisCrew(agents=[cto, failing_secops, qa])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -283,7 +283,7 @@ async def test_workflow_with_mock_db() -> None:
     cto_inference = _mock_inference(_CTO_RESPONSE)
     prompts_dir = Path("prompts")
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
-    crew = NexusCrew(agents=[cto])
+    crew = VerdisCrew(agents=[cto])
 
     mock_store = AsyncMock()
     mock_store.save_findings = AsyncMock(return_value=2)

@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 async ORM models for NEXUS database.
+"""SQLAlchemy 2.0 async ORM models for Verdis database.
 
 All 13 tables for persisting findings, projects, sessions, memory,
 and configuration. Uses mapped_column style with type annotations.
@@ -87,7 +87,7 @@ class SessionStatus(str, enum.Enum):
 
 
 class Base(DeclarativeBase):
-    """Declarative base for all NEXUS ORM models."""
+    """Declarative base for all Verdis ORM models."""
 
 
 # ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ class Base(DeclarativeBase):
 
 
 class Project(Base):
-    """A project (directory) being analyzed by NEXUS."""
+    """A project (directory) being analyzed by Verdis."""
 
     __tablename__ = "projects"
 

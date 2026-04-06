@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import structlog
 
 if TYPE_CHECKING:
-    from verdis.agents.crew import NexusCrew
+    from verdis.agents.crew import VerdisCrew
     from verdis.db.repos.sqlite_store import SQLiteFindingsStore
     from verdis.models.finding import Finding
 
@@ -41,7 +41,7 @@ class AnalysisWorkflow:
 
     def __init__(
         self,
-        crew: NexusCrew,
+        crew: VerdisCrew,
         findings_store: SQLiteFindingsStore | None = None,
     ) -> None:
         self._crew = crew

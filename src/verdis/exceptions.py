@@ -1,8 +1,8 @@
-"""Comprehensive error hierarchy for NEXUS with structured context."""
+"""Comprehensive error hierarchy for Verdis with structured context."""
 from __future__ import annotations
 
 __all__ = [
-    "NexusError",
+    "VerdisError",
     "AnalysisError",
     "LlmTimeoutError",
     "LlmOOMError",
@@ -15,8 +15,8 @@ __all__ = [
 ]
 
 
-class NexusError(Exception):
-    """Base exception for all NEXUS errors with error_code and context.
+class VerdisError(Exception):
+    """Base exception for all Verdis errors with error_code and context.
 
     Attributes:
         error_code: Unique error identifier (e.g., "E000").
@@ -32,7 +32,7 @@ class NexusError(Exception):
         error_code: str | None = None,
         context: dict[str, object] | None = None,
     ) -> None:
-        """Initialize NexusError with optional context.
+        """Initialize VerdisError with optional context.
 
         Args:
             message: Human-readable error message.
@@ -58,7 +58,7 @@ class NexusError(Exception):
         )
 
 
-class AnalysisError(NexusError):
+class AnalysisError(VerdisError):
     """Base exception for analysis-related errors."""
 
     error_code: str = "E100"
@@ -88,25 +88,25 @@ class ModelNotFoundError(AnalysisError):
     error_code: str = "E104"
 
 
-class CircuitBreakerOpenError(NexusError):
+class CircuitBreakerOpenError(VerdisError):
     """Circuit breaker is in Open state; request rejected."""
 
     error_code: str = "E200"
 
 
-class DbCorruptionError(NexusError):
+class DbCorruptionError(VerdisError):
     """Database corruption detected."""
 
     error_code: str = "E300"
 
 
-class ConfigError(NexusError):
+class ConfigError(VerdisError):
     """Configuration error."""
 
     error_code: str = "E400"
 
 
-class NotificationError(NexusError):
+class NotificationError(VerdisError):
     """Notification delivery failed."""
 
     error_code: str = "E500"

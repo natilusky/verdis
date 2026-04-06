@@ -1,4 +1,4 @@
-"""Ollama HTTP client for NEXUS.
+"""Ollama HTTP client for Verdis.
 
 Handles health checks, model listing, and LLM generation
 with retry logic and friendly error messages.

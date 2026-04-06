@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from verdis.agents.crew import NexusCrew
+from verdis.agents.crew import VerdisCrew
 from verdis.agents.cto import CTOAdvisor
 from verdis.agents.runner import AgentContext, AgentRunner
 from verdis.agents.secops import SecOpsAdvisor
@@ -227,7 +227,7 @@ async def test_review_with_search_context() -> None:
             ]
 
     agent = _SearchAwareAgent()
-    crew = NexusCrew(agents=[agent])
+    crew = VerdisCrew(agents=[agent])
 
     search_results = [
         {"file": "utils.py", "snippet": "def helper(): ..."},

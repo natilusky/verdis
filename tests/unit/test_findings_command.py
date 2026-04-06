@@ -1,4 +1,4 @@
-"""Tests for the nexus review CLI command."""
+"""Tests for the verdis review CLI command."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ runner = CliRunner()
 
 
 class TestReviewCommand:
-    """Test nexus review command flags and error handling."""
+    """Test verdis review command flags and error handling."""
 
     def test_review_file_not_found(self) -> None:
         """Review of a nonexistent path should exit with non-zero code."""
@@ -21,7 +21,7 @@ class TestReviewCommand:
 
     def test_review_empty_directory(self, tmp_path: object) -> None:
         """Review an empty directory should exit gracefully with 'no files' message."""
-        with patch("nexus.cli.main._run_review", new_callable=AsyncMock) as mock_run:
+        with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             # Simulate the real behavior: _run_review raises typer.Exit(0) for no files
             import typer
 
@@ -32,7 +32,7 @@ class TestReviewCommand:
 
     def test_review_model_flag_passed(self, tmp_path: object) -> None:
         """Verify --model flag is accepted and forwarded."""
-        with patch("nexus.cli.main._run_review", new_callable=AsyncMock) as mock_run:
+        with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
                 app, ["review", str(tmp_path), "--model", "test-model"],
             )
@@ -45,7 +45,7 @@ class TestReviewCommand:
 
     def test_review_output_file_flag(self, tmp_path: object) -> None:
         """Verify --output-file flag is accepted and forwarded."""
-        with patch("nexus.cli.main._run_review", new_callable=AsyncMock) as mock_run:
+        with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
                 app, ["review", str(tmp_path), "--output-file", "out.json"],
             )

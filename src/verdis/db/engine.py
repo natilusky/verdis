@@ -1,4 +1,4 @@
-"""Async SQLAlchemy engine and session management for NEXUS.
+"""Async SQLAlchemy engine and session management for Verdis.
 
 Creates a SQLite engine with WAL mode for concurrent reads,
 and provides an async session context manager for safe cleanup.

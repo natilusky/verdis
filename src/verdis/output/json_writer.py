@@ -1,4 +1,4 @@
-"""JSON output writer for NEXUS findings."""
+"""JSON output writer for Verdis findings."""
 
 from __future__ import annotations
 

@@ -238,7 +238,7 @@ async def _run_review(
             raise typer.Exit(code=1)
 
     # --- Multi-agent setup ---
-    from verdis.agents.crew import NexusCrew, parse_agent_names
+    from verdis.agents.crew import VerdisCrew, parse_agent_names
     from verdis.agents.runner import AgentContext
 
     agent_names: list[str]
@@ -272,7 +272,7 @@ async def _run_review(
 
     active_agents = [agent_registry[name]() for name in agent_names]
 
-    crew = NexusCrew(agents=active_agents)
+    crew = VerdisCrew(agents=active_agents)
     console.print(f"[dim]Agents: {', '.join(a.name for a in active_agents)}[/dim]")
 
     # --- Load files ---
@@ -374,13 +374,13 @@ async def _run_review(
 
     elif output == "json":
         from verdis.output.json_writer import write_findings_json
-        out_path = output_file or Path(f"nexus-findings-{int(time.time())}.json")
+        out_path = output_file or Path(f"verdis-findings-{int(time.time())}.json")
         written = write_findings_json(all_findings, out_path)
         console.print(f"[green]JSON output written to:[/green] {written}")
 
     elif output == "markdown":
         from verdis.output.markdown_writer import write_findings_markdown
-        out_path = output_file or Path(f"nexus-report-{int(time.time())}.md")
+        out_path = output_file or Path(f"verdis-report-{int(time.time())}.md")
         written = write_findings_markdown(all_findings, out_path)
         console.print(f"[green]Markdown report written to:[/green] {written}")
 
@@ -388,7 +388,7 @@ async def _run_review(
         from datetime import UTC, datetime
 
         from verdis.output.sarif import write_findings_sarif
-        out_path = output_file or Path(f"nexus-findings-{int(time.time())}.sarif")
+        out_path = output_file or Path(f"verdis-findings-{int(time.time())}.sarif")
         written = write_findings_sarif(
             all_findings,
             out_path,

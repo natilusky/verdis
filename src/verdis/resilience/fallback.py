@@ -13,7 +13,7 @@ from verdis.exceptions import (
     CircuitBreakerOpenError,
     LlmOOMError,
     LlmTimeoutError,
-    NexusError,
+    VerdisError,
     OllamaUnavailableError,
 )
 
@@ -125,7 +125,7 @@ class FallbackChain:
             Tuple of (result, ModelConfig that succeeded).
 
         Raises:
-            NexusError: If all models exhausted.
+            VerdisError: If all models exhausted.
         """
         attempted_models = []
         last_error: Exception | None = None
@@ -216,7 +216,7 @@ class FallbackChain:
             model_count=len(self.models),
             last_error=str(last_error),
         )
-        raise NexusError(
+        raise VerdisError(
             error_msg,
             error_code="E210",
             context={

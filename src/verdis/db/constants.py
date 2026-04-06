@@ -1,4 +1,4 @@
-"""Shared constants for the NEXUS database layer.
+"""Shared constants for the Verdis database layer.
 
 Centralizes magic strings and configurable values to avoid duplication.
 """

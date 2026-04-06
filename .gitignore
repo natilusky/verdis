@@ -61,6 +61,6 @@ node_modules/
 *.log
 logs/
 
-# NEXUS runtime
+# Verdis runtime
 .verdis/
 verdis.db

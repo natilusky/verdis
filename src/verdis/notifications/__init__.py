@@ -1,4 +1,4 @@
-"""Notification system for NEXUS with Rich console output."""
+"""Notification system for Verdis with Rich console output."""
 
 from __future__ import annotations
 

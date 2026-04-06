@@ -57,7 +57,7 @@ class TestMarkdownWriter:
         output = tmp_path / "findings.md"
         write_findings_markdown(_sample_findings(), output)
         content = output.read_text()
-        assert "# NEXUS Analysis Report" in content
+        assert "# Verdis Analysis Report" in content
         assert "test.py" in content
         assert "Missing error handling" in content
 
@@ -100,5 +100,5 @@ class TestMarkdownWriterEmpty:
         output = tmp_path / "empty.md"
         write_findings_markdown([], output)
         content = output.read_text()
-        assert "# NEXUS Analysis Report" in content
+        assert "# Verdis Analysis Report" in content
         assert "Total findings: 0" in content

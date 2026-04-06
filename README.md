@@ -21,7 +21,7 @@ Verdis scans your codebase using a local LLM (Gemma 4 26B MoE via Ollama) and pr
 pip install verdis
 
 # Initialize on a project
-nexus init /path/to/your/project
+verdis init /path/to/your/project
 
 # Run analysis
 verdis review
@@ -36,8 +36,8 @@ verdis review
 ## Development
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nexus.git
-cd nexus
+git clone https://github.com/YOUR_USERNAME/verdis.git
+cd verdis
 bash scripts/setup.sh
 make check
 ```

@@ -1,4 +1,4 @@
-"""NexusCrew orchestrator for running multiple agents with consensus."""
+"""VerdisCrew orchestrator for running multiple agents with consensus."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def parse_agent_names(agents_str: str) -> list[str]:
     return names
 
 
-class NexusCrew:
+class VerdisCrew:
     """Orchestrates multiple analysis agents and applies consensus voting.
 
     Runs all agents in parallel on the same code context, collects

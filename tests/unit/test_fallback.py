@@ -7,7 +7,7 @@ from verdis.exceptions import (
     CircuitBreakerOpenError,
     LlmOOMError,
     LlmTimeoutError,
-    NexusError,
+    VerdisError,
     OllamaUnavailableError,
 )
 from verdis.resilience.fallback import FallbackChain, ModelConfig
@@ -211,11 +211,11 @@ class TestFallbackChainExecution:
 
     @pytest.mark.asyncio
     async def test_execute_all_models_exhausted_raises(self, custom_chain):
-        """Test execute raises NexusError when all models fail."""
+        """Test execute raises VerdisError when all models fail."""
         async def mock_func(model_name, *args, **kwargs):
             raise LlmTimeoutError(f"timeout on {model_name}")
 
-        with pytest.raises(NexusError, match="All.*exhausted"):
+        with pytest.raises(VerdisError, match="All.*exhausted"):
             await custom_chain.execute(mock_func)
 
     @pytest.mark.asyncio
@@ -285,7 +285,7 @@ class TestFallbackChainMethods:
         async def mock_func(model_name, *args, **kwargs):
             raise LlmTimeoutError("timeout")
 
-        with pytest.raises(NexusError) as exc_info:
+        with pytest.raises(VerdisError) as exc_info:
             await custom_chain.execute(mock_func)
 
         error = exc_info.value
@@ -356,7 +356,7 @@ class TestCustomChain:
         async def mock_func(model_name, *args, **kwargs):
             raise LlmTimeoutError("timeout")
 
-        with pytest.raises(NexusError, match="All.*exhausted"):
+        with pytest.raises(VerdisError, match="All.*exhausted"):
             await chain.execute(mock_func)
 
 

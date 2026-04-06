@@ -1,4 +1,4 @@
-"""Tests for NEXUS exception hierarchy."""
+"""Tests for Verdis exception hierarchy."""
 from __future__ import annotations
 
 import pytest
@@ -11,18 +11,18 @@ from verdis.exceptions import (
     LlmOOMError,
     LlmTimeoutError,
     ModelNotFoundError,
-    NexusError,
+    VerdisError,
     NotificationError,
     OllamaUnavailableError,
 )
 
 
-class TestNexusError:
-    """Test base NexusError class."""
+class TestVerdisError:
+    """Test base VerdisError class."""
 
     def test_init_with_message(self) -> None:
         """Test initialization with message."""
-        exc = NexusError("test error")
+        exc = VerdisError("test error")
         assert str(exc) == "[E000] test error"
         assert exc.message == "test error"
         assert exc.error_code == "E000"
@@ -30,45 +30,45 @@ class TestNexusError:
 
     def test_init_with_custom_error_code(self) -> None:
         """Test initialization with custom error code."""
-        exc = NexusError("test error", error_code="CUSTOM")
+        exc = VerdisError("test error", error_code="CUSTOM")
         assert exc.error_code == "CUSTOM"
         assert str(exc) == "[CUSTOM] test error"
 
     def test_init_with_context(self) -> None:
         """Test initialization with context dict."""
         ctx = {"key": "value", "num": 42}
-        exc = NexusError("test error", context=ctx)
+        exc = VerdisError("test error", context=ctx)
         assert exc.context == ctx
         assert exc.context["key"] == "value"
 
     def test_str_includes_error_code(self) -> None:
         """Test string representation includes error code."""
-        exc = NexusError("something failed", error_code="E999")
+        exc = VerdisError("something failed", error_code="E999")
         assert "[E999]" in str(exc)
         assert "something failed" in str(exc)
 
     def test_repr_for_debugging(self) -> None:
         """Test repr includes all details."""
-        exc = NexusError(
+        exc = VerdisError(
             "test error",
             error_code="E123",
             context={"detail": "info"},
         )
         repr_str = repr(exc)
-        assert "NexusError" in repr_str
+        assert "VerdisError" in repr_str
         assert "E123" in repr_str
         assert "detail" in repr_str
 
     def test_inheritance_as_exception(self) -> None:
-        """Test that NexusError is a proper Exception."""
-        exc = NexusError("test")
+        """Test that VerdisError is a proper Exception."""
+        exc = VerdisError("test")
         assert isinstance(exc, Exception)
-        with pytest.raises(NexusError):
+        with pytest.raises(VerdisError):
             raise exc
 
     def test_context_is_mutable(self) -> None:
         """Test that context dict can be modified."""
-        exc = NexusError("test", context={"a": 1})
+        exc = VerdisError("test", context={"a": 1})
         exc.context["b"] = 2
         assert exc.context == {"a": 1, "b": 2}
 
@@ -80,7 +80,7 @@ class TestAnalysisError:
         """Test AnalysisError has correct error code."""
         exc = AnalysisError("test")
         assert exc.error_code == "E100"
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
 
     def test_llm_timeout_error_code(self) -> None:
         """Test LlmTimeoutError has E101 code."""
@@ -110,36 +110,36 @@ class TestAnalysisError:
         """Test inheritance chain for analysis errors."""
         exc = LlmTimeoutError("test")
         assert isinstance(exc, AnalysisError)
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
         assert isinstance(exc, Exception)
 
 
 class TestOtherErrors:
-    """Test other NexusError subclasses."""
+    """Test other VerdisError subclasses."""
 
     def test_circuit_breaker_open_error_code(self) -> None:
         """Test CircuitBreakerOpenError has E200 code."""
         exc = CircuitBreakerOpenError("circuit open")
         assert exc.error_code == "E200"
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
 
     def test_db_corruption_error_code(self) -> None:
         """Test DbCorruptionError has E300 code."""
         exc = DbCorruptionError("db corrupt")
         assert exc.error_code == "E300"
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
 
     def test_config_error_code(self) -> None:
         """Test ConfigError has E400 code."""
         exc = ConfigError("bad config")
         assert exc.error_code == "E400"
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
 
     def test_notification_error_code(self) -> None:
         """Test NotificationError has E500 code."""
         exc = NotificationError("notification failed")
         assert exc.error_code == "E500"
-        assert isinstance(exc, NexusError)
+        assert isinstance(exc, VerdisError)
 
 
 class TestErrorContextHandling:
@@ -159,7 +159,7 @@ class TestErrorContextHandling:
 
     def test_context_none_becomes_empty_dict(self) -> None:
         """Test that None context becomes empty dict."""
-        exc = NexusError("test", context=None)
+        exc = VerdisError("test", context=None)
         assert exc.context == {}
 
     def test_context_with_nested_dict(self) -> None:
@@ -177,7 +177,7 @@ class TestErrorStringRepresentation:
 
     def test_str_format_includes_code_and_message(self) -> None:
         """Test str format is [CODE] message."""
-        exc = NexusError("something went wrong", error_code="E999")
+        exc = VerdisError("something went wrong", error_code="E999")
         assert str(exc) == "[E999] something went wrong"
 
     def test_repr_includes_class_name(self) -> None:
@@ -202,9 +202,9 @@ class TestExceptionRaising:
     """Test raising and catching exceptions."""
 
     def test_raise_and_catch_base(self) -> None:
-        """Test raising and catching NexusError."""
-        with pytest.raises(NexusError) as exc_info:
-            raise NexusError("test error")
+        """Test raising and catching VerdisError."""
+        with pytest.raises(VerdisError) as exc_info:
+            raise VerdisError("test error")
         assert "test error" in str(exc_info.value)
 
     def test_raise_and_catch_specific_subclass(self) -> None:
@@ -217,15 +217,15 @@ class TestExceptionRaising:
         with pytest.raises(AnalysisError):
             raise LlmOOMError("out of memory")
 
-    def test_catch_nexus_error_catches_all(self) -> None:
-        """Test that catching NexusError catches all subclasses."""
+    def test_catch_verdis_error_catches_all(self) -> None:
+        """Test that catching VerdisError catches all subclasses."""
         exceptions = [
             LlmTimeoutError("timeout"),
             CircuitBreakerOpenError("open"),
             DbCorruptionError("corrupt"),
         ]
         for exc in exceptions:
-            with pytest.raises(NexusError):
+            with pytest.raises(VerdisError):
                 raise exc
 
     def test_exception_context_preserved_after_raise(self) -> None:
@@ -242,7 +242,7 @@ class TestErrorCodeUniqueness:
     def test_all_error_codes_unique(self) -> None:
         """Test that all error codes are distinct."""
         error_classes = [
-            NexusError,
+            VerdisError,
             AnalysisError,
             LlmTimeoutError,
             LlmOOMError,
@@ -264,7 +264,7 @@ class TestErrorCodeUniqueness:
     def test_error_code_format(self) -> None:
         """Test that all error codes follow E### format."""
         error_classes = [
-            NexusError,
+            VerdisError,
             AnalysisError,
             LlmTimeoutError,
             LlmOOMError,

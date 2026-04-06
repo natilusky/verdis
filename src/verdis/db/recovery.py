@@ -1,4 +1,4 @@
-"""SQLite WAL recovery and integrity checking for NEXUS."""
+"""SQLite WAL recovery and integrity checking for Verdis."""
 
 from __future__ import annotations
 
@@ -186,7 +186,7 @@ class DatabaseRecovery:
         self._backup_dir.mkdir(parents=True, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup_path = self._backup_dir / f"nexus-backup-{timestamp}.db"
+        backup_path = self._backup_dir / f"verdis-backup-{timestamp}.db"
 
         try:
             shutil.copy2(self.db_path, backup_path)
@@ -211,7 +211,7 @@ class DatabaseRecovery:
             return
 
         backups = sorted(
-            self._backup_dir.glob("nexus-backup-*.db"),
+            self._backup_dir.glob("verdis-backup-*.db"),
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )

@@ -1,4 +1,4 @@
-"""Shared test fixtures for NEXUS."""
+"""Shared test fixtures for Verdis."""
 
 from __future__ import annotations
 

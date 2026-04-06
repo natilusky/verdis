@@ -1,4 +1,4 @@
-"""Rich-based console notification system for NEXUS."""
+"""Rich-based console notification system for Verdis."""
 
 from __future__ import annotations
 
@@ -192,7 +192,7 @@ class Notifier:
             "Ollama Service Unavailable",
             (
                 "The Ollama service is not running or not reachable. "
-                "NEXUS requires Ollama to perform code analysis."
+                "Verdis requires Ollama to perform code analysis."
             ),
             "Start Ollama with: ollama serve",
         )

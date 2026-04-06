@@ -356,7 +356,7 @@ class TestCodeIndexerHashPersistence:
     @pytest.mark.asyncio
     async def test_hash_persistence(self, tmp_path):
         """TEST-16 (MEDIUM): Verify hash persistence.
-        After build_index, a .nexus-index-hashes.json file should exist.
+        After build_index, a .verdis-index-hashes.json file should exist.
         New CodeIndexer can load_hashes from it.
         This tests the ARCH-03 fix.
         """

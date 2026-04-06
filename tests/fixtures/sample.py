@@ -1,4 +1,4 @@
-"""Sample file with intentional code issues for NEXUS testing.
+"""Sample file with intentional code issues for Verdis testing.
 
 This file contains patterns that a code reviewer should flag.
 """

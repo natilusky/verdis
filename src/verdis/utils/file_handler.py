@@ -1,4 +1,4 @@
-"""File reading utilities for NEXUS.
+"""File reading utilities for Verdis.
 
 Handles reading source files with encoding detection,
 size limits, and directory scanning.

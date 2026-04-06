@@ -1,4 +1,4 @@
-"""NEXUS - Continuous Project Intelligence Engine.
+"""Verdis - Continuous Project Intelligence Engine.
 
 A local-first AI code analysis tool powered by Gemma 4 via Ollama.
 """

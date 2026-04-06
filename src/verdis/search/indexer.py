@@ -386,7 +386,7 @@ class CodeIndexer:
             rel_path = abs_path.relative_to(self._project_path)
             rel_path_str = str(rel_path)
 
-            # Skip NEXUS internal files
+            # Skip Verdis internal files
             if abs_path.name == ".verdis-index-hashes.json":
                 continue
 

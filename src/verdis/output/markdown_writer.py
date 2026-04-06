@@ -1,4 +1,4 @@
-"""Markdown output writer for NEXUS findings."""
+"""Markdown output writer for Verdis findings."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def write_findings_markdown(findings: list[Finding], output_path: str | Path) ->
     path = Path(output_path)
     lines: list[str] = []
 
-    lines.append("# NEXUS Analysis Report\n")
+    lines.append("# Verdis Analysis Report\n")
     lines.append(f"Generated: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n")
     lines.append(f"Total findings: {len(findings)}\n")
 

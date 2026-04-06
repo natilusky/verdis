@@ -1,4 +1,4 @@
-"""SARIF 2.1.0 output writer for NEXUS findings.
+"""SARIF 2.1.0 output writer for Verdis findings.
 
 Produces valid SARIF 2.1.0 JSON for integration with tools that
 support the Static Analysis Results Format (OASIS standard).
@@ -23,7 +23,7 @@ logger = structlog.get_logger(__name__)
 # SARIF tool information constants
 TOOL_NAME = __app_name__.upper()
 TOOL_VERSION = __version__
-TOOL_INFORMATION_URI = "https://github.com/nexus-ai/nexus"
+TOOL_INFORMATION_URI = "https://github.com/verdis-dev/verdis"
 
 
 def _path_to_uri(file_path: str) -> str:
@@ -141,10 +141,10 @@ def write_findings_sarif(
 
 
 def _severity_to_sarif_level(severity: str) -> str:
-    """Map NEXUS severity to SARIF level.
+    """Map Verdis severity to SARIF level.
 
     Args:
-        severity: NEXUS severity level.
+        severity: Verdis severity level.
 
     Returns:
         SARIF level string.
@@ -220,7 +220,7 @@ def _build_result(
                 }
             }
         ],
-        "fingerprints": {"nexus/v1": finding.fingerprint()},
+        "fingerprints": {"verdis/v1": finding.fingerprint()},
         "properties": {
             "confidence": finding.confidence,
             "agent_name": finding.agent_name,

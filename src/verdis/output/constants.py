@@ -1,4 +1,4 @@
-"""Shared display constants for NEXUS output formatting."""
+"""Shared display constants for Verdis output formatting."""
 
 from __future__ import annotations
 

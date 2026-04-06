@@ -1,4 +1,4 @@
-"""Rich terminal output formatter for NEXUS findings."""
+"""Rich terminal output formatter for Verdis findings."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def format_findings(findings: list[Finding], console: Console | None = None) -> 
     console.print(
         Panel(
             " | ".join(summary_parts),
-            title="[bold]NEXUS Analysis Results[/bold]",
+            title="[bold]Verdis Analysis Results[/bold]",
             subtitle=f"{len(findings)} findings",
         )
     )

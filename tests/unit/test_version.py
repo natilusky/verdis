@@ -1,4 +1,4 @@
-"""Test NEXUS package version."""
+"""Test Verdis package version."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def test_version_format():
 
 
 def test_app_name():
-    """App name should be 'nexus'."""
+    """App name should be 'verdis'."""
     from verdis import __app_name__
 
     assert __app_name__ == "verdis"

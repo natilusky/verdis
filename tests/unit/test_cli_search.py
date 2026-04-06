@@ -23,7 +23,7 @@ class TestReviewAgentFlags:
     """Test the review command's agent-related CLI flags."""
 
     def test_review_with_agents_flag(self, tmp_path: object) -> None:
-        """nexus review <file> --agents cto,secops should invoke _run_review without crashing."""
+        """verdis review <file> --agents cto,secops should invoke _run_review without crashing."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -31,7 +31,7 @@ class TestReviewAgentFlags:
         test_file.write_text("x = 1\n")
 
         mock_run_review = AsyncMock(return_value=None)
-        with patch("nexus.cli.main._run_review", mock_run_review):
+        with patch("verdis.cli.main._run_review", mock_run_review):
             result = runner.invoke(app, ["review", str(test_file), "--agents", "cto,secops"])
 
         assert result.exit_code == 0, f"Unexpected exit: {result.output}"
@@ -41,7 +41,7 @@ class TestReviewAgentFlags:
         assert call_kwargs.kwargs.get("agents") == "cto,secops"
 
     def test_review_with_single_agent_flag(self, tmp_path: object) -> None:
-        """nexus review <file> --single-agent should invoke _run_review with single_agent=True."""
+        """verdis review <file> --single-agent should invoke _run_review with single_agent=True."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -49,7 +49,7 @@ class TestReviewAgentFlags:
         test_file.write_text("x = 1\n")
 
         mock_run_review = AsyncMock(return_value=None)
-        with patch("nexus.cli.main._run_review", mock_run_review):
+        with patch("verdis.cli.main._run_review", mock_run_review):
             result = runner.invoke(app, ["review", str(test_file), "--single-agent"])
 
         assert result.exit_code == 0, f"Unexpected exit: {result.output}"
@@ -58,7 +58,7 @@ class TestReviewAgentFlags:
         assert call_kwargs.kwargs.get("single_agent") is True
 
     def test_review_invalid_agent_name_exits(self, tmp_path: object) -> None:
-        """nexus review <file> --agents bogus should exit with error containing 'Unknown agent'."""
+        """verdis review <file> --agents bogus should exit with error containing 'Unknown agent'."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -68,14 +68,14 @@ class TestReviewAgentFlags:
         # Don't mock _run_review — let it run so parse_agent_names raises ValueError
         # But we need to mock the DB/LLM setup that happens before the agent parsing.
         with (
-            patch("nexus.db.engine.get_engine") as mock_get_engine,
-            patch("nexus.db.engine.init_db", new_callable=AsyncMock),
-            patch("nexus.db.engine.get_session_factory"),
-            patch("nexus.db.repos.project_repo.ProjectRepository"),
-            patch("nexus.db.repos.session_repo.SessionRepository"),
-            patch("nexus.db.repos.sqlite_store.SQLiteFindingsStore"),
-            patch("nexus.llm.ollama_client.OllamaClient") as mock_client_cls,
-            patch("nexus.llm.inference.InferenceEngine") as mock_inf_cls,
+            patch("verdis.db.engine.get_engine") as mock_get_engine,
+            patch("verdis.db.engine.init_db", new_callable=AsyncMock),
+            patch("verdis.db.engine.get_session_factory"),
+            patch("verdis.db.repos.project_repo.ProjectRepository"),
+            patch("verdis.db.repos.session_repo.SessionRepository"),
+            patch("verdis.db.repos.sqlite_store.SQLiteFindingsStore"),
+            patch("verdis.llm.ollama_client.OllamaClient") as mock_client_cls,
+            patch("verdis.llm.inference.InferenceEngine") as mock_inf_cls,
         ):
             mock_client = AsyncMock()
             mock_client_cls.return_value = mock_client
@@ -93,7 +93,7 @@ class TestReviewOutputFlags:
     """Test the review command's output and offline flags."""
 
     def test_review_offline_flag_accepted(self, tmp_path: object) -> None:
-        """nexus review <file> --offline should pass offline=True to _run_review."""
+        """verdis review <file> --offline should pass offline=True to _run_review."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -101,7 +101,7 @@ class TestReviewOutputFlags:
         test_file.write_text("x = 1\n")
 
         mock_run_review = AsyncMock(return_value=None)
-        with patch("nexus.cli.main._run_review", mock_run_review):
+        with patch("verdis.cli.main._run_review", mock_run_review):
             result = runner.invoke(app, ["review", str(test_file), "--offline"])
 
         assert result.exit_code == 0, f"Unexpected exit: {result.output}"
@@ -110,7 +110,7 @@ class TestReviewOutputFlags:
         assert call_kwargs.kwargs.get("offline") is True
 
     def test_review_output_json_flag(self, tmp_path: object) -> None:
-        """nexus review <file> --output json should pass output='json' to _run_review."""
+        """verdis review <file> --output json should pass output='json' to _run_review."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -118,7 +118,7 @@ class TestReviewOutputFlags:
         test_file.write_text("x = 1\n")
 
         mock_run_review = AsyncMock(return_value=None)
-        with patch("nexus.cli.main._run_review", mock_run_review):
+        with patch("verdis.cli.main._run_review", mock_run_review):
             result = runner.invoke(app, ["review", str(test_file), "--output", "json"])
 
         assert result.exit_code == 0, f"Unexpected exit: {result.output}"
@@ -127,7 +127,7 @@ class TestReviewOutputFlags:
         assert call_kwargs.kwargs.get("output") == "json"
 
     def test_review_sarif_flag(self, tmp_path: object) -> None:
-        """nexus review <file> --output sarif should pass output='sarif' to _run_review."""
+        """verdis review <file> --output sarif should pass output='sarif' to _run_review."""
         import pathlib
 
         tmp = pathlib.Path(str(tmp_path))
@@ -135,7 +135,7 @@ class TestReviewOutputFlags:
         test_file.write_text("x = 1\n")
 
         mock_run_review = AsyncMock(return_value=None)
-        with patch("nexus.cli.main._run_review", mock_run_review):
+        with patch("verdis.cli.main._run_review", mock_run_review):
             result = runner.invoke(app, ["review", str(test_file), "--output", "sarif"])
 
         assert result.exit_code == 0, f"Unexpected exit: {result.output}"

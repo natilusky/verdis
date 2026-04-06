@@ -1,1 +1,1 @@
-"""NEXUS CLI module."""
+"""Verdis CLI module."""

@@ -171,7 +171,7 @@ class InferenceEngine:
 
         Wraps the OllamaClient.generate call with a per-model
         circuit breaker. Translates low-level Ollama exceptions
-        into the NEXUS exception hierarchy.
+        into the Verdis exception hierarchy.
 
         Args:
             model: Model name to use.
