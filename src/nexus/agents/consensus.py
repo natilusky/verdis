@@ -13,6 +13,12 @@ logger = structlog.get_logger(__name__)
 
 _SEVERITY_ORDER = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "INFO": 0}
 
+_AGENT_WEIGHTS: dict[str, float] = {
+    "CTO Advisor": 1.0,
+    "SecOps Agent": 1.3,
+    "QA Advisor": 0.8,
+}
+
 
 class FindingMerger:
     """Groups and merges duplicate findings across agents.
@@ -101,13 +107,21 @@ class ConsensusVoter:
         groups = self._merger.group_findings(findings)
         results: list[Finding] = []
 
+        total_possible_weight = sum(_AGENT_WEIGHTS.values())
+
         for group in groups:
             merged = self._merger.merge_group(group)
-            distinct_agents = len({f.agent_name for f in group})
-            has_consensus = distinct_agents >= 2
+            distinct_agents = {f.agent_name for f in group}
+            has_consensus = len(distinct_agents) >= 2
+
+            weighted_sum = sum(_AGENT_WEIGHTS.get(name, 1.0) for name in distinct_agents)
+            consensus_score = round(weighted_sum / total_possible_weight, 3) if total_possible_weight > 0 else 0.0
+
+            signals = dict(merged.validation_signals)
+            signals["consensus_score"] = consensus_score
 
             merged = merged.model_copy(
-                update={"consensus": has_consensus},
+                update={"consensus": has_consensus, "validation_signals": signals},
             )
 
             results.append(merged)
