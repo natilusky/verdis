@@ -134,3 +134,8 @@ fail_under = 80
 [tool.hypothesis]
 max_examples = 100
 deadline = 500
+
+[tool.mutmut]
+paths_to_mutate = "src/nexus/agents/,src/nexus/engine/,src/nexus/search/"
+tests_dir = "tests/unit/"
+runner = "python -m pytest -x --timeout=30"
