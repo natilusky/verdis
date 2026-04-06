@@ -157,8 +157,20 @@ def review(
             help="Run only CTO Advisor for quick analysis (fastest mode).",
         ),
     ] = False,
+    fast: bool = typer.Option(False, "--fast", help="Fast mode: skip self-consistency (1 pass)"),
+    strict: bool = typer.Option(False, "--strict", help="Strict mode: 5 passes, all layers, low threshold"),
+    passes: int = typer.Option(3, "--passes", "-p", help="Number of self-consistency passes (1-10)", min=1, max=10),
+    min_confidence: float = typer.Option(0.25, "--min-confidence", help="Minimum confidence threshold (0.0-1.0)"),
 ) -> None:
     """Analyze a file or directory with the NEXUS multi-agent system."""
+    # Resolve hallucination mitigation mode
+    if fast:
+        passes = 1
+        min_confidence = 0.15
+    elif strict:
+        passes = 5
+        min_confidence = 0.4
+
     asyncio.run(
         _run_review(
             path=path,
@@ -168,6 +180,8 @@ def review(
             offline=offline,
             agents=agents,
             single_agent=single_agent,
+            passes=passes,
+            min_confidence=min_confidence,
         )
     )
 
@@ -184,6 +198,8 @@ async def _run_review(
     offline: bool,
     agents: str | None = None,
     single_agent: bool = False,
+    passes: int = 3,
+    min_confidence: float = 0.25,
 ) -> None:
     """Async implementation of the review command."""
     global _cancel_requested  # noqa: PLW0603
