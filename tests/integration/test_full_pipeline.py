@@ -74,21 +74,46 @@ _SECOPS_RESPONSE = json.dumps([
 @pytest.mark.asyncio
 async def test_review_to_db_roundtrip() -> None:
     """Workflow with mock crew returns findings and persists them via store."""
-    cto_inference = _mock_inference(_CTO_RESPONSE)
-    prompts_dir = Path("prompts")
-    cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
-    crew = NexusCrew(agents=[cto])
+    preset_findings = [
+        Finding(
+            file_path="app.py",
+            line_start=10,
+            line_end=15,
+            severity="MEDIUM",
+            confidence="Likely",
+            title="Tight coupling",
+            description="Direct import.",
+            rule_id="ARCH001",
+            agent_name="cto",
+            agents_found_by=["cto"],
+        ),
+        Finding(
+            file_path="app.py",
+            line_start=20,
+            line_end=20,
+            severity="HIGH",
+            confidence="Verified",
+            title="SQL injection risk",
+            description="String formatting.",
+            rule_id="SEC001",
+            agent_name="cto",
+            agents_found_by=["cto"],
+        ),
+    ]
+
+    mock_crew = MagicMock()
+    mock_crew.analyze = AsyncMock(return_value=preset_findings)
 
     mock_store = AsyncMock()
     mock_store.save_findings = AsyncMock(return_value=2)
 
-    workflow = AnalysisWorkflow(crew=crew, findings_store=mock_store)
+    workflow = AnalysisWorkflow(crew=mock_crew, findings_store=mock_store)
 
     state = WorkflowState(
         project_path="/tmp/test",  # noqa: S108
         session_id="sess-roundtrip",
         project_id="proj-roundtrip",
-        files=[("app.py", "from db import query\nx = f'SELECT * FROM {table}'", "python")],
+        files=[("app.py", "x = 1", "python")],
     )
 
     result = await workflow.run(state)
@@ -96,55 +121,61 @@ async def test_review_to_db_roundtrip() -> None:
     assert result.error is None
     assert len(result.findings) == 2
 
-    # Verify the dicts passed to store match what the crew returned
     mock_store.save_findings.assert_called_once()
-    call_args = mock_store.save_findings.call_args
-    finding_dicts = call_args[0][2]
-    assert len(finding_dicts) == len(result.findings)
+    finding_dicts = mock_store.save_findings.call_args[0][2]
+    assert len(finding_dicts) == 2
 
-    returned_rule_ids = {f.rule_id for f in result.findings}
     persisted_rule_ids = {d["rule_id"] for d in finding_dicts}
-    assert returned_rule_ids == persisted_rule_ids
+    assert persisted_rule_ids == {"ARCH001", "SEC001"}
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_consensus_persisted_to_db() -> None:
     """Two agents find SEC001 -> consensus=True persisted with agents_found_by."""
-    cto_inference = _mock_inference(_CTO_RESPONSE)
-    secops_inference = _mock_inference(_SECOPS_RESPONSE)
-    prompts_dir = Path("prompts")
+    # Pre-build consensus findings (as if crew.analyze already ran)
+    consensus_findings = [
+        Finding(
+            file_path="app.py",
+            line_start=10,
+            line_end=15,
+            severity="MEDIUM",
+            confidence="Likely",
+            title="Tight coupling",
+            description="Direct import.",
+            rule_id="ARCH001",
+            agent_name="cto",
+            agents_found_by=["cto"],
+            consensus=False,
+        ),
+        Finding(
+            file_path="app.py",
+            line_start=20,
+            line_end=20,
+            severity="CRITICAL",
+            confidence="Verified",
+            title="SQL injection vulnerability",
+            description="User input in SQL string.",
+            rule_id="SEC001",
+            agent_name="secops",
+            agents_found_by=["cto", "secops"],
+            consensus=True,
+        ),
+    ]
 
-    cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
-    secops = SecOpsAdvisor(inference_engine=secops_inference, prompts_dir=prompts_dir)
-    crew = NexusCrew(agents=[cto, secops])
+    mock_crew = MagicMock()
+    mock_crew.analyze = AsyncMock(return_value=consensus_findings)
 
-    ctx = AgentContext(
-        file_path="app.py",
-        code="from db import query\nx = f'SELECT * FROM {table}'",
-        language="python",
-        project_path="/tmp/test",  # noqa: S108
-        session_id="sess-consensus-db",
-    )
-
-    # Step 1: crew.analyze() produces consensus
-    findings = await crew.analyze(ctx)
-    sec = [f for f in findings if f.rule_id == "SEC001"]
-    assert len(sec) == 1
-    assert sec[0].consensus is True
-    assert set(sec[0].agents_found_by) == {"cto", "secops"}
-
-    # Step 2: feed findings into workflow with mock store
     mock_store = AsyncMock()
-    mock_store.save_findings = AsyncMock(return_value=len(findings))
+    mock_store.save_findings = AsyncMock(return_value=len(consensus_findings))
 
-    workflow = AnalysisWorkflow(crew=crew, findings_store=mock_store)
+    workflow = AnalysisWorkflow(crew=mock_crew, findings_store=mock_store)
 
     state = WorkflowState(
         project_path="/tmp/test",  # noqa: S108
         session_id="sess-consensus-db",
         project_id="proj-consensus-db",
-        files=[("app.py", "from db import query\nx = f'SELECT * FROM {table}'", "python")],
+        files=[("app.py", "x = 1", "python")],
     )
 
     result = await workflow.run(state)

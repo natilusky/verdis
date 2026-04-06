@@ -38,9 +38,7 @@ class TestReviewAgentFlags:
         mock_run_review.assert_called_once()
         call_kwargs = mock_run_review.call_args
         # agents kwarg should be the raw string "cto,secops"
-        assert call_kwargs.kwargs.get("agents") == "cto,secops" or (
-            len(call_kwargs.args) > 0
-        )
+        assert call_kwargs.kwargs.get("agents") == "cto,secops"
 
     def test_review_with_single_agent_flag(self, tmp_path: object) -> None:
         """nexus review <file> --single-agent should invoke _run_review with single_agent=True."""

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import signal
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -171,7 +170,7 @@ class TestAgentSelection:
         assert result.exit_code == 0, result.stdout
         # NexusCrew should have been constructed with exactly 1 agent (CTO)
         mock_init.assert_called_once()
-        agents_arg = mock_init.call_args[1].get("agents") or mock_init.call_args[0][0]
+        agents_arg = mock_init.call_args[1].get("agents", mock_init.call_args[0][0] if mock_init.call_args[0] else [])
         assert len(agents_arg) == 1
 
     def test_review_agents_flag_filtering(
@@ -194,7 +193,7 @@ class TestAgentSelection:
 
         assert result.exit_code == 0, result.stdout
         mock_init.assert_called_once()
-        agents_arg = mock_init.call_args[1].get("agents") or mock_init.call_args[0][0]
+        agents_arg = mock_init.call_args[1].get("agents", mock_init.call_args[0][0] if mock_init.call_args[0] else [])
         assert len(agents_arg) == 2
 
     def test_review_invalid_agents_flag(
