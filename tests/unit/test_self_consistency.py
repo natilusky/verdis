@@ -1,4 +1,5 @@
 """Tests for self-consistency voting with CISC."""
+
 from __future__ import annotations
 
 import pytest

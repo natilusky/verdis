@@ -1,4 +1,5 @@
 """Tests for Ollama structured output via format parameter."""
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch

@@ -175,9 +175,7 @@ class TestASTGroundingValidator:
 
         assert 0.0 <= result.score <= 1.0
 
-    def test_unsupported_language_returns_neutral(
-        self, validator: ASTGroundingValidator
-    ) -> None:
+    def test_unsupported_language_returns_neutral(self, validator: ASTGroundingValidator) -> None:
         """Rust code returns score=0.5 (neutral; validator cannot check it)."""
         finding = _make_finding(
             title="main function too long",
@@ -193,9 +191,7 @@ class TestASTGroundingValidator:
         assert result.line_in_bounds is True
         assert result.passed
 
-    def test_score_degrades_for_bad_line_bounds(
-        self, validator: ASTGroundingValidator
-    ) -> None:
+    def test_score_degrades_for_bad_line_bounds(self, validator: ASTGroundingValidator) -> None:
         """Score is lower when the line range is completely out of bounds."""
         finding = _make_finding(
             title="process_file crash",
@@ -228,9 +224,7 @@ class TestASTGroundingValidator:
         )
         assert r.passed is False
 
-    def test_syntax_error_returns_neutral(
-        self, validator: ASTGroundingValidator
-    ) -> None:
+    def test_syntax_error_returns_neutral(self, validator: ASTGroundingValidator) -> None:
         """SyntaxError in source returns neutral score so pipeline is not blocked."""
         broken_source = "def broken(:\n    pass\n"
         finding = _make_finding(

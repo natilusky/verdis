@@ -1,4 +1,5 @@
 """Tests for weighted consensus voting."""
+
 from __future__ import annotations
 
 import pytest
@@ -8,9 +9,13 @@ from nexus.models.finding import Finding
 
 def _make_finding(**kwargs):
     defaults = {
-        "file_path": "src/main.py", "line_start": 10, "line_end": 15,
-        "severity": "MEDIUM", "confidence": "Likely",
-        "title": "Test finding", "description": "Description",
+        "file_path": "src/main.py",
+        "line_start": 10,
+        "line_end": 15,
+        "severity": "MEDIUM",
+        "confidence": "Likely",
+        "title": "Test finding",
+        "description": "Description",
         "agent_name": "CTO Advisor",
     }
     defaults.update(kwargs)
