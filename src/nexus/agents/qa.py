@@ -47,7 +47,14 @@ class QAAdvisor(AgentRunner):
         return "Quality Assurance Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
-        """Analyze code for test coverage gaps and quality issues."""
+        """Analyze code for test coverage gaps and quality issues.
+
+        Args:
+            context: Analysis context with code and file metadata.
+
+        Returns:
+            List of findings from QA perspective, empty on LLM failure.
+        """
         prompt = self._build_prompt(context)
 
         try:

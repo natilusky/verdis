@@ -29,6 +29,7 @@ class WorkflowState:
     files: list[tuple[str, str, str]]  # (file_path, code, language)
     findings: list[Finding] = field(default_factory=list)
     error: str | None = None
+    failed_files: list[str] = field(default_factory=list)
 
 
 class AnalysisWorkflow:
@@ -81,9 +82,11 @@ class AnalysisWorkflow:
                 all_findings.extend(findings)
             except Exception as e:
                 logger.error("workflow_analyze_error", file=file_path, error=str(e))
-                # Skip this file, continue with remaining files
+                state.failed_files.append(file_path)
 
         state.findings = all_findings
+        if state.failed_files and not all_findings:
+            state.error = f"All {len(state.failed_files)} file(s) failed analysis"
         return state
 
     async def _node_persist(self, state: WorkflowState) -> WorkflowState:
@@ -93,8 +96,7 @@ class AnalysisWorkflow:
 
         try:
             finding_dicts = [
-                {**f.to_dict(), "fingerprint": f.fingerprint()}
-                for f in state.findings
+                {**f.to_dict(), "fingerprint": f.fingerprint()} for f in state.findings
             ]
             saved = await self._findings_store.save_findings(
                 state.project_id,

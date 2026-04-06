@@ -48,7 +48,14 @@ class SecOpsAdvisor(AgentRunner):
         return "Security Operations Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
-        """Analyze code for security vulnerabilities and risks."""
+        """Analyze code for security vulnerabilities and risks.
+
+        Args:
+            context: Analysis context with code and file metadata.
+
+        Returns:
+            List of findings from security perspective, empty on LLM failure.
+        """
         prompt = self._build_prompt(context)
 
         try:

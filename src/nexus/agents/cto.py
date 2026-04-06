@@ -47,7 +47,14 @@ class CTOAdvisor(AgentRunner):
         return "Chief Technology Officer Advisor"
 
     async def run(self, context: AgentContext) -> list[Finding]:
-        """Analyze code for architecture, quality, and performance issues."""
+        """Analyze code for architecture, quality, and performance issues.
+
+        Args:
+            context: Analysis context with code and file metadata.
+
+        Returns:
+            List of findings from CTO perspective, empty on LLM failure.
+        """
         prompt = self._build_prompt(context)
 
         try:

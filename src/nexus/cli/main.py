@@ -244,21 +244,17 @@ async def _run_review(
         console.print(f"[bold red]Error:[/bold red] {e}")
         raise typer.Exit(code=1) from None
 
-    active_agents: list = []
-    for name in agent_names:
-        if name == "cto":
-            from nexus.agents.cto import CTOAdvisor
-            active_agents.append(CTOAdvisor(engine_llm, prompts_dir))
-        elif name == "secops":
-            from nexus.agents.secops import SecOpsAdvisor
-            active_agents.append(SecOpsAdvisor(engine_llm, prompts_dir))
-        elif name == "qa":
-            from nexus.agents.qa import QAAdvisor
-            active_agents.append(QAAdvisor(engine_llm, prompts_dir))
+    from nexus.agents.cto import CTOAdvisor
+    from nexus.agents.qa import QAAdvisor
+    from nexus.agents.secops import SecOpsAdvisor
 
-    if not active_agents:
-        console.print("[bold red]Error:[/bold red] No agents selected. Use --agents cto,secops,qa")
-        raise typer.Exit(code=1)
+    agent_registry = {
+        "cto": lambda: CTOAdvisor(engine_llm, prompts_dir),
+        "secops": lambda: SecOpsAdvisor(engine_llm, prompts_dir),
+        "qa": lambda: QAAdvisor(engine_llm, prompts_dir),
+    }
+
+    active_agents = [agent_registry[name]() for name in agent_names]
 
     crew = NexusCrew(agents=active_agents)
     console.print(f"[dim]Agents: {', '.join(a.name for a in active_agents)}[/dim]")

@@ -68,9 +68,43 @@ async def test_workflow_handles_crew_error() -> None:
     )
 
     result = await workflow.run(state)
-    # File error is logged and skipped, not fatal
+    # All files failed → error is set
     assert result.findings == []
-    assert result.error is None
+    assert result.error is not None
+    assert "1 file(s) failed" in result.error
+    assert result.failed_files == ["app.py"]
+
+
+@pytest.mark.asyncio
+async def test_workflow_partial_failure_keeps_findings() -> None:
+    """Workflow keeps findings from successful files when others fail."""
+    call_count = {"n": 0}
+
+    async def _analyze_side_effect(ctx):  # noqa: ANN001, ARG001
+        call_count["n"] += 1
+        if call_count["n"] == 1:
+            return [_make_finding()]
+        raise RuntimeError("LLM down")
+
+    mock_crew = MagicMock()
+    mock_crew.analyze = AsyncMock(side_effect=_analyze_side_effect)
+
+    workflow = AnalysisWorkflow(crew=mock_crew)
+
+    state = WorkflowState(
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+        project_id="proj-001",
+        files=[
+            ("good.py", "x = 1", "python"),
+            ("bad.py", "y = 2", "python"),
+        ],
+    )
+
+    result = await workflow.run(state)
+    assert len(result.findings) == 1
+    assert result.error is None  # partial success, not all-fail
+    assert result.failed_files == ["bad.py"]
 
 
 @pytest.mark.asyncio
