@@ -58,6 +58,11 @@ dependencies = [
     "psutil>=6.0.0",
     # Config
     "tomli>=2.0.0; python_version < '3.11'",
+    # AST parsing for validation
+    "tree-sitter>=0.23.0",
+    "tree-sitter-python>=0.23.0",
+    # Structured extraction
+    "instructor>=1.7.0",
 ]
 
 [project.optional-dependencies]
@@ -139,3 +144,9 @@ deadline = 500
 paths_to_mutate = "src/nexus/agents/,src/nexus/engine/,src/nexus/search/"
 tests_dir = "tests/unit/"
 runner = "python -m pytest -x --timeout=30"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.1",
+    "pyright>=1.1.408",
+]

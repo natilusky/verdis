@@ -38,6 +38,8 @@ class Finding(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
     agents_found_by: list[str] = Field(default_factory=list)
     consensus: bool = Field(default=False)
+    confidence_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    validation_signals: dict[str, float] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_line_range(self) -> Finding:
