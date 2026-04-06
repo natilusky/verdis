@@ -1,3 +1,4 @@
+# pyright: reportUnknownParameterType=false, reportMissingParameterType=false, reportMissingTypeArgument=false
 """Abstract repository interfaces and supporting data models.
 
 Defines the contracts that all persistence implementations must follow.
@@ -6,11 +7,11 @@ Defines the contracts that all persistence implementations must follow.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import datetime  # noqa: TCH003
 
 from pydantic import BaseModel, Field
 
-from verdis.db.models import FindingState, Severity
+from verdis.db.models import FindingState, Severity  # noqa: TCH001
 
 # ---------------------------------------------------------------------------
 # Input Validation Models
@@ -33,6 +34,7 @@ class FindingInput(BaseModel):
     line_end: int = Field(default=0, ge=0, le=1_000_000)
     fingerprint: str = Field(default="", max_length=64)
     code_snippet: str = Field(default="", max_length=100_000)
+
 
 # ---------------------------------------------------------------------------
 # Filter / Statistics DTOs

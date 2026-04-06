@@ -1,3 +1,4 @@
+# pyright: reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
 """Ollama HTTP client for Verdis.
 
 Handles health checks, model listing, and LLM generation
@@ -31,10 +32,7 @@ class OllamaConnectionError(Exception):
 
     def __init__(self, base_url: str) -> None:
         self.base_url = base_url
-        super().__init__(
-            f"Cannot connect to Ollama at {base_url}. "
-            "Start it with: ollama serve"
-        )
+        super().__init__(f"Cannot connect to Ollama at {base_url}. Start it with: ollama serve")
 
 
 class OllamaModelNotFoundError(Exception):
@@ -42,9 +40,7 @@ class OllamaModelNotFoundError(Exception):
 
     def __init__(self, model: str) -> None:
         self.model = model
-        super().__init__(
-            f"Model '{model}' not found. Pull it with: ollama pull {model}"
-        )
+        super().__init__(f"Model '{model}' not found. Pull it with: ollama pull {model}")
 
 
 class OllamaTimeoutError(Exception):
@@ -186,9 +182,7 @@ class OllamaClient:
         models = await self.list_models()
         model_names = [m.name for m in models]
         # Check both exact match and prefix match (e.g., "gemma4:26b" matches "gemma4:26b-latest")
-        return any(
-            m == model or m.startswith(f"{model}") for m in model_names
-        )
+        return any(m == model or m.startswith(f"{model}") for m in model_names)
 
     @retry(
         retry=retry_if_exception_type(httpx.TimeoutException),

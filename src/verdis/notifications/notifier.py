@@ -1,10 +1,11 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false
 """Rich-based console notification system for Verdis."""
 
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 import structlog
 from rich.console import Console
@@ -17,7 +18,7 @@ MAX_NOTIFICATION_HISTORY = 1000
 __all__ = ["Notification", "NotificationLevel", "Notifier"]
 
 
-class NotificationLevel(str, Enum):
+class NotificationLevel(StrEnum):
     """Notification severity levels."""
 
     INFO = "info"
@@ -62,9 +63,7 @@ class Notifier:
             console: Optional Rich console. If None, creates one with stderr.
         """
         self.console = console or Console(stderr=True)
-        self._history: deque[Notification] = deque(
-            maxlen=MAX_NOTIFICATION_HISTORY
-        )
+        self._history: deque[Notification] = deque(maxlen=MAX_NOTIFICATION_HISTORY)
 
     def notify(self, notification: Notification) -> None:
         """Display a notification to the user.
@@ -87,9 +86,7 @@ class Notifier:
         content_lines = [notification.message]
         if notification.action_suggested:
             content_lines.append("")
-            content_lines.append(
-                f"[bold]Suggested action:[/bold] {notification.action_suggested}"
-            )
+            content_lines.append(f"[bold]Suggested action:[/bold] {notification.action_suggested}")
 
         content = "\n".join(content_lines)
 
@@ -197,9 +194,7 @@ class Notifier:
             "Start Ollama with: ollama serve",
         )
 
-    def model_fallback(
-        self, from_model: str, to_model: str, reason: str
-    ) -> None:
+    def model_fallback(self, from_model: str, to_model: str, reason: str) -> None:
         """Pre-built notification for model fallback.
 
         Args:

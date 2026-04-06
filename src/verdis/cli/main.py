@@ -42,6 +42,7 @@ signal.signal(signal.SIGINT, _handle_sigint)
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _get_prompts_dir() -> Path:
     """Locate the prompts directory relative to the package root.
 
@@ -64,6 +65,7 @@ def _get_prompts_dir() -> Path:
 # ---------------------------------------------------------------------------
 # Version callback
 # ---------------------------------------------------------------------------
+
 
 def version_callback(value: bool) -> None:
     """Print version and exit."""
@@ -90,6 +92,7 @@ def main(
 # doctor command
 # ---------------------------------------------------------------------------
 
+
 @app.command()
 def doctor() -> None:
     """Check system health and dependencies."""
@@ -102,6 +105,7 @@ def doctor() -> None:
 # ---------------------------------------------------------------------------
 # review command
 # ---------------------------------------------------------------------------
+
 
 @app.command()
 def review(
@@ -158,9 +162,15 @@ def review(
         ),
     ] = False,
     fast: bool = typer.Option(False, "--fast", help="Fast mode: skip self-consistency (1 pass)"),
-    strict: bool = typer.Option(False, "--strict", help="Strict mode: 5 passes, all layers, low threshold"),
-    passes: int = typer.Option(3, "--passes", "-p", help="Number of self-consistency passes (1-10)", min=1, max=10),
-    min_confidence: float = typer.Option(0.25, "--min-confidence", help="Minimum confidence threshold (0.0-1.0)"),
+    strict: bool = typer.Option(
+        False, "--strict", help="Strict mode: 5 passes, all layers, low threshold"
+    ),
+    passes: int = typer.Option(
+        3, "--passes", "-p", help="Number of self-consistency passes (1-10)", min=1, max=10
+    ),
+    min_confidence: float = typer.Option(
+        0.25, "--min-confidence", help="Minimum confidence threshold (0.0-1.0)"
+    ),
 ) -> None:
     """Analyze a file or directory with the Verdis multi-agent system."""
     # Resolve hallucination mitigation mode
@@ -190,6 +200,7 @@ def review(
 # _run_review async implementation
 # ---------------------------------------------------------------------------
 
+
 async def _run_review(
     path: Path,
     model: str,
@@ -211,7 +222,7 @@ async def _run_review(
     from verdis.db.repos.sqlite_store import SQLiteFindingsStore
     from verdis.llm.inference import InferenceEngine
     from verdis.llm.ollama_client import OllamaClient
-    from verdis.models.finding import Finding
+    from verdis.models.finding import Finding  # noqa: TCH001
     from verdis.utils.file_handler import detect_language, read_directory, read_file
 
     start_time = time.monotonic()
@@ -340,17 +351,11 @@ async def _run_review(
             file=Path(file_path_str).name,
             findings=len(file_findings),
         )
-        console.print(
-            f"  [dim]{Path(file_path_str).name}:[/dim] "
-            f"{len(file_findings)} findings"
-        )
+        console.print(f"  [dim]{Path(file_path_str).name}:[/dim] {len(file_findings)} findings")
 
     # --- Persist findings to DB ---
     if all_findings and analysis_session_id:
-        finding_dicts = [
-            {**f.to_dict(), "fingerprint": f.fingerprint()}
-            for f in all_findings
-        ]
+        finding_dicts = [{**f.to_dict(), "fingerprint": f.fingerprint()} for f in all_findings]
         saved = await findings_store.save_findings(
             project_id=project_id,
             session_id=analysis_session_id,
@@ -370,16 +375,19 @@ async def _run_review(
     # --- Output ---
     if output == "terminal":
         from verdis.output.terminal import format_findings
+
         format_findings(all_findings, console=console)
 
     elif output == "json":
         from verdis.output.json_writer import write_findings_json
+
         out_path = output_file or Path(f"verdis-findings-{int(time.time())}.json")
         written = write_findings_json(all_findings, out_path)
         console.print(f"[green]JSON output written to:[/green] {written}")
 
     elif output == "markdown":
         from verdis.output.markdown_writer import write_findings_markdown
+
         out_path = output_file or Path(f"verdis-report-{int(time.time())}.md")
         written = write_findings_markdown(all_findings, out_path)
         console.print(f"[green]Markdown report written to:[/green] {written}")
@@ -388,6 +396,7 @@ async def _run_review(
         from datetime import UTC, datetime
 
         from verdis.output.sarif import write_findings_sarif
+
         out_path = output_file or Path(f"verdis-findings-{int(time.time())}.sarif")
         written = write_findings_sarif(
             all_findings,
@@ -400,12 +409,21 @@ async def _run_review(
     else:
         console.print(f"[yellow]Unknown output format '{output}'. Using terminal.[/yellow]")
         from verdis.output.terminal import format_findings
+
         format_findings(all_findings, console=console)
 
     console.print(
-        f"\n[dim]Analysis complete in {duration:.1f}s — "
-        f"{len(all_findings)} total findings.[/dim]"
+        f"\n[dim]Analysis complete in {duration:.1f}s — {len(all_findings)} total findings.[/dim]"
     )
+
+
+# ---------------------------------------------------------------------------
+# serve command (dashboard)
+# ---------------------------------------------------------------------------
+
+from verdis.cli.serve import serve_command  # noqa: E402
+
+app.command(name="serve")(serve_command)
 
 
 if __name__ == "__main__":

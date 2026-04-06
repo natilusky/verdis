@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeStubs=false
 """Tree-sitter AST grounding validation for findings.
 
 Validates LLM-generated findings against the actual AST of the source file.
@@ -343,7 +344,7 @@ class ASTGroundingValidator:
         symbols: set[str] = set()
 
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
                 symbols.add(node.name)
             elif isinstance(node, ast.Import):
                 for alias in node.names:

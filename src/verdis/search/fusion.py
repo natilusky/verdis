@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false
 """Reciprocal Rank Fusion (RRF) for combining search results.
 
 Merges BM25 and vector search rankings using the RRF formula:
@@ -114,9 +115,8 @@ class RRFFusion:
             bm25_rank = bm25_ranks.get(cid, bm25_penalty)
             vec_rank = vector_ranks.get(cid, vector_penalty)
 
-            rrf_score = (
-                self._bm25_weight / (self._k + bm25_rank)
-                + self._vector_weight / (self._k + vec_rank)
+            rrf_score = self._bm25_weight / (self._k + bm25_rank) + self._vector_weight / (
+                self._k + vec_rank
             )
             scored.append((cid, rrf_score))
 
@@ -127,15 +127,17 @@ class RRFFusion:
         fused: list[SearchResult] = []
         for cid, score in scored[:limit]:
             original = chunk_data[cid]
-            fused.append(SearchResult(
-                file_path=original.file_path,
-                start_line=original.start_line,
-                end_line=original.end_line,
-                content=original.content,
-                score=score,
-                source="fused",
-                chunk_id=cid,
-            ))
+            fused.append(
+                SearchResult(
+                    file_path=original.file_path,
+                    start_line=original.start_line,
+                    end_line=original.end_line,
+                    content=original.content,
+                    score=score,
+                    source="fused",
+                    chunk_id=cid,
+                )
+            )
 
         logger.info(
             "rrf_fusion",

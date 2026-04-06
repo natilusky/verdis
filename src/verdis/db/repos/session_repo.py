@@ -1,9 +1,10 @@
+# pyright: reportUnknownParameterType=false, reportMissingTypeArgument=false
 """Session repository for managing analysis session records."""
 
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import structlog
@@ -53,7 +54,7 @@ class SessionRepository:
                 return
 
             analysis_session.status = SessionStatus.COMPLETED
-            analysis_session.completed_at = datetime.now(tz=timezone.utc)
+            analysis_session.completed_at = datetime.now(tz=UTC)
             analysis_session.findings_count = findings_count
             analysis_session.duration_seconds = duration_seconds
 
@@ -75,10 +76,8 @@ class SessionRepository:
                 return
 
             analysis_session.status = SessionStatus.FAILED
-            analysis_session.completed_at = datetime.now(tz=timezone.utc)
-            analysis_session.error_message = self._sanitize_error(
-                error_message
-            )
+            analysis_session.completed_at = datetime.now(tz=UTC)
+            analysis_session.error_message = self._sanitize_error(error_message)
 
             logger.info(
                 "analysis_session_failed",
@@ -134,11 +133,7 @@ class SessionRepository:
             msg,
             flags=re.IGNORECASE,
         )
-        return (
-            sanitized[:max_len]
-            if len(sanitized) > max_len
-            else sanitized
-        )
+        return sanitized[:max_len] if len(sanitized) > max_len else sanitized
 
     @staticmethod
     def _to_dict(s: AnalysisSession) -> dict:

@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnknownArgumentType=false
 """Self-consistency voting for multi-pass LLM findings (CISC).
 
 Implements Cross-Inference Self-Consistency (CISC): run the same

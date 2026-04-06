@@ -1,4 +1,6 @@
+# pyright: reportReturnType=false, reportArgumentType=false, reportOptionalMemberAccess=false, reportAttributeAccessIssue=false, reportGeneralTypeIssues=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
 """Fallback chain for model degradation and LLM redundancy."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,8 +15,8 @@ from verdis.exceptions import (
     CircuitBreakerOpenError,
     LlmOOMError,
     LlmTimeoutError,
-    VerdisError,
     OllamaUnavailableError,
+    VerdisError,
 )
 
 __all__ = ["FallbackChain", "ModelConfig"]

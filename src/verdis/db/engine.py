@@ -1,3 +1,4 @@
+# pyright: reportMissingParameterType=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false
 """Async SQLAlchemy engine and session management for Verdis.
 
 Creates a SQLite engine with WAL mode for concurrent reads,

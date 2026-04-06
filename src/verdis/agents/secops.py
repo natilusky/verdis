@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportPrivateUsage=false, reportUnknownArgumentType=false
 """SecOps Advisor agent for security vulnerability analysis."""
 
 from __future__ import annotations

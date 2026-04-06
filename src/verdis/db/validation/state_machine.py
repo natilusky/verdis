@@ -1,13 +1,16 @@
 """Finding state machine — allowed transitions and validation.
 
 State diagram:
-    NEW → REVIEWED, ACKNOWLEDGED, IN_PROGRESS
-    REVIEWED → ACKNOWLEDGED, IN_PROGRESS, CLOSED
-    ACKNOWLEDGED → IN_PROGRESS, FIXED
+    NEW → REVIEWED, ACKNOWLEDGED, IN_PROGRESS, DISMISSED, FALSE_POSITIVE, WONT_FIX
+    REVIEWED → ACKNOWLEDGED, IN_PROGRESS, CLOSED, DISMISSED, FALSE_POSITIVE, WONT_FIX
+    ACKNOWLEDGED → IN_PROGRESS, FIXED, DISMISSED, FALSE_POSITIVE, WONT_FIX
     IN_PROGRESS → FIXED, VERIFIED
     FIXED → VERIFIED, CLOSED
     VERIFIED → CLOSED
     CLOSED → (terminal, no transitions)
+    DISMISSED → NEW (reopen)
+    FALSE_POSITIVE → NEW (reopen)
+    WONT_FIX → NEW (reopen)
 """
 
 from __future__ import annotations
@@ -16,32 +19,68 @@ from verdis.db.models import FindingState
 
 # Mapping from each state to its allowed target states.
 TRANSITIONS: dict[FindingState, frozenset[FindingState]] = {
-    FindingState.NEW: frozenset({
-        FindingState.REVIEWED,
-        FindingState.ACKNOWLEDGED,
-        FindingState.IN_PROGRESS,
-    }),
-    FindingState.REVIEWED: frozenset({
-        FindingState.ACKNOWLEDGED,
-        FindingState.IN_PROGRESS,
-        FindingState.CLOSED,
-    }),
-    FindingState.ACKNOWLEDGED: frozenset({
-        FindingState.IN_PROGRESS,
-        FindingState.FIXED,
-    }),
-    FindingState.IN_PROGRESS: frozenset({
-        FindingState.FIXED,
-        FindingState.VERIFIED,
-    }),
-    FindingState.FIXED: frozenset({
-        FindingState.VERIFIED,
-        FindingState.CLOSED,
-    }),
-    FindingState.VERIFIED: frozenset({
-        FindingState.CLOSED,
-    }),
+    FindingState.NEW: frozenset(
+        {
+            FindingState.REVIEWED,
+            FindingState.ACKNOWLEDGED,
+            FindingState.IN_PROGRESS,
+            FindingState.DISMISSED,
+            FindingState.FALSE_POSITIVE,
+            FindingState.WONT_FIX,
+        }
+    ),
+    FindingState.REVIEWED: frozenset(
+        {
+            FindingState.ACKNOWLEDGED,
+            FindingState.IN_PROGRESS,
+            FindingState.CLOSED,
+            FindingState.DISMISSED,
+            FindingState.FALSE_POSITIVE,
+            FindingState.WONT_FIX,
+        }
+    ),
+    FindingState.ACKNOWLEDGED: frozenset(
+        {
+            FindingState.IN_PROGRESS,
+            FindingState.FIXED,
+            FindingState.DISMISSED,
+            FindingState.FALSE_POSITIVE,
+            FindingState.WONT_FIX,
+        }
+    ),
+    FindingState.IN_PROGRESS: frozenset(
+        {
+            FindingState.FIXED,
+            FindingState.VERIFIED,
+        }
+    ),
+    FindingState.FIXED: frozenset(
+        {
+            FindingState.VERIFIED,
+            FindingState.CLOSED,
+        }
+    ),
+    FindingState.VERIFIED: frozenset(
+        {
+            FindingState.CLOSED,
+        }
+    ),
     FindingState.CLOSED: frozenset(),
+    FindingState.DISMISSED: frozenset(
+        {
+            FindingState.NEW,
+        }
+    ),
+    FindingState.FALSE_POSITIVE: frozenset(
+        {
+            FindingState.NEW,
+        }
+    ),
+    FindingState.WONT_FIX: frozenset(
+        {
+            FindingState.NEW,
+        }
+    ),
 }
 
 

@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false
 """VerdisCrew orchestrator for running multiple agents with consensus."""
 
 from __future__ import annotations

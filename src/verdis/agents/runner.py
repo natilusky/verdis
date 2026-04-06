@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
 """AgentRunner abstract base class and AgentContext."""
 
 from __future__ import annotations

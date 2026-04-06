@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false
 """Multi-signal confidence scoring for findings.
 
 Aggregates validation signals from AST grounding, evidence matching,
