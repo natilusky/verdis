@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -107,3 +108,87 @@ def test_parse_agent_names_rejects_unknown() -> None:
     """Unknown agent names raise ValueError."""
     with pytest.raises(ValueError, match="Unknown agent"):
         parse_agent_names("cto,unknown_agent")
+
+
+@pytest.mark.asyncio
+async def test_crew_timeout_on_slow_agent() -> None:
+    """Agent that exceeds timeout is skipped; other agent's findings are kept."""
+    slow_agent = _make_mock_agent("cto", [])
+    slow_agent.run = AsyncMock(side_effect=asyncio.TimeoutError())
+
+    fast_agent = _make_mock_agent("secops", [_make_finding("secops", "app.py", 20, "SEC002")])
+
+    crew = NexusCrew(agents=[slow_agent, fast_agent])
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    results = await crew.analyze(ctx)
+    assert len(results) == 1
+    assert results[0].agent_name == "secops"
+
+
+@pytest.mark.asyncio
+async def test_crew_all_agents_fail() -> None:
+    """All agents raising RuntimeError results in empty findings."""
+    agent_a = _make_mock_agent("cto", [])
+    agent_a.run = AsyncMock(side_effect=RuntimeError("boom"))
+    agent_b = _make_mock_agent("secops", [])
+    agent_b.run = AsyncMock(side_effect=RuntimeError("crash"))
+
+    crew = NexusCrew(agents=[agent_a, agent_b])
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    results = await crew.analyze(ctx)
+    assert results == []
+
+
+@pytest.mark.asyncio
+async def test_crew_findings_from_multiple_files() -> None:
+    """Crew is stateless per call — separate analyze calls return separate results."""
+    agent = _make_mock_agent("cto", [_make_finding("cto", "a.py", 1, "GEN001")])
+    crew = NexusCrew(agents=[agent])
+
+    ctx1 = AgentContext(
+        file_path="a.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    results1 = await crew.analyze(ctx1)
+
+    # Reset mock to return different findings for the second call
+    agent.run = AsyncMock(return_value=[_make_finding("cto", "b.py", 5, "GEN002")])
+
+    ctx2 = AgentContext(
+        file_path="b.py",
+        code="y = 2",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+    results2 = await crew.analyze(ctx2)
+
+    assert len(results1) == 1
+    assert results1[0].file_path == "a.py"
+    assert len(results2) == 1
+    assert results2[0].file_path == "b.py"
+
+
+def test_parse_agent_names_whitespace() -> None:
+    """Leading/trailing whitespace in agent names is stripped."""
+    assert parse_agent_names(" cto , secops ") == ["cto", "secops"]
+
+
+def test_parse_agent_names_case_insensitive() -> None:
+    """Agent names are lowercased before validation."""
+    assert parse_agent_names("CTO,SecOps") == ["cto", "secops"]

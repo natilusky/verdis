@@ -124,3 +124,134 @@ async def test_eviction_removes_old_memories() -> None:
     evicted = await mgr.evict_old_memories(session_id="sess-001")
     assert evicted == 1
     mock_episodic_repo.delete.assert_called_once_with("mem-old")
+
+
+@pytest.mark.asyncio
+async def test_eviction_no_old_memories() -> None:
+    """When all memories are recent, none should be evicted."""
+    recent_1 = {
+        "id": "mem-1",
+        "agent_name": "cto",
+        "content": json.dumps({"findings_count": 1}),
+        "created_at": datetime.now(tz=timezone.utc).isoformat(),
+    }
+    recent_2 = {
+        "id": "mem-2",
+        "agent_name": "secops",
+        "content": json.dumps({"findings_count": 2}),
+        "created_at": datetime.now(tz=timezone.utc).isoformat(),
+    }
+
+    mock_episodic_repo = MagicMock()
+    mock_episodic_repo.get_by_session = AsyncMock(return_value=[recent_1, recent_2])
+    mock_episodic_repo.delete = AsyncMock()
+
+    mgr = MemoryManager(
+        episodic_repo=mock_episodic_repo,
+        semantic_repo=MagicMock(),
+        max_age_days=30,
+    )
+
+    evicted = await mgr.evict_old_memories(session_id="sess-001")
+    assert evicted == 0
+    mock_episodic_repo.delete.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_eviction_all_old() -> None:
+    """When all memories exceed max_age_days, all should be evicted."""
+    old_1 = {
+        "id": "mem-old-1",
+        "agent_name": "cto",
+        "content": json.dumps({"findings_count": 1}),
+        "created_at": (datetime.now(tz=timezone.utc) - timedelta(days=60)).isoformat(),
+    }
+    old_2 = {
+        "id": "mem-old-2",
+        "agent_name": "secops",
+        "content": json.dumps({"findings_count": 3}),
+        "created_at": (datetime.now(tz=timezone.utc) - timedelta(days=45)).isoformat(),
+    }
+
+    mock_episodic_repo = MagicMock()
+    mock_episodic_repo.get_by_session = AsyncMock(return_value=[old_1, old_2])
+    mock_episodic_repo.delete = AsyncMock()
+
+    mgr = MemoryManager(
+        episodic_repo=mock_episodic_repo,
+        semantic_repo=MagicMock(),
+        max_age_days=30,
+    )
+
+    evicted = await mgr.evict_old_memories(session_id="sess-001")
+    assert evicted == 2
+    assert mock_episodic_repo.delete.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_save_episodic_serializes_rule_ids() -> None:
+    """Duplicate rule_ids across findings should be deduplicated in saved content."""
+    mock_episodic_repo = MagicMock()
+    mock_episodic_repo.save = AsyncMock(return_value="mem-002")
+
+    mgr = MemoryManager(
+        episodic_repo=mock_episodic_repo,
+        semantic_repo=MagicMock(),
+    )
+
+    f1 = _make_finding("cto")
+    f1.rule_id = "SEC001"
+    f2 = _make_finding("cto")
+    f2.rule_id = "SEC001"
+    f3 = _make_finding("cto")
+    f3.rule_id = "PERF002"
+
+    await mgr.save_episodic(
+        agent_name="cto",
+        project_id="proj-001",
+        session_id="sess-001",
+        findings=[f1, f2, f3],
+    )
+
+    call_args = mock_episodic_repo.save.call_args
+    content = json.loads(call_args.kwargs["content"])
+    assert content["findings_count"] == 3
+    assert sorted(content["rule_ids"]) == ["PERF002", "SEC001"]
+
+
+@pytest.mark.asyncio
+async def test_recall_semantic_empty() -> None:
+    """When semantic repo has no data, recall returns an empty dict."""
+    mock_semantic_repo = MagicMock()
+    mock_semantic_repo.get_all = AsyncMock(return_value={})
+
+    mgr = MemoryManager(
+        episodic_repo=MagicMock(),
+        semantic_repo=mock_semantic_repo,
+    )
+
+    memories = await mgr.recall_semantic(agent_name="cto", project_id="proj-001")
+    assert memories == {}
+
+
+@pytest.mark.asyncio
+async def test_save_episodic_empty_findings() -> None:
+    """Saving with an empty findings list should set findings_count to 0."""
+    mock_episodic_repo = MagicMock()
+    mock_episodic_repo.save = AsyncMock(return_value="mem-003")
+
+    mgr = MemoryManager(
+        episodic_repo=mock_episodic_repo,
+        semantic_repo=MagicMock(),
+    )
+
+    await mgr.save_episodic(
+        agent_name="cto",
+        project_id="proj-001",
+        session_id="sess-001",
+        findings=[],
+    )
+
+    call_args = mock_episodic_repo.save.call_args
+    content = json.loads(call_args.kwargs["content"])
+    assert content["findings_count"] == 0

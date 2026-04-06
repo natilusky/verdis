@@ -132,3 +132,234 @@ async def test_cto_agent_handles_empty_response() -> None:
     )
     findings = await agent.run(ctx)
     assert findings == []
+
+
+# ---------------------------------------------------------------------------
+# Edge-case tests
+# ---------------------------------------------------------------------------
+
+import asyncio
+
+
+def _valid_finding_dict(**overrides: object) -> dict:
+    """Return a minimal valid finding dict, with optional overrides."""
+    base = {
+        "file_path": "app.py",
+        "line_start": 1,
+        "line_end": 5,
+        "severity": "MEDIUM",
+        "confidence": "Likely",
+        "title": "Test finding",
+        "description": "A test description.",
+        "evidence": "x = 1",
+        "suggestion": "Refactor.",
+        "rule_id": "TST001",
+    }
+    base.update(overrides)
+    return base
+
+
+def _make_prompt_dir(tmp_path: Path, filename: str) -> Path:
+    """Create a temp prompts directory with a placeholder prompt file."""
+    prompts = tmp_path / "prompts"
+    prompts.mkdir(exist_ok=True)
+    (prompts / filename).write_text("Prompt: {file_path} {language} {code_snippet} {project_context}")
+    return prompts
+
+
+@pytest.mark.asyncio
+async def test_cto_agent_handles_think_blocks(tmp_path: Path) -> None:
+    """CTO agent strips <think>...</think> blocks and parses the JSON after them."""
+    from nexus.agents.cto import CTOAdvisor
+
+    finding = _valid_finding_dict()
+    raw = f"<think>Some internal reasoning here.</think>{json.dumps([finding])}"
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = raw
+    mock_response.tokens_per_second = 10.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    prompts = _make_prompt_dir(tmp_path, "cto_advisor.md")
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert len(findings) == 1
+    assert findings[0].title == "Test finding"
+
+
+@pytest.mark.asyncio
+async def test_cto_agent_handles_markdown_fences(tmp_path: Path) -> None:
+    """CTO agent strips markdown code fences and parses the inner JSON."""
+    from nexus.agents.cto import CTOAdvisor
+
+    finding = _valid_finding_dict()
+    raw = f"```json\n{json.dumps([finding])}\n```"
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = raw
+    mock_response.tokens_per_second = 10.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    prompts = _make_prompt_dir(tmp_path, "cto_advisor.md")
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert len(findings) == 1
+    assert findings[0].title == "Test finding"
+
+
+@pytest.mark.asyncio
+async def test_cto_agent_handles_partial_json(tmp_path: Path) -> None:
+    """CTO agent uses bracket extraction when JSON is embedded in prose."""
+    from nexus.agents.cto import CTOAdvisor
+
+    finding = _valid_finding_dict()
+    raw = f"Here are findings: {json.dumps([finding])} that's it"
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = raw
+    mock_response.tokens_per_second = 10.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    prompts = _make_prompt_dir(tmp_path, "cto_advisor.md")
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert len(findings) == 1
+    assert findings[0].title == "Test finding"
+
+
+@pytest.mark.asyncio
+async def test_secops_agent_multiple_cwe_ids(tmp_path: Path) -> None:
+    """SecOps agent moves a valid CWE-xx id into metadata."""
+    from nexus.agents.secops import SecOpsAdvisor
+
+    finding = _valid_finding_dict(cwe_id="CWE-79")
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = json.dumps([finding])
+    mock_response.tokens_per_second = 10.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    prompts = _make_prompt_dir(tmp_path, "secops_advisor.md")
+    agent = SecOpsAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert len(findings) == 1
+    assert findings[0].metadata["cwe_id"] == "CWE-79"
+
+
+@pytest.mark.asyncio
+async def test_qa_agent_empty_suggested_test(tmp_path: Path) -> None:
+    """QA agent drops empty suggested_test instead of storing it in metadata."""
+    from nexus.agents.qa import QAAdvisor
+
+    finding = _valid_finding_dict(suggested_test="")
+
+    mock_inference = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.response = json.dumps([finding])
+    mock_response.tokens_per_second = 10.0
+    mock_inference.analyze = AsyncMock(return_value=mock_response)
+
+    prompts = _make_prompt_dir(tmp_path, "qa_advisor.md")
+    agent = QAAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert len(findings) == 1
+    assert "suggested_test" not in findings[0].metadata
+
+
+@pytest.mark.asyncio
+async def test_agent_llm_timeout(tmp_path: Path) -> None:
+    """Agent returns empty list when the LLM call raises asyncio.TimeoutError."""
+    from nexus.agents.cto import CTOAdvisor
+
+    mock_inference = AsyncMock()
+    mock_inference.analyze = AsyncMock(side_effect=asyncio.TimeoutError)
+
+    prompts = _make_prompt_dir(tmp_path, "cto_advisor.md")
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert findings == []
+
+
+@pytest.mark.asyncio
+async def test_agent_llm_connection_error(tmp_path: Path) -> None:
+    """Agent returns empty list when the LLM call raises ConnectionError."""
+    from nexus.agents.cto import CTOAdvisor
+
+    mock_inference = AsyncMock()
+    mock_inference.analyze = AsyncMock(side_effect=ConnectionError("refused"))
+
+    prompts = _make_prompt_dir(tmp_path, "cto_advisor.md")
+    agent = CTOAdvisor(inference_engine=mock_inference, prompts_dir=prompts)
+    ctx = AgentContext(
+        file_path="app.py",
+        code="x = 1",
+        language="python",
+        project_path="/tmp/test",  # noqa: S108
+        session_id="sess-001",
+    )
+
+    findings = await agent.run(ctx)
+    assert findings == []
+
+
+def test_agent_missing_prompt_file() -> None:
+    """CTOAdvisor raises FileNotFoundError when prompts_dir lacks cto_advisor.md."""
+    from nexus.agents.cto import CTOAdvisor
+
+    mock_inference = AsyncMock()
+    nonexistent = Path("/tmp/nonexistent_prompts_dir_xyz")  # noqa: S108
+
+    with pytest.raises(FileNotFoundError, match="CTO prompt template not found"):
+        CTOAdvisor(inference_engine=mock_inference, prompts_dir=nonexistent)
