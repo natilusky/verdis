@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.search.benchmark import (
+from verdis.search.benchmark import (
     BenchmarkResult,
     benchmark_bm25,
     benchmark_incremental_indexing,
@@ -14,8 +14,8 @@ from nexus.search.benchmark import (
     benchmark_search,
     benchmark_vector,
 )
-from nexus.search.indexer import IndexStats
-from nexus.search.models import SearchResult
+from verdis.search.indexer import IndexStats
+from verdis.search.models import SearchResult
 
 
 def _result(
@@ -511,8 +511,8 @@ class TestBenchmarkTimesNonNegative:
 # Consensus & Finding benchmarks
 # ---------------------------------------------------------------------------
 
-from nexus.agents.consensus import ConsensusVoter
-from nexus.models.finding import Finding
+from verdis.agents.consensus import ConsensusVoter
+from verdis.models.finding import Finding
 
 
 def _generate_findings(n: int) -> list[Finding]:

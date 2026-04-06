@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from hypothesis import given, settings, strategies as st
 
-from nexus.agents.consensus import ConsensusVoter, FindingMerger, _SEVERITY_ORDER
-from nexus.models.finding import Finding
+from verdis.agents.consensus import ConsensusVoter, FindingMerger, _SEVERITY_ORDER
+from verdis.models.finding import Finding
 
 severities = st.sampled_from(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"])
 confidences = st.sampled_from(["Verified", "Likely", "Possible", "Uncertain"])

@@ -5,14 +5,14 @@ from __future__ import annotations
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from nexus.db.models import (
+from verdis.db.models import (
     AnalysisSession,
     Base,
     FileRecord,
     Project,
     Severity,
 )
-from nexus.db.repos.sqlite_store import SQLiteFindingsStore
+from verdis.db.repos.sqlite_store import SQLiteFindingsStore
 
 
 @pytest.fixture
@@ -148,7 +148,7 @@ class TestGetProjectFindings:
                 _sample_finding(fingerprint="fp2", severity="LOW"),
             ],
         )
-        from nexus.db.repos.base import FindingsFilter
+        from verdis.db.repos.base import FindingsFilter
         findings = await store.get_project_findings(
             project_id, FindingsFilter(severity=Severity.HIGH),
         )
@@ -296,7 +296,7 @@ class TestSaveFindingsConsensus:
         # Query back from DB and check the columns
         async with session_factory() as session:
             from sqlalchemy import select
-            from nexus.db.models import FindingRecord
+            from verdis.db.models import FindingRecord
 
             result = await session.execute(
                 select(FindingRecord).where(

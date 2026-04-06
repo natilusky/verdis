@@ -1,4 +1,4 @@
-"""Unit tests for NexusCrew orchestrator."""
+"""Unit tests for VerdisCrew orchestrator."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.crew import NexusCrew, parse_agent_names
-from nexus.agents.runner import AgentContext
-from nexus.models.finding import Finding
+from verdis.agents.crew import VerdisCrew, parse_agent_names
+from verdis.agents.runner import AgentContext
+from verdis.models.finding import Finding
 
 
 def _make_finding(
@@ -37,8 +37,8 @@ def _make_mock_agent(name: str, findings: list[Finding]) -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_nexus_crew_runs_all_agents() -> None:
-    """NexusCrew runs all registered agents and applies consensus."""
+async def test_verdis_crew_runs_all_agents() -> None:
+    """VerdisCrew runs all registered agents and applies consensus."""
     findings_a = [_make_finding("cto", "app.py", 10, "SEC001")]
     findings_b = [_make_finding("secops", "app.py", 10, "SEC001")]
     findings_c = [_make_finding("qa", "app.py", 50, "ERR001")]
@@ -47,7 +47,7 @@ async def test_nexus_crew_runs_all_agents() -> None:
     agent_b = _make_mock_agent("secops", findings_b)
     agent_c = _make_mock_agent("qa", findings_c)
 
-    crew = NexusCrew(agents=[agent_a, agent_b, agent_c])
+    crew = VerdisCrew(agents=[agent_a, agent_b, agent_c])
     ctx = AgentContext(
         file_path="app.py",
         code="x = 1",
@@ -64,13 +64,13 @@ async def test_nexus_crew_runs_all_agents() -> None:
 
 
 @pytest.mark.asyncio
-async def test_nexus_crew_handles_agent_failure() -> None:
-    """NexusCrew continues if one agent fails."""
+async def test_verdis_crew_handles_agent_failure() -> None:
+    """VerdisCrew continues if one agent fails."""
     good_agent = _make_mock_agent("cto", [_make_finding("cto", "app.py", 10, "GEN001")])
     bad_agent = _make_mock_agent("secops", [])
     bad_agent.run = AsyncMock(side_effect=RuntimeError("LLM timeout"))
 
-    crew = NexusCrew(agents=[good_agent, bad_agent])
+    crew = VerdisCrew(agents=[good_agent, bad_agent])
     ctx = AgentContext(
         file_path="app.py",
         code="x = 1",
@@ -83,9 +83,9 @@ async def test_nexus_crew_handles_agent_failure() -> None:
 
 
 @pytest.mark.asyncio
-async def test_nexus_crew_empty_agents() -> None:
-    """NexusCrew with no agents returns empty findings."""
-    crew = NexusCrew(agents=[])
+async def test_verdis_crew_empty_agents() -> None:
+    """VerdisCrew with no agents returns empty findings."""
+    crew = VerdisCrew(agents=[])
     ctx = AgentContext(
         file_path="app.py",
         code="x = 1",
@@ -118,7 +118,7 @@ async def test_crew_timeout_on_slow_agent() -> None:
 
     fast_agent = _make_mock_agent("secops", [_make_finding("secops", "app.py", 20, "SEC002")])
 
-    crew = NexusCrew(agents=[slow_agent, fast_agent])
+    crew = VerdisCrew(agents=[slow_agent, fast_agent])
     ctx = AgentContext(
         file_path="app.py",
         code="x = 1",
@@ -139,7 +139,7 @@ async def test_crew_all_agents_fail() -> None:
     agent_b = _make_mock_agent("secops", [])
     agent_b.run = AsyncMock(side_effect=RuntimeError("crash"))
 
-    crew = NexusCrew(agents=[agent_a, agent_b])
+    crew = VerdisCrew(agents=[agent_a, agent_b])
     ctx = AgentContext(
         file_path="app.py",
         code="x = 1",
@@ -155,7 +155,7 @@ async def test_crew_all_agents_fail() -> None:
 async def test_crew_findings_from_multiple_files() -> None:
     """Crew is stateless per call — separate analyze calls return separate results."""
     agent = _make_mock_agent("cto", [_make_finding("cto", "a.py", 1, "GEN001")])
-    crew = NexusCrew(agents=[agent])
+    crew = VerdisCrew(agents=[agent])
 
     ctx1 = AgentContext(
         file_path="a.py",

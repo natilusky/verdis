@@ -1,4 +1,4 @@
-"""Tests for the review CLI command with the NexusCrew multi-agent system."""
+"""Tests for the review CLI command with the VerdisCrew multi-agent system."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from typer.testing import CliRunner
 
-from nexus.cli.main import app
-from nexus.models.finding import Finding
+from verdis.cli.main import app
+from verdis.models.finding import Finding
 
 runner = CliRunner()
 
@@ -36,37 +36,37 @@ def _mock_db():
     """Return a dict of patches for all DB components."""
     return {
         "get_engine": patch(
-            "nexus.db.engine.get_engine",
+            "verdis.db.engine.get_engine",
             return_value=MagicMock(),
         ),
         "init_db": patch(
-            "nexus.db.engine.init_db",
+            "verdis.db.engine.init_db",
             new_callable=AsyncMock,
         ),
         "get_session_factory": patch(
-            "nexus.db.engine.get_session_factory",
+            "verdis.db.engine.get_session_factory",
             return_value=MagicMock(),
         ),
         "project_repo_save": patch(
-            "nexus.db.repos.project_repo.ProjectRepository.save_project",
+            "verdis.db.repos.project_repo.ProjectRepository.save_project",
             new_callable=AsyncMock,
             return_value="proj-1",
         ),
         "session_repo_create": patch(
-            "nexus.db.repos.session_repo.SessionRepository.create_session",
+            "verdis.db.repos.session_repo.SessionRepository.create_session",
             new_callable=AsyncMock,
             return_value="sess-1",
         ),
         "session_repo_complete": patch(
-            "nexus.db.repos.session_repo.SessionRepository.complete_session",
+            "verdis.db.repos.session_repo.SessionRepository.complete_session",
             new_callable=AsyncMock,
         ),
         "session_repo_fail": patch(
-            "nexus.db.repos.session_repo.SessionRepository.fail_session",
+            "verdis.db.repos.session_repo.SessionRepository.fail_session",
             new_callable=AsyncMock,
         ),
         "findings_store_save": patch(
-            "nexus.db.repos.sqlite_store.SQLiteFindingsStore.save_findings",
+            "verdis.db.repos.sqlite_store.SQLiteFindingsStore.save_findings",
             new_callable=AsyncMock,
             return_value=1,
         ),
@@ -87,12 +87,12 @@ def mock_infra(tmp_path: Path):
     patches = {
         **{k: v.start() for k, v in db_patches.items()},
         "is_ready": patch(
-            "nexus.llm.inference.InferenceEngine.is_ready",
+            "verdis.llm.inference.InferenceEngine.is_ready",
             new_callable=AsyncMock,
             return_value=True,
         ).start(),
         "prompts_dir": patch(
-            "nexus.cli.main._get_prompts_dir",
+            "verdis.cli.main._get_prompts_dir",
             return_value=prompts_dir,
         ).start(),
     }
@@ -114,7 +114,7 @@ class TestReviewSingleFile:
         findings = [_make_finding(file_path=str(source))]
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=findings,
         ) as mock_analyze:
@@ -138,7 +138,7 @@ class TestReviewDirectory:
         findings = [_make_finding(file_path="a.py"), _make_finding(file_path="b.py")]
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=findings,
         ):
@@ -158,17 +158,17 @@ class TestAgentSelection:
         source.write_text("x = 1\n")
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=[],
         ), patch(
-            "nexus.agents.crew.NexusCrew.__init__",
+            "verdis.agents.crew.VerdisCrew.__init__",
             return_value=None,
         ) as mock_init:
             result = runner.invoke(app, ["review", str(source), "--single-agent"])
 
         assert result.exit_code == 0, result.stdout
-        # NexusCrew should have been constructed with exactly 1 agent (CTO)
+        # VerdisCrew should have been constructed with exactly 1 agent (CTO)
         mock_init.assert_called_once()
         agents_arg = mock_init.call_args[1].get("agents", mock_init.call_args[0][0] if mock_init.call_args[0] else [])
         assert len(agents_arg) == 1
@@ -180,11 +180,11 @@ class TestAgentSelection:
         source.write_text("x = 1\n")
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=[],
         ), patch(
-            "nexus.agents.crew.NexusCrew.__init__",
+            "verdis.agents.crew.VerdisCrew.__init__",
             return_value=None,
         ) as mock_init:
             result = runner.invoke(
@@ -221,7 +221,7 @@ class TestOfflineMode:
         mock_infra["is_ready"].return_value = False
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=[],
         ):
@@ -245,11 +245,11 @@ class TestOutputFormats:
         findings = [_make_finding(file_path=str(source))]
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=findings,
         ), patch(
-            "nexus.output.json_writer.write_findings_json",
+            "verdis.output.json_writer.write_findings_json",
             return_value=out_file,
         ) as mock_write:
             result = runner.invoke(
@@ -280,11 +280,11 @@ class TestOutputFormats:
         findings = [_make_finding(file_path=str(source))]
 
         with patch(
-            "nexus.agents.crew.NexusCrew.analyze",
+            "verdis.agents.crew.VerdisCrew.analyze",
             new_callable=AsyncMock,
             return_value=findings,
         ), patch(
-            "nexus.output.markdown_writer.write_findings_markdown",
+            "verdis.output.markdown_writer.write_findings_markdown",
             return_value=out_file,
         ) as mock_write:
             result = runner.invoke(
@@ -315,7 +315,7 @@ class TestEdgeCases:
         empty_dir.mkdir()
 
         with patch(
-            "nexus.utils.file_handler.read_directory",
+            "verdis.utils.file_handler.read_directory",
             return_value=[],
         ):
             result = runner.invoke(app, ["review", str(empty_dir)])
@@ -326,7 +326,7 @@ class TestEdgeCases:
 
     def test_review_cancel_signal(self) -> None:
         """Verify that SIGINT sets _cancel_requested at module level."""
-        import nexus.cli.main as cli_mod
+        import verdis.cli.main as cli_mod
 
         # Reset to known state
         cli_mod._cancel_requested = False

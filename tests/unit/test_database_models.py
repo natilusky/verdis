@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from nexus.db.models import (
+from verdis.db.models import (
     AnalysisSession,
     Base,
     Confidence,

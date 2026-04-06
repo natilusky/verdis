@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.crew import NexusCrew
-from nexus.agents.cto import CTOAdvisor
-from nexus.agents.runner import AgentContext, AgentRunner
-from nexus.agents.secops import SecOpsAdvisor
-from nexus.agents.workflow import AnalysisWorkflow, WorkflowState
-from nexus.models.finding import Finding
+from verdis.agents.crew import VerdisCrew
+from verdis.agents.cto import CTOAdvisor
+from verdis.agents.runner import AgentContext, AgentRunner
+from verdis.agents.secops import SecOpsAdvisor
+from verdis.agents.workflow import AnalysisWorkflow, WorkflowState
+from verdis.models.finding import Finding
 
 
 def _mock_inference(response_json: str) -> MagicMock:
@@ -227,7 +227,7 @@ async def test_review_with_search_context() -> None:
             ]
 
     agent = _SearchAwareAgent()
-    crew = NexusCrew(agents=[agent])
+    crew = VerdisCrew(agents=[agent])
 
     search_results = [
         {"file": "utils.py", "snippet": "def helper(): ..."},

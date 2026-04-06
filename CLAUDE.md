@@ -1,7 +1,7 @@
-# NEXUS - Continuous Project Intelligence Engine
+# Verdis - Continuous Project Intelligence Engine
 
 ## Project Overview
-NEXUS is a local-first AI code analysis tool. It runs Gemma 4 26B MoE via Ollama
+Verdis is a local-first AI code analysis tool. It runs Gemma 4 26B MoE via Ollama
 to provide multi-perspective code review findings. Built for personal use on macOS
 Apple Silicon (M-series, 24GB+ RAM). Privacy-first: zero cloud dependency by default.
 
@@ -27,9 +27,9 @@ Apple Silicon (M-series, 24GB+ RAM). Privacy-first: zero cloud dependency by def
 - `uv run pytest tests/eval` — LLM evaluation tests
 - `uv run ruff check src/` — lint
 - `uv run ruff format src/` — format
-- `uv run pyright src/nexus` — type check
-- `uv run nexus review <path>` — run analysis (dogfooding)
-- `uv run nexus doctor` — health checks
+- `uv run pyright src/verdis` — type check
+- `uv run verdis review <path>` — run analysis (dogfooding)
+- `uv run verdis doctor` — health checks
 - `uv run alembic upgrade head` — apply DB migrations
 - `make check` — format + lint + test (full quality gate)
 - `make doctor` — verify all tools installed
@@ -53,16 +53,16 @@ CLI (Typer) → Engine → LLM (Ollama) → Validation (Outlines + Pydantic AI)
 ```
 
 ## Module Map
-- `src/nexus/cli/` — Typer CLI commands (review, init, doctor, findings, config)
-- `src/nexus/engine/` — AnalysisEngine orchestrating the full pipeline
-- `src/nexus/llm/` — OllamaClient, InferenceEngine, model management
-- `src/nexus/db/` — SQLAlchemy models, repository pattern, migrations
-- `src/nexus/search/` — BM25, vector search, RRF fusion, CodeIndexer
-- `src/nexus/models/` — Pydantic data models (Finding, ProjectProfile, etc.)
-- `src/nexus/validation/` — Outlines constrained decoding, Pydantic AI validation
-- `src/nexus/output/` — Terminal (Rich), JSON, Markdown, SARIF formatters
-- `src/nexus/config/` — TOML loading, Pydantic Settings, defaults
-- `src/nexus/utils/` — File handling, hashing, helpers
+- `src/verdis/cli/` — Typer CLI commands (review, init, doctor, findings, config)
+- `src/verdis/engine/` — AnalysisEngine orchestrating the full pipeline
+- `src/verdis/llm/` — OllamaClient, InferenceEngine, model management
+- `src/verdis/db/` — SQLAlchemy models, repository pattern, migrations
+- `src/verdis/search/` — BM25, vector search, RRF fusion, CodeIndexer
+- `src/verdis/models/` — Pydantic data models (Finding, ProjectProfile, etc.)
+- `src/verdis/validation/` — Outlines constrained decoding, Pydantic AI validation
+- `src/verdis/output/` — Terminal (Rich), JSON, Markdown, SARIF formatters
+- `src/verdis/config/` — TOML loading, Pydantic Settings, defaults
+- `src/verdis/utils/` — File handling, hashing, helpers
 
 ## Key Design Principles
 1. **Local-first**: Everything runs on the user's machine. No cloud required.

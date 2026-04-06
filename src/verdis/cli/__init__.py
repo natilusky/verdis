@@ -1,0 +1,1 @@
+"""Verdis CLI module."""

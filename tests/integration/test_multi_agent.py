@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.crew import NexusCrew
-from nexus.agents.cto import CTOAdvisor
-from nexus.agents.memory import MemoryManager
-from nexus.agents.qa import QAAdvisor
-from nexus.agents.runner import AgentContext
-from nexus.agents.secops import SecOpsAdvisor
+from verdis.agents.crew import VerdisCrew
+from verdis.agents.cto import CTOAdvisor
+from verdis.agents.memory import MemoryManager
+from verdis.agents.qa import QAAdvisor
+from verdis.agents.runner import AgentContext
+from verdis.agents.secops import SecOpsAdvisor
 
 
 def _mock_inference(response_json: str) -> MagicMock:
@@ -100,7 +100,7 @@ async def test_multi_agent_analysis_with_consensus() -> None:
     secops = SecOpsAdvisor(inference_engine=secops_inference, prompts_dir=prompts_dir)
     qa = QAAdvisor(inference_engine=qa_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto, secops, qa])
+    crew = VerdisCrew(agents=[cto, secops, qa])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -145,7 +145,7 @@ async def test_single_agent_mode() -> None:
     prompts_dir = Path("prompts")
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto])
+    crew = VerdisCrew(agents=[cto])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -175,7 +175,7 @@ async def test_multi_agent_with_memory() -> None:
 
     mgr = MemoryManager(episodic_repo=mock_episodic, semantic_repo=mock_semantic)
 
-    from nexus.models.finding import Finding
+    from verdis.models.finding import Finding
 
     findings = [
         Finding(
@@ -209,7 +209,7 @@ async def test_two_agent_subset() -> None:
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
     secops = SecOpsAdvisor(inference_engine=secops_inference, prompts_dir=prompts_dir)
 
-    crew = NexusCrew(agents=[cto, secops])
+    crew = VerdisCrew(agents=[cto, secops])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -249,7 +249,7 @@ async def test_agent_failure_partial_results() -> None:
     failing_secops.name = "secops"
     failing_secops.run = AsyncMock(side_effect=RuntimeError("LLM timeout"))
 
-    crew = NexusCrew(agents=[cto, failing_secops, qa])
+    crew = VerdisCrew(agents=[cto, failing_secops, qa])
 
     ctx = AgentContext(
         file_path="app.py",
@@ -277,13 +277,13 @@ async def test_agent_failure_partial_results() -> None:
 @pytest.mark.asyncio
 async def test_workflow_with_mock_db() -> None:
     """AnalysisWorkflow persists findings via findings_store."""
-    from nexus.agents.workflow import AnalysisWorkflow, WorkflowState
+    from verdis.agents.workflow import AnalysisWorkflow, WorkflowState
 
     # Build a crew that returns deterministic findings
     cto_inference = _mock_inference(_CTO_RESPONSE)
     prompts_dir = Path("prompts")
     cto = CTOAdvisor(inference_engine=cto_inference, prompts_dir=prompts_dir)
-    crew = NexusCrew(agents=[cto])
+    crew = VerdisCrew(agents=[cto])
 
     mock_store = AsyncMock()
     mock_store.save_findings = AsyncMock(return_value=2)
@@ -323,7 +323,7 @@ async def test_memory_persistence_across_runs() -> None:
 
     mgr = MemoryManager(episodic_repo=mock_episodic, semantic_repo=mock_semantic)
 
-    from nexus.models.finding import Finding
+    from verdis.models.finding import Finding
 
     findings = [
         Finding(

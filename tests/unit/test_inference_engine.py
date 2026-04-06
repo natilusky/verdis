@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from nexus.llm.inference import InferenceEngine
-from nexus.llm.ollama_client import GenerateResponse, OllamaClient
+from verdis.llm.inference import InferenceEngine
+from verdis.llm.ollama_client import GenerateResponse, OllamaClient
 
 
 @pytest.fixture
