@@ -13,10 +13,12 @@ from __future__ import annotations
 import ast
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import structlog
 
-from nexus.models.finding import Finding
+if TYPE_CHECKING:
+    from nexus.models.finding import Finding
 
 logger = structlog.get_logger(__name__)
 
@@ -117,7 +119,6 @@ _STOPWORDS: frozenset[str] = frozenset(
         "incorrect",
         "check",
         "fix",
-        "should",
         "could",
         "would",
         "does",
@@ -214,7 +215,7 @@ class GroundingResult:
     symbol_exists: bool
     line_maps_to_node: bool
     line_in_bounds: bool
-    symbols_found: set[str] = field(default_factory=set)
+    symbols_found: set[str] = field(default_factory=set[str])
     score: float = 0.5
 
     @property
@@ -358,15 +359,12 @@ class ASTGroundingValidator:
                 for target in node.targets:
                     if isinstance(target, ast.Name):
                         symbols.add(target.id)
-            elif isinstance(node, ast.AnnAssign):
-                if isinstance(node.target, ast.Name):
-                    symbols.add(node.target.id)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                symbols.add(node.target.id)
 
         return symbols
 
-    def _check_line_in_bounds(
-        self, line_start: int, line_end: int, total_lines: int
-    ) -> bool:
+    def _check_line_in_bounds(self, line_start: int, line_end: int, total_lines: int) -> bool:
         """Return True when both line numbers fall within the source.
 
         Args:
@@ -408,9 +406,7 @@ class ASTGroundingValidator:
                 return True
         return False
 
-    def _check_symbol_exists(
-        self, finding: Finding, symbols_found: set[str]
-    ) -> bool:
+    def _check_symbol_exists(self, finding: Finding, symbols_found: set[str]) -> bool:
         """Return True when any identifier from the finding text matches an AST symbol.
 
         Extracts identifier-like tokens from the finding's ``title`` and

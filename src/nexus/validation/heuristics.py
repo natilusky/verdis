@@ -4,15 +4,18 @@ Provides lightweight deterministic checks to catch obvious hallucinations:
 source syntax validation, evidence snippet syntax, and import consistency.
 Part of the Sprint 7 hallucination mitigation pipeline.
 """
+
 from __future__ import annotations
 
 import ast
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import structlog
 
-from nexus.models.finding import Finding
+if TYPE_CHECKING:
+    from nexus.models.finding import Finding
 
 logger = structlog.get_logger(__name__)
 
@@ -198,9 +201,8 @@ class HeuristicChecker:
                 for alias in node.names:
                     # Keep only top-level package name (e.g. "os" from "os.path")
                     imported_names.add(alias.name.split(".")[0])
-            elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    imported_names.add(node.module.split(".")[0])
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported_names.add(node.module.split(".")[0])
 
         # Extract word-tokens from finding text that look like Python module names
         finding_text = f"{finding.title} {finding.description}"

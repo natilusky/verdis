@@ -5,11 +5,12 @@ confidence scoring into a single pass that updates each finding's
 ``confidence_score``, ``confidence`` label, and ``validation_signals``.
 Findings scoring below ``PipelineConfig.min_confidence`` are filtered out.
 """
+
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import structlog
 
@@ -18,6 +19,9 @@ from nexus.validation.ast_grounding import ASTGroundingValidator
 from nexus.validation.confidence import ConfidenceScorer, map_score_to_label
 from nexus.validation.heuristics import HeuristicChecker
 from nexus.validation.schema import FindingValidator
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 logger = structlog.get_logger(__name__)
 
@@ -56,7 +60,7 @@ class PipelineMetrics:
     total_input: int = 0
     total_output: int = 0
     rejected_count: int = 0
-    layer_scores: dict[str, list[float]] = field(default_factory=dict)
+    layer_scores: dict[str, list[float]] = field(default_factory=dict[str, list[float]])
 
 
 class HallucinationPipeline:

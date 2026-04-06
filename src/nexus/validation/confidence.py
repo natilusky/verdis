@@ -4,6 +4,7 @@ Aggregates validation signals from AST grounding, evidence matching,
 heuristic checks, self-consistency, and consensus into a single
 calibrated confidence score using geometric mean.
 """
+
 from __future__ import annotations
 
 import math
@@ -51,5 +52,6 @@ class ConfidenceScorer:
         log_sum = sum(math.log(v) for v in values)
         geo_mean = math.exp(log_sum / len(values))
         score = round(max(0.0, min(1.0, geo_mean)), 4)
-        logger.debug("confidence_computed", signals=signals, score=score, label=map_score_to_label(score))
+        label = map_score_to_label(score)
+        logger.debug("confidence_computed", signals=signals, score=score, label=label)
         return score

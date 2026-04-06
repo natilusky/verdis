@@ -4,13 +4,16 @@ Implements Cross-Inference Self-Consistency (CISC): run the same
 analysis multiple times and vote on which findings appear consistently
 across passes. Findings that appear in more passes are more reliable.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import structlog
 
-from nexus.models.finding import Finding
+if TYPE_CHECKING:
+    from nexus.models.finding import Finding
 
 logger = structlog.get_logger(__name__)
 
@@ -28,7 +31,7 @@ class ConsistencyResult:
     finding: Finding
     occurrences: int
     total_passes: int
-    _pass_indices: list[int] = field(default_factory=list, repr=False, compare=False)
+    _pass_indices: list[int] = field(default_factory=list[int], repr=False, compare=False)
 
     @property
     def ratio(self) -> float:
@@ -99,10 +102,9 @@ class SelfConsistencyChecker:
         total_passes = len(passes)
 
         # Tagged findings: (pass_index, finding)
-        tagged: list[tuple[int, Finding]] = []
-        for pass_idx, findings in enumerate(passes):
-            for finding in findings:
-                tagged.append((pass_idx, finding))
+        tagged: list[tuple[int, Finding]] = [
+            (pass_idx, finding) for pass_idx, findings in enumerate(passes) for finding in findings
+        ]
 
         # Groups: list of (canonical_finding, set_of_pass_indices)
         groups: list[tuple[Finding, set[int]]] = []
