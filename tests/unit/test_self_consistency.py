@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from nexus.models.finding import Finding
-from nexus.validation.self_consistency import ConsistencyResult, SelfConsistencyChecker
+from verdis.models.finding import Finding
+from verdis.validation.self_consistency import ConsistencyResult, SelfConsistencyChecker
 
 
 def _make_finding(**kwargs: object) -> Finding:

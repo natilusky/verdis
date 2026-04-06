@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from nexus.models.finding import Finding
+from verdis.models.finding import Finding
 
 
 def _base_finding(**kwargs: object) -> Finding:

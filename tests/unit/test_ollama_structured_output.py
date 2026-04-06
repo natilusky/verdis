@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from nexus.llm.ollama_client import OllamaClient
+from verdis.llm.ollama_client import OllamaClient
 
 
 @pytest.fixture

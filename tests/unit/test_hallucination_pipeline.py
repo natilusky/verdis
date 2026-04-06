@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from nexus.models.finding import Finding
-from nexus.validation.pipeline import HallucinationPipeline, PipelineConfig, PipelineMetrics
+from verdis.models.finding import Finding
+from verdis.validation.pipeline import HallucinationPipeline, PipelineConfig, PipelineMetrics
 
 SAMPLE_PYTHON = """\
 import os

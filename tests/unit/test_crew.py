@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.crew import NexusCrew, parse_agent_names
-from nexus.agents.runner import AgentContext
-from nexus.models.finding import Finding
+from verdis.agents.crew import NexusCrew, parse_agent_names
+from verdis.agents.runner import AgentContext
+from verdis.models.finding import Finding
 
 
 def _make_finding(

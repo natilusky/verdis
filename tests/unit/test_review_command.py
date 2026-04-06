@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from typer.testing import CliRunner
 
-from nexus.cli.main import app
-from nexus.models.finding import Finding
+from verdis.cli.main import app
+from verdis.models.finding import Finding
 
 runner = CliRunner()
 
@@ -326,7 +326,7 @@ class TestEdgeCases:
 
     def test_review_cancel_signal(self) -> None:
         """Verify that SIGINT sets _cancel_requested at module level."""
-        import nexus.cli.main as cli_mod
+        import verdis.cli.main as cli_mod
 
         # Reset to known state
         cli_mod._cancel_requested = False

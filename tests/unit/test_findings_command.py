@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 from typer.testing import CliRunner
 
-from nexus.cli.main import app
+from verdis.cli.main import app
 
 runner = CliRunner()
 

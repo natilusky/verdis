@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from nexus.models.finding import Finding
-from nexus.validation.pipeline import HallucinationPipeline, PipelineConfig
+from verdis.models.finding import Finding
+from verdis.validation.pipeline import HallucinationPipeline, PipelineConfig
 
 REAL_PYTHON_CODE = '''\
 """User authentication module."""

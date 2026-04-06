@@ -1,0 +1,25 @@
+# NEXUS Default Configuration
+# See docs for all options
+
+[llm]
+primary_model = "gemma4:26b"
+fallback_model = "qwen:3.6b"
+ollama_url = "http://localhost:11434"
+timeout_seconds = 120
+
+[database]
+path = "~/.verdis/verdis.db"
+wal_mode = true
+
+[analysis]
+max_file_size_kb = 500
+exclude_patterns = ["*.min.js", "*.lock", "node_modules/", ".git/"]
+confidence_threshold = 0.7
+
+[logging]
+level = "INFO"
+format = "json"
+
+[scheduling]
+idle_threshold_seconds = 300
+cpu_threshold_percent = 15

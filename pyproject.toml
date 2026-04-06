@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nexus-ai"
+name = "verdis"
 version = "0.0.0"
 description = "Local-first AI code analysis engine powered by Gemma 4"
 readme = "README.md"
@@ -101,10 +101,10 @@ dashboard = [
 ]
 
 [project.scripts]
-nexus = "nexus.cli.main:app"
+verdis = "verdis.cli.main:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nexus"]
+packages = ["src/verdis"]
 
 [tool.pyright]
 pythonVersion = "3.12"
@@ -127,7 +127,7 @@ markers = [
 addopts = "--strict-markers -ra -p randomly"
 
 [tool.coverage.run]
-source = ["src/nexus"]
+source = ["src/verdis"]
 branch = true
 concurrency = ["thread", "greenlet"]
 
@@ -144,7 +144,7 @@ max_examples = 100
 deadline = 500
 
 [tool.mutmut]
-paths_to_mutate = "src/nexus/agents/,src/nexus/engine/,src/nexus/search/"
+paths_to_mutate = "src/verdis/agents/,src/verdis/engine/,src/verdis/search/"
 tests_dir = "tests/unit/"
 runner = "python -m pytest -x --timeout=30"
 

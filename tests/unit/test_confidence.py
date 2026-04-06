@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from nexus.validation.confidence import ConfidenceScorer, map_score_to_label
+from verdis.validation.confidence import ConfidenceScorer, map_score_to_label
 
 
 def test_perfect_signals_high_score():

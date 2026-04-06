@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-from nexus.models.finding import Finding
-from nexus.validation.ast_grounding import ASTGroundingValidator, GroundingResult
+from verdis.models.finding import Finding
+from verdis.validation.ast_grounding import ASTGroundingValidator, GroundingResult
 
 # ---------------------------------------------------------------------------
 # Shared fixtures

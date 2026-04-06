@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 
-from nexus.models.finding import Finding
-from nexus.output.json_writer import write_findings_json
-from nexus.output.markdown_writer import write_findings_markdown
+from verdis.models.finding import Finding
+from verdis.output.json_writer import write_findings_json
+from verdis.output.markdown_writer import write_findings_markdown
 
 
 def _sample_findings() -> list[Finding]:

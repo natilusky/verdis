@@ -8,13 +8,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.runner import AgentContext
+from verdis.agents.runner import AgentContext
 
 
 @pytest.mark.asyncio
 async def test_secops_agent_produces_findings() -> None:
     """SecOps agent parses findings with CWE IDs."""
-    from nexus.agents.secops import SecOpsAdvisor
+    from verdis.agents.secops import SecOpsAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
@@ -54,7 +54,7 @@ async def test_secops_agent_produces_findings() -> None:
 @pytest.mark.asyncio
 async def test_secops_handles_invalid_cwe() -> None:
     """SecOps agent skips invalid CWE IDs."""
-    from nexus.agents.secops import SecOpsAdvisor
+    from verdis.agents.secops import SecOpsAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
@@ -93,7 +93,7 @@ async def test_secops_handles_invalid_cwe() -> None:
 @pytest.mark.asyncio
 async def test_qa_agent_produces_findings() -> None:
     """QA agent parses findings with suggested tests."""
-    from nexus.agents.qa import QAAdvisor
+    from verdis.agents.qa import QAAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
@@ -132,7 +132,7 @@ async def test_qa_agent_produces_findings() -> None:
 @pytest.mark.asyncio
 async def test_qa_handles_empty_response() -> None:
     """QA agent returns empty list on non-JSON response."""
-    from nexus.agents.qa import QAAdvisor
+    from verdis.agents.qa import QAAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()

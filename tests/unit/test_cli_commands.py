@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from nexus.cli.main import app
+from verdis.cli.main import app
 
 runner = CliRunner()
 

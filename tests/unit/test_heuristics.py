@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from nexus.models.finding import Finding
-from nexus.validation.heuristics import HeuristicChecker, HeuristicResult
+from verdis.models.finding import Finding
+from verdis.validation.heuristics import HeuristicChecker, HeuristicResult
 
 SAMPLE_PYTHON = """\
 import os

@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from nexus.llm.ollama_client import (
+from verdis.llm.ollama_client import (
     OllamaClient,
     OllamaConnectionError,
     OllamaModelNotFoundError,
@@ -182,7 +182,7 @@ class TestModelExists:
     @pytest.mark.asyncio
     async def test_model_found(self, client):
         with patch.object(client, "list_models") as mock:
-            from nexus.llm.ollama_client import ModelInfo
+            from verdis.llm.ollama_client import ModelInfo
             mock.return_value = [
                 ModelInfo(
                     name="gemma4:26b",

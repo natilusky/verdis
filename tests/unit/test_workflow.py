@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.workflow import AnalysisWorkflow, WorkflowState
-from nexus.models.finding import Finding
+from verdis.agents.workflow import AnalysisWorkflow, WorkflowState
+from verdis.models.finding import Finding
 
 
 def _make_finding(agent: str = "cto") -> Finding:

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from nexus.agents.consensus import ConsensusVoter
-from nexus.models.finding import Finding
+from verdis.agents.consensus import ConsensusVoter
+from verdis.models.finding import Finding
 
 
 def _make_finding(**kwargs):

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from nexus.agents.runner import AgentContext, AgentRunner
-from nexus.models.finding import Finding
+from verdis.agents.runner import AgentContext, AgentRunner
+from verdis.models.finding import Finding
 
 
 class DummyAgent(AgentRunner):
@@ -73,7 +73,7 @@ from unittest.mock import AsyncMock, MagicMock
 @pytest.mark.asyncio
 async def test_cto_agent_produces_findings() -> None:
     """CTO agent parses LLM response into Finding objects."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
@@ -114,7 +114,7 @@ async def test_cto_agent_produces_findings() -> None:
 @pytest.mark.asyncio
 async def test_cto_agent_handles_empty_response() -> None:
     """CTO agent returns empty list on invalid LLM response."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
@@ -170,7 +170,7 @@ def _make_prompt_dir(tmp_path: Path, filename: str) -> Path:
 @pytest.mark.asyncio
 async def test_cto_agent_handles_think_blocks(tmp_path: Path) -> None:
     """CTO agent strips <think>...</think> blocks and parses the JSON after them."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     finding = _valid_finding_dict()
     raw = f"<think>Some internal reasoning here.</think>{json.dumps([finding])}"
@@ -199,7 +199,7 @@ async def test_cto_agent_handles_think_blocks(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_cto_agent_handles_markdown_fences(tmp_path: Path) -> None:
     """CTO agent strips markdown code fences and parses the inner JSON."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     finding = _valid_finding_dict()
     raw = f"```json\n{json.dumps([finding])}\n```"
@@ -228,7 +228,7 @@ async def test_cto_agent_handles_markdown_fences(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_cto_agent_handles_partial_json(tmp_path: Path) -> None:
     """CTO agent uses bracket extraction when JSON is embedded in prose."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     finding = _valid_finding_dict()
     raw = f"Here are findings: {json.dumps([finding])} that's it"
@@ -257,7 +257,7 @@ async def test_cto_agent_handles_partial_json(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_secops_agent_multiple_cwe_ids(tmp_path: Path) -> None:
     """SecOps agent moves a valid CWE-xx id into metadata."""
-    from nexus.agents.secops import SecOpsAdvisor
+    from verdis.agents.secops import SecOpsAdvisor
 
     finding = _valid_finding_dict(cwe_id="CWE-79")
 
@@ -285,7 +285,7 @@ async def test_secops_agent_multiple_cwe_ids(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_qa_agent_empty_suggested_test(tmp_path: Path) -> None:
     """QA agent drops empty suggested_test instead of storing it in metadata."""
-    from nexus.agents.qa import QAAdvisor
+    from verdis.agents.qa import QAAdvisor
 
     finding = _valid_finding_dict(suggested_test="")
 
@@ -313,7 +313,7 @@ async def test_qa_agent_empty_suggested_test(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_agent_llm_timeout(tmp_path: Path) -> None:
     """Agent returns empty list when the LLM call raises asyncio.TimeoutError."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
     mock_inference.analyze = AsyncMock(side_effect=asyncio.TimeoutError)
@@ -335,7 +335,7 @@ async def test_agent_llm_timeout(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_agent_llm_connection_error(tmp_path: Path) -> None:
     """Agent returns empty list when the LLM call raises ConnectionError."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
     mock_inference.analyze = AsyncMock(side_effect=ConnectionError("refused"))
@@ -356,7 +356,7 @@ async def test_agent_llm_connection_error(tmp_path: Path) -> None:
 
 def test_agent_missing_prompt_file() -> None:
     """CTOAdvisor raises FileNotFoundError when prompts_dir lacks cto_advisor.md."""
-    from nexus.agents.cto import CTOAdvisor
+    from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
     nonexistent = Path("/tmp/nonexistent_prompts_dir_xyz")  # noqa: S108

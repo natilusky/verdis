@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.fixture
+@pytest.fixture()
 def sample_python_code() -> str:
     """Sample Python code for testing analysis."""
     return '''
@@ -18,7 +18,7 @@ def calculate_total(items: list[dict]) -> float:
 '''
 
 
-@pytest.fixture
+@pytest.fixture()
 def sample_project_path(tmp_path):
     """Create a temporary project directory for testing."""
     src = tmp_path / "src"

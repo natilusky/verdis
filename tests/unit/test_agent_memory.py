@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nexus.agents.memory import MemoryManager
-from nexus.models.finding import Finding
+from verdis.agents.memory import MemoryManager
+from verdis.models.finding import Finding
 
 
 def _make_finding(agent: str = "cto") -> Finding:

@@ -4,7 +4,7 @@ setup:
 	@bash scripts/setup.sh
 
 test:
-	uv run pytest tests/ -v --cov=src/nexus --cov-report=term-missing
+	uv run pytest tests/ -v --cov=src/verdis --cov-report=term-missing
 
 test-unit:
 	uv run pytest tests/unit -v
@@ -17,7 +17,7 @@ test-eval:
 
 lint:
 	uv run ruff check src/ tests/
-	uv run pyright src/nexus
+	uv run pyright src/verdis
 
 format:
 	uv run ruff format src/ tests/
@@ -29,7 +29,7 @@ bench:
 check: format lint test-unit
 
 doctor:
-	@echo "=== NEXUS Doctor ==="
+	@echo "=== Verdis Doctor ==="
 	@echo "Python:" && python3 --version
 	@echo "uv:" && uv --version
 	@echo "Ollama:" && (ollama --version 2>/dev/null || echo "NOT INSTALLED")

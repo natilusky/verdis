@@ -1,4 +1,4 @@
-# NEXUS
+# Verdis
 
 **Local-first AI code analysis engine powered by Gemma 4**
 
@@ -7,7 +7,7 @@
 
 ## What It Does
 
-NEXUS scans your codebase using a local LLM (Gemma 4 26B MoE via Ollama) and provides multi-perspective code review findings. Everything runs on your machine — your code never leaves your computer.
+Verdis scans your codebase using a local LLM (Gemma 4 26B MoE via Ollama) and provides multi-perspective code review findings. Everything runs on your machine — your code never leaves your computer.
 
 - **Privacy-first**: Zero cloud dependency. No telemetry by default.
 - **Multi-agent analysis**: CTO, SecOps, and QA perspectives on your code.
@@ -18,13 +18,13 @@ NEXUS scans your codebase using a local LLM (Gemma 4 26B MoE via Ollama) and pro
 
 ```bash
 # Install
-pip install nexus-ai
+pip install verdis
 
 # Initialize on a project
 nexus init /path/to/your/project
 
 # Run analysis
-nexus review
+verdis review
 ```
 
 ## Requirements

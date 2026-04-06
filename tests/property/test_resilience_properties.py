@@ -11,9 +11,9 @@ from hypothesis import strategies as st
 
 import pytest
 
-from nexus.exceptions import CircuitBreakerOpenError
-from nexus.resilience.circuit_breaker import CircuitBreaker, CircuitState
-from nexus.resilience.degradation import GracefulDegradation
+from verdis.exceptions import CircuitBreakerOpenError
+from verdis.resilience.circuit_breaker import CircuitBreaker, CircuitState
+from verdis.resilience.degradation import GracefulDegradation
 
 
 # ---------------------------------------------------------------------------

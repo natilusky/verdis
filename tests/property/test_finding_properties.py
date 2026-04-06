@@ -6,7 +6,7 @@ from datetime import datetime
 
 from hypothesis import given, settings, strategies as st
 
-from nexus.models.finding import Finding
+from verdis.models.finding import Finding
 
 severities = st.sampled_from(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"])
 confidences = st.sampled_from(["Verified", "Likely", "Possible", "Uncertain"])
