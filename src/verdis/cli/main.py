@@ -26,8 +26,10 @@ console = Console()
 logger = structlog.get_logger(__name__)
 
 from verdis.cli.config_cmd import config_app  # noqa: E402
+from verdis.cli.doctor_cmd import doctor as doctor_command  # noqa: E402
 
 app.add_typer(config_app, name="config")
+app.command(name="doctor")(doctor_command)
 
 # ---------------------------------------------------------------------------
 # Signal handling for graceful cancel
@@ -91,20 +93,6 @@ def main(
     ),
 ) -> None:
     """Verdis - Local-first AI code analysis powered by Qwen 2.5 Coder."""
-
-
-# ---------------------------------------------------------------------------
-# doctor command
-# ---------------------------------------------------------------------------
-
-
-@app.command()
-def doctor() -> None:
-    """Check system health and dependencies."""
-    console.print("[bold]Verdis Doctor[/bold]")
-    console.print("  Python: [green]OK[/green]")
-    # TODO: Sprint 1 — check Ollama, models, database
-    console.print("[bold green]All checks passed.[/bold green]")
 
 
 # ---------------------------------------------------------------------------

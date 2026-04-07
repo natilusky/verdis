@@ -327,3 +327,67 @@ def test_get_all_checks_have_run_method() -> None:
     checks = get_all_checks()
     for check in checks:
         assert callable(getattr(check, "run", None))
+
+
+# ---------------------------------------------------------------------------
+# CLI-level tests
+# ---------------------------------------------------------------------------
+
+
+from typer.testing import CliRunner  # noqa: E402
+from verdis.cli.main import app  # noqa: E402
+
+runner = CliRunner()
+
+
+class TestDoctorCommand:
+    def test_doctor_returns_zero_on_healthy(self):
+        with patch("verdis.cli.doctor_cmd.get_all_checks") as mock_checks:
+            mock_check = AsyncMock()
+            mock_check.run.return_value = CheckResult(
+                name="test", category="Test", status=CheckStatus.PASS, message="OK"
+            )
+            mock_checks.return_value = [mock_check]
+            result = runner.invoke(app, ["doctor"])
+            assert result.exit_code == 0
+
+    def test_doctor_json_output(self):
+        import json as json_mod
+
+        with patch("verdis.cli.doctor_cmd.get_all_checks") as mock_checks:
+            mock_check = AsyncMock()
+            mock_check.run.return_value = CheckResult(
+                name="test", category="Test", status=CheckStatus.PASS, message="OK"
+            )
+            mock_checks.return_value = [mock_check]
+            result = runner.invoke(app, ["doctor", "--json"])
+            assert result.exit_code == 0
+            data = json_mod.loads(result.output)
+            assert "checks" in data
+
+    def test_doctor_exits_1_on_failure(self):
+        with patch("verdis.cli.doctor_cmd.get_all_checks") as mock_checks:
+            mock_check = AsyncMock()
+            mock_check.run.return_value = CheckResult(
+                name="test",
+                category="Test",
+                status=CheckStatus.FAIL,
+                message="Bad",
+                fix="Fix it",
+            )
+            mock_checks.return_value = [mock_check]
+            result = runner.invoke(app, ["doctor"])
+            assert result.exit_code == 1
+
+    def test_doctor_exits_2_on_warn_only(self):
+        with patch("verdis.cli.doctor_cmd.get_all_checks") as mock_checks:
+            mock_check = AsyncMock()
+            mock_check.run.return_value = CheckResult(
+                name="test",
+                category="Test",
+                status=CheckStatus.WARN,
+                message="Warning",
+            )
+            mock_checks.return_value = [mock_check]
+            result = runner.invoke(app, ["doctor"])
+            assert result.exit_code == 2
