@@ -1,6 +1,6 @@
 """Health check implementations for `verdis doctor`.
 
-10 checks in 3 categories:
+9 checks in 3 categories:
   - Runtime: Ollama, Models, Memory, Apple Silicon
   - Storage: Disk Space, SQLite Integrity, Index Freshness
   - Configuration: Config Valid, Python Env
@@ -125,7 +125,17 @@ class ModelsAvailableCheck:
     category: str = field(default="Runtime", init=False)
 
     client: Any = field(default=None)
-    required_models: list[str] = field(default_factory=lambda: ["gemma4:26b", "qwen3:4b"])
+    required_models: list[str] = field(default_factory=lambda: [])
+
+    def __post_init__(self) -> None:
+        if not self.required_models:
+            try:
+                from verdis.config import get_config
+
+                cfg = get_config()
+                self.required_models = [cfg.models.default_model, cfg.models.fallback_model]
+            except Exception:
+                self.required_models = ["qwen2.5-coder:14b", "qwen3:4b"]
 
     async def run(self) -> CheckResult:
         try:
@@ -347,55 +357,7 @@ class SqliteIntegrityCheck:
             )
 
         try:
-            conn = sqlite3.connect(str(self.db_path))
-            try:
-                pragma = "integrity_check" if self.thorough else "quick_check"
-                rows = conn.execute(f"PRAGMA {pragma}").fetchall()
-                result_text = rows[0][0] if rows else "unknown"
-
-                wal_rows = conn.execute("PRAGMA journal_mode").fetchall()
-                wal_mode = wal_rows[0][0] if wal_rows else "unknown"
-
-                freelist_rows = conn.execute("PRAGMA freelist_count").fetchall()
-                freelist = int(freelist_rows[0][0]) if freelist_rows else 0
-
-                details: dict[str, Any] = {
-                    "integrity": result_text,
-                    "journal_mode": wal_mode,
-                    "freelist_pages": freelist,
-                }
-
-                if result_text.lower() != "ok":
-                    return CheckResult(
-                        name=self.name,
-                        status=CheckStatus.FAIL,
-                        message=f"Database integrity check failed: {result_text}",
-                        category=self.category,
-                        fix="Restore from backup or run `verdis db repair`.",
-                        details=details,
-                    )
-
-                # Only warn on high freelist fragmentation — WAL mode is informational only
-                if freelist > 1000:
-                    return CheckResult(
-                        name=self.name,
-                        status=CheckStatus.WARN,
-                        message=f"High freelist fragmentation ({freelist} pages); consider VACUUM.",
-                        category=self.category,
-                        fix="Run `PRAGMA wal_checkpoint(TRUNCATE)` or `VACUUM` to defragment.",
-                        details=details,
-                    )
-
-                return CheckResult(
-                    name=self.name,
-                    status=CheckStatus.PASS,
-                    message=f"Database integrity OK (journal_mode={wal_mode}).",
-                    category=self.category,
-                    details=details,
-                )
-            finally:
-                conn.close()
-
+            return await asyncio.to_thread(self._check_sync)
         except sqlite3.DatabaseError as exc:
             logger.warning("sqlite_integrity_check_error", exc=str(exc))
             return CheckResult(
@@ -413,6 +375,57 @@ class SqliteIntegrityCheck:
                 message=f"Could not check database: {exc}",
                 category=self.category,
             )
+
+    def _check_sync(self) -> CheckResult:
+        """Run SQLite checks synchronously (called via asyncio.to_thread)."""
+        conn = sqlite3.connect(str(self.db_path))
+        try:
+            pragma = "integrity_check" if self.thorough else "quick_check"
+            rows = conn.execute(f"PRAGMA {pragma}").fetchall()
+            result_text = rows[0][0] if rows else "unknown"
+
+            wal_rows = conn.execute("PRAGMA journal_mode").fetchall()
+            wal_mode = wal_rows[0][0] if wal_rows else "unknown"
+
+            freelist_rows = conn.execute("PRAGMA freelist_count").fetchall()
+            freelist = int(freelist_rows[0][0]) if freelist_rows else 0
+
+            details: dict[str, Any] = {
+                "integrity": result_text,
+                "journal_mode": wal_mode,
+                "freelist_pages": freelist,
+            }
+
+            if result_text.lower() != "ok":
+                return CheckResult(
+                    name=self.name,
+                    status=CheckStatus.FAIL,
+                    message=f"Database integrity check failed: {result_text}",
+                    category=self.category,
+                    fix="Restore from backup: cp ~/.verdis/verdis.db ~/.verdis/verdis.db.bak",
+                    details=details,
+                )
+
+            # Only warn on high freelist fragmentation — WAL mode is informational only
+            if freelist > 1000:
+                return CheckResult(
+                    name=self.name,
+                    status=CheckStatus.WARN,
+                    message=f"High freelist fragmentation ({freelist} pages); consider VACUUM.",
+                    category=self.category,
+                    fix="Run `PRAGMA wal_checkpoint(TRUNCATE)` or `VACUUM` to defragment.",
+                    details=details,
+                )
+
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.PASS,
+                message=f"Database integrity OK (journal_mode={wal_mode}).",
+                category=self.category,
+                details=details,
+            )
+        finally:
+            conn.close()
 
 
 @dataclass
@@ -435,52 +448,7 @@ class IndexFreshCheck:
             )
 
         try:
-            conn = sqlite3.connect(str(self.db_path))
-            try:
-                tables = {
-                    row[0]
-                    for row in conn.execute(
-                        "SELECT name FROM sqlite_master WHERE type='table'"
-                    ).fetchall()
-                }
-                if "embeddings" not in tables:
-                    return CheckResult(
-                        name=self.name,
-                        status=CheckStatus.WARN,
-                        message=(
-                            "Embeddings table not found. "
-                            "Run `verdis index <path>` to build the index."
-                        ),
-                        category=self.category,
-                        fix="verdis index <project-path>",
-                    )
-
-                count_rows = conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()
-                count = int(count_rows[0]) if count_rows else 0
-
-                if count == 0:
-                    return CheckResult(
-                        name=self.name,
-                        status=CheckStatus.WARN,
-                        message=(
-                            "Embeddings table is empty. "
-                            "Run `verdis index <path>` to index your project."
-                        ),
-                        category=self.category,
-                        fix="verdis index <project-path>",
-                        details={"embedding_count": 0},
-                    )
-
-                return CheckResult(
-                    name=self.name,
-                    status=CheckStatus.PASS,
-                    message=f"Index is populated ({count:,} embedding(s)).",
-                    category=self.category,
-                    details={"embedding_count": count},
-                )
-            finally:
-                conn.close()
-
+            return await asyncio.to_thread(self._check_sync)
         except Exception as exc:
             logger.warning("index_fresh_check_error", exc=str(exc))
             return CheckResult(
@@ -489,6 +457,54 @@ class IndexFreshCheck:
                 message=f"Could not check index: {exc}",
                 category=self.category,
             )
+
+    def _check_sync(self) -> CheckResult:
+        """Run index check synchronously (called via asyncio.to_thread)."""
+        conn = sqlite3.connect(str(self.db_path))
+        try:
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            if "embeddings" not in tables:
+                return CheckResult(
+                    name=self.name,
+                    status=CheckStatus.WARN,
+                    message=(
+                        "Embeddings table not found. "
+                        "Run `verdis index <path>` to build the index."
+                    ),
+                    category=self.category,
+                    fix="verdis index <project-path>",
+                )
+
+            count_rows = conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()
+            count = int(count_rows[0]) if count_rows else 0
+
+            if count == 0:
+                return CheckResult(
+                    name=self.name,
+                    status=CheckStatus.WARN,
+                    message=(
+                        "Embeddings table is empty. "
+                        "Run `verdis index <path>` to index your project."
+                    ),
+                    category=self.category,
+                    fix="verdis index <project-path>",
+                    details={"embedding_count": 0},
+                )
+
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.PASS,
+                message=f"Index is populated ({count:,} embedding(s)).",
+                category=self.category,
+                details={"embedding_count": count},
+            )
+        finally:
+            conn.close()
 
 
 # ---------------------------------------------------------------------------

@@ -50,13 +50,7 @@ def get_engine(
         Configured AsyncEngine with WAL mode.
     """
     if db_path is None:
-        try:
-            from verdis.config import get_config
-
-            cfg = get_config()
-            db_path = cfg.logging.output_dir.parent / "verdis.db"
-        except Exception:
-            db_path = DEFAULT_DB_PATH
+        db_path = DEFAULT_DB_PATH
 
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)

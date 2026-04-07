@@ -116,9 +116,19 @@ def main(
     state["quiet"] = quiet
     state["verbose"] = verbose
 
+    # Reset console state from previous invocations (important for testing)
+    console.quiet = False
+    err_console.quiet = False
+    console.no_color = False
+    err_console.no_color = False
+
     if no_color:
         console.no_color = True
         err_console.no_color = True
+
+    if quiet:
+        console.quiet = True  # Rich Console suppresses all output when quiet=True
+        err_console.quiet = True
 
     if verbose:
         structlog.configure(
