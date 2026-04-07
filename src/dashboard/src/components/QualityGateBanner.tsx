@@ -55,12 +55,12 @@ export function QualityGateBanner() {
         <div className="flex gap-4 text-xs text-verdis-text-secondary dark:text-verdis-dark-text-secondary">
           <span>Total: {stats.total_count}</span>
           {criticalCount > 0 && (
-            <span className="font-medium text-severity-critical">
+            <span className="font-medium text-severity-text-critical">
               Critical: {criticalCount}
             </span>
           )}
           {highCount > 0 && (
-            <span className="font-medium text-severity-high">
+            <span className="font-medium text-severity-text-high">
               High: {highCount}
             </span>
           )}

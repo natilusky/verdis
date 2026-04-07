@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 const SHORTCUTS = [
@@ -25,7 +25,17 @@ const SHORTCUTS = [
 export function KeyboardHelp() {
   const [open, setOpen] = useState(false);
 
-  useHotkeys("shift+/", () => setOpen(true), { preventDefault: true }); // ? key
+  useHotkeys("shift+slash", () => setOpen(true), { preventDefault: true });
+
+  // Close on Escape via document listener (backdrop div isn't focusable)
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [open]);
 
   if (!open) return null;
 
@@ -35,7 +45,6 @@ export function KeyboardHelp() {
       <div
         className="absolute inset-0 bg-black/50"
         onClick={() => setOpen(false)}
-        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       />
       {/* Dialog */}
       <div

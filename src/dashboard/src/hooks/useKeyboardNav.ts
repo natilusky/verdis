@@ -81,7 +81,7 @@ export function useKeyboardNav() {
 
   // / — focus search input
   useHotkeys(
-    "/",
+    "slash",
     (e) => {
       e.preventDefault();
       const searchInput = document.querySelector<HTMLInputElement>(

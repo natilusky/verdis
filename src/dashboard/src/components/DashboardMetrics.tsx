@@ -15,25 +15,20 @@ function KpiCard({
   title,
   value,
   subtitle,
-  color,
+  colorClass,
 }: {
   title: string;
   value: string | number;
   subtitle?: string;
-  color?: string;
+  colorClass?: string;
 }) {
   return (
     <div className="rounded-lg border border-verdis-border bg-verdis-surface p-4 transition-colors dark:border-verdis-dark-border dark:bg-verdis-dark-surface">
       <p className="text-xs font-medium text-verdis-text-secondary dark:text-verdis-dark-text-secondary">
         {title}
       </p>
-      <p
-        className="mt-1 text-2xl font-semibold"
-        style={color ? { color } : undefined}
-      >
-        <span className={color ? undefined : "text-verdis-text dark:text-verdis-dark-text"}>
-          {value}
-        </span>
+      <p className={`mt-1 text-2xl font-semibold ${colorClass ?? "text-verdis-text dark:text-verdis-dark-text"}`}>
+        {value}
       </p>
       {subtitle && (
         <p className="mt-0.5 text-xs text-verdis-text-muted dark:text-verdis-dark-text-muted">
@@ -230,12 +225,12 @@ export function DashboardMetrics() {
         <KpiCard
           title="Critical"
           value={stats.by_severity["CRITICAL"] ?? 0}
-          color="#ef4444"
+          colorClass="text-severity-critical dark:text-severity-text-critical"
         />
         <KpiCard
           title="High"
           value={stats.by_severity["HIGH"] ?? 0}
-          color="#f97316"
+          colorClass="text-severity-high dark:text-severity-text-high"
         />
       </div>
       {/* Charts row */}

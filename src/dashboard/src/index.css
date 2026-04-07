@@ -3,12 +3,18 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-  /* Severity colors */
-  --color-severity-critical: #ef4444;
-  --color-severity-high: #f97316;
+  /* Severity badge backgrounds (white text, must pass AA 4.5:1) */
+  --color-severity-critical: #dc2626;
+  --color-severity-high: #c2410c;
   --color-severity-medium: #a16207;
-  --color-severity-low: #3b82f6;
+  --color-severity-low: #2563eb;
   --color-severity-info: #6b7280;
+
+  /* Severity text/chart foreground (used on page backgrounds, not badges) */
+  --color-severity-text-critical: #ef4444;
+  --color-severity-text-high: #f97316;
+  --color-severity-text-medium: #a16207;
+  --color-severity-text-low: #3b82f6;
 
   /* Confidence colors */
   --color-confidence-verified: #16a34a;
