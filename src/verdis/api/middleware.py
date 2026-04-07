@@ -79,7 +79,8 @@ class SessionTokenMiddleware(BaseHTTPMiddleware):
         self._token = token
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        if request.url.path in self._PUBLIC_PATHS:
+        # Only protect /api/ paths — static frontend assets are public
+        if not request.url.path.startswith("/api/") or request.url.path in self._PUBLIC_PATHS:
             return await call_next(request)
 
         # Try header first, then query param for SSE endpoints
