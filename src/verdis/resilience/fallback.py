@@ -81,25 +81,39 @@ class FallbackChain:
         """Return the default model fallback chain.
 
         Default chain:
-        1. qwen2.5-coder:14b (primary, large context)
-        2. qwen3:4b (fallback, smaller)
+        1. default_model from config (primary, large context)
+        2. fallback_model from config (fallback, smaller)
 
         Returns:
             List of ModelConfig in default priority order.
         """
+        primary_name = "qwen2.5-coder:14b"
+        fallback_name = "qwen3:4b"
+        primary_timeout = 300.0
+        fallback_timeout = 120.0
+        try:
+            from verdis.config import get_config
+
+            cfg = get_config()
+            primary_name = cfg.models.default_model
+            fallback_name = cfg.models.fallback_model
+            primary_timeout = float(cfg.models.inference_timeout)
+            fallback_timeout = min(120.0, primary_timeout)
+        except Exception:
+            logger.debug("config_load_failed_using_defaults", exc_info=True)
         return [
             ModelConfig(
-                name="qwen2.5-coder:14b",
+                name=primary_name,
                 provider="ollama",
                 max_context_tokens=32768,
-                timeout=300.0,
+                timeout=primary_timeout,
                 priority=0,
             ),
             ModelConfig(
-                name="qwen3:4b",
+                name=fallback_name,
                 provider="ollama",
                 max_context_tokens=8192,
-                timeout=120.0,
+                timeout=fallback_timeout,
                 priority=1,
             ),
         ]

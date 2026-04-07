@@ -33,9 +33,6 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger(__name__)
 
-DEFAULT_MODEL = "qwen2.5-coder:14b"
-FALLBACK_MODEL = "qwen3:4b"
-
 
 class InferenceEngine:
     """High-level LLM inference for code analysis.
@@ -48,11 +45,25 @@ class InferenceEngine:
     def __init__(
         self,
         client: OllamaClient,
-        default_model: str = DEFAULT_MODEL,
-        fallback_model: str = FALLBACK_MODEL,
+        default_model: str | None = None,
+        fallback_model: str | None = None,
         fallback_chain: FallbackChain | None = None,
         memory_monitor: MemoryMonitor | None = None,
     ) -> None:
+        if default_model is None or fallback_model is None:
+            try:
+                from verdis.config import get_config
+
+                cfg = get_config()
+                if default_model is None:
+                    default_model = cfg.models.default_model
+                if fallback_model is None:
+                    fallback_model = cfg.models.fallback_model
+            except Exception:
+                if default_model is None:
+                    default_model = "qwen2.5-coder:14b"
+                if fallback_model is None:
+                    fallback_model = "qwen3:4b"
         self.client = client
         self.default_model = default_model
         self.fallback_model = fallback_model
