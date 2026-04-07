@@ -8,12 +8,15 @@ interface Props {
   currentState: FindingState;
 }
 
-const TRIAGE_ACTIONS: Array<{
+interface TriageActionDef {
   action: TriageAction;
   label: string;
   className: string;
   needsReason?: boolean;
-}> = [
+  needsDate?: boolean;
+}
+
+const TRIAGE_ACTIONS: TriageActionDef[] = [
   {
     action: "ACKNOWLEDGED",
     label: "Acknowledge",
@@ -36,6 +39,12 @@ const TRIAGE_ACTIONS: Array<{
     className: "bg-orange-600 text-white hover:bg-orange-700",
   },
   {
+    action: "SNOOZED",
+    label: "Snooze",
+    className: "bg-purple-600 text-white hover:bg-purple-700",
+    needsDate: true,
+  },
+  {
     action: "NEW",
     label: "Reopen",
     className: "bg-green-600 text-white hover:bg-green-700",
@@ -47,6 +56,7 @@ const REOPENABLE: Set<FindingState> = new Set([
   "DISMISSED",
   "FALSE_POSITIVE",
   "WONT_FIX",
+  "SNOOZED",
 ]);
 
 // States that support triage (not terminal or in-progress workflow)
@@ -60,6 +70,8 @@ export function TriageActions({ findingId, currentState }: Props) {
   const queryClient = useQueryClient();
   const [reasonText, setReasonText] = useState("");
   const [showReason, setShowReason] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [snoozeDate, setSnoozeDate] = useState("");
   const [pendingAction, setPendingAction] = useState<TriageAction | null>(null);
 
   const mutation = useMutation({
@@ -95,13 +107,20 @@ export function TriageActions({ findingId, currentState }: Props) {
       queryClient.invalidateQueries({ queryKey: ["findings"] });
       queryClient.invalidateQueries({ queryKey: ["findingsStats"] });
       setShowReason(false);
+      setShowDatePicker(false);
       setReasonText("");
+      setSnoozeDate("");
       setPendingAction(null);
     },
   });
 
-  const handleAction = (action: TriageAction, needsReason?: boolean) => {
-    if (needsReason && !showReason) {
+  const handleAction = (action: TriageAction, def?: TriageActionDef) => {
+    if (def?.needsDate && !showDatePicker) {
+      setPendingAction(action);
+      setShowDatePicker(true);
+      return;
+    }
+    if (def?.needsReason && !showReason) {
       setPendingAction(action);
       setShowReason(true);
       return;
@@ -115,9 +134,21 @@ export function TriageActions({ findingId, currentState }: Props) {
     }
   };
 
+  const submitWithDate = () => {
+    if (pendingAction && snoozeDate) {
+      mutation.mutate({
+        state: pendingAction,
+        reason: `Snoozed until ${snoozeDate}`,
+      });
+      setShowDatePicker(false);
+      setSnoozeDate("");
+    }
+  };
+
   // Filter available actions based on current state
   const available = TRIAGE_ACTIONS.filter((a) => {
     if (a.action === "NEW") return REOPENABLE.has(currentState);
+    if (a.action === "SNOOZED") return TRIAGEABLE.has(currentState);
     return TRIAGEABLE.has(currentState);
   });
 
@@ -129,7 +160,7 @@ export function TriageActions({ findingId, currentState }: Props) {
         {available.map((a) => (
           <button
             key={a.action}
-            onClick={() => handleAction(a.action, a.needsReason)}
+            onClick={() => handleAction(a.action, a)}
             disabled={mutation.isPending}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${a.className}`}
           >
@@ -151,7 +182,7 @@ export function TriageActions({ findingId, currentState }: Props) {
               if (e.key === "Enter") submitWithReason();
             }}
             placeholder="Reason (optional)..."
-            className="flex-1 rounded border border-verdis-border px-2 py-1 text-xs focus:border-verdis-primary focus:outline-none"
+            className="flex-1 rounded border border-verdis-border bg-verdis-surface px-2 py-1 text-xs text-verdis-text focus:border-verdis-primary focus:outline-none dark:border-verdis-dark-border dark:bg-verdis-dark-bg dark:text-verdis-dark-text"
             autoFocus
           />
           <button
@@ -172,8 +203,39 @@ export function TriageActions({ findingId, currentState }: Props) {
         </div>
       )}
 
+      {/* Snooze date picker */}
+      {showDatePicker && (
+        <div className="mt-2 flex gap-2">
+          <input
+            type="date"
+            value={snoozeDate}
+            onChange={(e) => setSnoozeDate(e.target.value)}
+            min={new Date().toISOString().split("T")[0]}
+            className="flex-1 rounded border border-verdis-border bg-verdis-surface px-2 py-1 text-xs text-verdis-text focus:border-verdis-primary focus:outline-none dark:border-verdis-dark-border dark:bg-verdis-dark-bg dark:text-verdis-dark-text"
+            autoFocus
+          />
+          <button
+            onClick={submitWithDate}
+            disabled={!snoozeDate}
+            className="rounded bg-purple-700 px-3 py-1 text-xs text-white hover:bg-purple-800 disabled:opacity-50"
+          >
+            Snooze
+          </button>
+          <button
+            onClick={() => {
+              setShowDatePicker(false);
+              setPendingAction(null);
+              setSnoozeDate("");
+            }}
+            className="rounded px-3 py-1 text-xs text-verdis-text-secondary hover:bg-verdis-hover dark:text-verdis-dark-text-secondary dark:hover:bg-verdis-dark-hover"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
       {mutation.isError && (
-        <p className="mt-1 text-xs text-red-600">
+        <p className="mt-1 text-xs text-red-600 dark:text-red-400">
           {(mutation.error as Error).message}
         </p>
       )}

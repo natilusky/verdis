@@ -17,8 +17,8 @@ export const CONFIDENCE_CONFIG: Record<
   Confidence,
   { color: string; bg: string; label: string }
 > = {
-  Verified: { color: "text-confidence-verified", bg: "bg-green-50", label: "Verified" },
-  Likely: { color: "text-confidence-likely", bg: "bg-yellow-50", label: "Likely" },
-  Possible: { color: "text-confidence-possible", bg: "bg-orange-50", label: "Possible" },
-  Uncertain: { color: "text-confidence-uncertain", bg: "bg-gray-50", label: "Uncertain" },
+  Verified: { color: "text-confidence-verified", bg: "bg-green-50 dark:bg-green-950/40", label: "Verified" },
+  Likely: { color: "text-confidence-likely", bg: "bg-yellow-50 dark:bg-yellow-950/40", label: "Likely" },
+  Possible: { color: "text-confidence-possible", bg: "bg-orange-50 dark:bg-orange-950/40", label: "Possible" },
+  Uncertain: { color: "text-confidence-uncertain", bg: "bg-gray-50 dark:bg-gray-800", label: "Uncertain" },
 };
