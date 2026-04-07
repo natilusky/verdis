@@ -7,7 +7,7 @@ and configuration. Uses mapped_column style with type annotations.
 from __future__ import annotations
 
 import enum
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import (
@@ -34,7 +34,7 @@ def _uuid() -> str:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ def _utcnow() -> datetime:
 # ---------------------------------------------------------------------------
 
 
-class Severity(str, enum.Enum):
+class Severity(enum.StrEnum):
     """Finding severity levels."""
 
     CRITICAL = "CRITICAL"
@@ -52,7 +52,7 @@ class Severity(str, enum.Enum):
     INFO = "INFO"
 
 
-class Confidence(str, enum.Enum):
+class Confidence(enum.StrEnum):
     """Finding confidence levels."""
 
     VERIFIED = "Verified"
@@ -61,7 +61,7 @@ class Confidence(str, enum.Enum):
     UNCERTAIN = "Uncertain"
 
 
-class FindingState(str, enum.Enum):
+class FindingState(enum.StrEnum):
     """Finding lifecycle states."""
 
     NEW = "NEW"
@@ -71,9 +71,12 @@ class FindingState(str, enum.Enum):
     FIXED = "FIXED"
     VERIFIED = "VERIFIED"
     CLOSED = "CLOSED"
+    DISMISSED = "DISMISSED"
+    FALSE_POSITIVE = "FALSE_POSITIVE"
+    WONT_FIX = "WONT_FIX"
 
 
-class SessionStatus(str, enum.Enum):
+class SessionStatus(enum.StrEnum):
     """Analysis session statuses."""
 
     IN_PROGRESS = "IN_PROGRESS"
@@ -112,21 +115,27 @@ class Project(Base):
     # Relationships — passive_deletes=True lets SQL CASCADE handle deletion
     # instead of loading all ORM objects into memory.
     files: Mapped[list[FileRecord]] = relationship(
-        back_populates="project", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     sessions: Mapped[list[AnalysisSession]] = relationship(
-        back_populates="project", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     schedules: Mapped[list[Schedule]] = relationship(
-        back_populates="project", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     change_logs: Mapped[list[ChangeLog]] = relationship(
-        back_populates="project", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
-    __table_args__ = (
-        Index("ix_projects_path", "path"),
-    )
+    __table_args__ = (Index("ix_projects_path", "path"),)
 
 
 # ---------------------------------------------------------------------------
@@ -141,7 +150,8 @@ class FileRecord(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     file_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     sha256_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
@@ -154,7 +164,9 @@ class FileRecord(Base):
     # Relationships
     project: Mapped[Project] = relationship(back_populates="files")
     findings: Mapped[list[FindingRecord]] = relationship(
-        back_populates="file", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="file",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     __table_args__ = (
@@ -175,10 +187,12 @@ class FindingRecord(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     file_id: Mapped[str] = mapped_column(
-        ForeignKey("files.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("files.id", ondelete="CASCADE"),
+        nullable=False,
     )
     session_id: Mapped[str] = mapped_column(
-        ForeignKey("analysis_sessions.id", ondelete="SET NULL"), nullable=True,
+        ForeignKey("analysis_sessions.id", ondelete="SET NULL"),
+        nullable=True,
     )
     rule_id: Mapped[str] = mapped_column(String(50), nullable=False)
     severity: Mapped[Severity] = mapped_column(Enum(Severity), nullable=False)
@@ -194,7 +208,9 @@ class FindingRecord(Base):
     agents_found_by: Mapped[str] = mapped_column(Text, nullable=False, default="")
     consensus: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     current_state: Mapped[FindingState] = mapped_column(
-        Enum(FindingState), nullable=False, default=FindingState.NEW,
+        Enum(FindingState),
+        nullable=False,
+        default=FindingState.NEW,
     )
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(nullable=False, default=_utcnow, onupdate=_utcnow)
@@ -203,13 +219,19 @@ class FindingRecord(Base):
     file: Mapped[FileRecord] = relationship(back_populates="findings")
     session: Mapped[AnalysisSession | None] = relationship(back_populates="findings")
     state_transitions: Mapped[list[FindingStateTransition]] = relationship(
-        back_populates="finding", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="finding",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     evidence_records: Mapped[list[FindingEvidence]] = relationship(
-        back_populates="finding", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="finding",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     change_logs: Mapped[list[ChangeLog]] = relationship(
-        back_populates="finding", cascade="all, delete-orphan", passive_deletes=True,
+        back_populates="finding",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     __table_args__ = (
@@ -233,7 +255,8 @@ class FindingStateTransition(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     finding_id: Mapped[str] = mapped_column(
-        ForeignKey("findings.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("findings.id", ondelete="CASCADE"),
+        nullable=False,
     )
     from_state: Mapped[FindingState] = mapped_column(Enum(FindingState), nullable=False)
     to_state: Mapped[FindingState] = mapped_column(Enum(FindingState), nullable=False)
@@ -243,9 +266,7 @@ class FindingStateTransition(Base):
     # Relationships
     finding: Mapped[FindingRecord] = relationship(back_populates="state_transitions")
 
-    __table_args__ = (
-        Index("ix_state_transitions_finding_id", "finding_id"),
-    )
+    __table_args__ = (Index("ix_state_transitions_finding_id", "finding_id"),)
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +281,8 @@ class FindingEvidence(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     finding_id: Mapped[str] = mapped_column(
-        ForeignKey("findings.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("findings.id", ondelete="CASCADE"),
+        nullable=False,
     )
     code_snippet: Mapped[str] = mapped_column(Text, nullable=False, default="")
     start_line: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -272,9 +294,7 @@ class FindingEvidence(Base):
     # Relationships
     finding: Mapped[FindingRecord] = relationship(back_populates="evidence_records")
 
-    __table_args__ = (
-        Index("ix_evidence_finding_id", "finding_id"),
-    )
+    __table_args__ = (Index("ix_evidence_finding_id", "finding_id"),)
 
 
 # ---------------------------------------------------------------------------
@@ -289,10 +309,12 @@ class FindingDuplicate(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     primary_finding_id: Mapped[str] = mapped_column(
-        ForeignKey("findings.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("findings.id", ondelete="CASCADE"),
+        nullable=False,
     )
     duplicate_finding_id: Mapped[str] = mapped_column(
-        ForeignKey("findings.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("findings.id", ondelete="CASCADE"),
+        nullable=False,
     )
     similarity_score: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     merged_at: Mapped[datetime | None] = mapped_column(nullable=True)
@@ -314,12 +336,15 @@ class AnalysisSession(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     started_at: Mapped[datetime] = mapped_column(nullable=False, default=_utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(nullable=True)
     status: Mapped[SessionStatus] = mapped_column(
-        Enum(SessionStatus), nullable=False, default=SessionStatus.IN_PROGRESS,
+        Enum(SessionStatus),
+        nullable=False,
+        default=SessionStatus.IN_PROGRESS,
     )
     findings_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -329,9 +354,7 @@ class AnalysisSession(Base):
     project: Mapped[Project] = relationship(back_populates="sessions")
     findings: Mapped[list[FindingRecord]] = relationship(back_populates="session")
 
-    __table_args__ = (
-        Index("ix_sessions_project_id", "project_id"),
-    )
+    __table_args__ = (Index("ix_sessions_project_id", "project_id"),)
 
 
 # ---------------------------------------------------------------------------
@@ -347,10 +370,12 @@ class EpisodicMemory(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     agent_name: Mapped[str] = mapped_column(String(100), nullable=False)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     session_id: Mapped[str] = mapped_column(
-        ForeignKey("analysis_sessions.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        nullable=False,
     )
     content: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=_utcnow)
@@ -374,7 +399,8 @@ class SemanticMemory(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     agent_name: Mapped[str] = mapped_column(String(100), nullable=False)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     key: Mapped[str] = mapped_column(String(255), nullable=False)
     value: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
@@ -438,7 +464,8 @@ class Schedule(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     cron_expression: Mapped[str] = mapped_column(String(100), nullable=False)
     is_enabled: Mapped[bool] = mapped_column(nullable=False, default=True)
@@ -462,10 +489,12 @@ class ChangeLog(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     project_id: Mapped[str] = mapped_column(
-        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
     )
     finding_id: Mapped[str | None] = mapped_column(
-        ForeignKey("findings.id", ondelete="SET NULL"), nullable=True,
+        ForeignKey("findings.id", ondelete="SET NULL"),
+        nullable=True,
     )
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     details: Mapped[str] = mapped_column(Text, nullable=False, default="{}")

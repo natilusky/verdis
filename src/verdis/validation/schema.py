@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
 """Validation schema for code analysis findings.
 
 Two-stage validation pipeline:

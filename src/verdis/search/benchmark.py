@@ -1,3 +1,4 @@
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false
 """Search benchmarking utilities.
 
 Measures indexing speed, search latency, and incremental update

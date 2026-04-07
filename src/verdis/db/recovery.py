@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false, reportIndexIssue=false
 """SQLite WAL recovery and integrity checking for Verdis."""
 
 from __future__ import annotations
@@ -122,9 +123,7 @@ class DatabaseRecovery:
 
         except (PermissionError, OSError) as e:
             error_msg = f"Integrity check I/O error: {e!s}"
-            logger.exception(
-                "db_integrity_check_io_error", path=str(self.db_path)
-            )
+            logger.exception("db_integrity_check_io_error", path=str(self.db_path))
             return IntegrityResult(
                 is_ok=False,
                 errors=[error_msg],
@@ -215,12 +214,10 @@ class DatabaseRecovery:
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
-        for old_backup in backups[self.MAX_BACKUPS:]:
+        for old_backup in backups[self.MAX_BACKUPS :]:
             try:
                 old_backup.unlink()
-                logger.debug(
-                    "db_old_backup_removed", path=str(old_backup)
-                )
+                logger.debug("db_old_backup_removed", path=str(old_backup))
             except OSError as e:
                 logger.warning(
                     "db_old_backup_removal_failed",

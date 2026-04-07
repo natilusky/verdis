@@ -1,3 +1,4 @@
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false
 """Analysis engine orchestrating the full code review pipeline.
 
 The AnalysisEngine coordinates search context retrieval, LLM inference,

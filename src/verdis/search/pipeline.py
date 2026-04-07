@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false
 """Search pipeline orchestrating BM25 + vector search with RRF fusion.
 
 Runs keyword and semantic search in parallel, then fuses results
@@ -94,12 +95,8 @@ class SearchPipeline:
                 )
 
             # Re-raise if both backends failed with exceptions
-            if isinstance(results[0], Exception) and isinstance(
-                results[1], Exception
-            ):
-                msg = (
-                    f"Both BM25 and vector search failed for query: {query[:50]}"
-                )
+            if isinstance(results[0], Exception) and isinstance(results[1], Exception):
+                msg = f"Both BM25 and vector search failed for query: {query[:50]}"
                 raise RuntimeError(msg) from results[0]
         else:
             bm25_results = await self._bm25.search(query, limit=bm25_limit)

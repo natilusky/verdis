@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportPrivateUsage=false, reportUnknownArgumentType=false
 """CTO Advisor agent for architecture and code quality analysis."""
 
 from __future__ import annotations

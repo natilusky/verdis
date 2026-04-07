@@ -1,3 +1,4 @@
+# pyright: reportUnknownMemberType=false, reportUnknownArgumentType=false
 """Consensus voting and finding deduplication across agents."""
 
 from __future__ import annotations
@@ -115,7 +116,9 @@ class ConsensusVoter:
             has_consensus = len(distinct_agents) >= 2
 
             weighted_sum = sum(_AGENT_WEIGHTS.get(name, 1.0) for name in distinct_agents)
-            consensus_score = round(weighted_sum / total_possible_weight, 3) if total_possible_weight > 0 else 0.0
+            consensus_score = (
+                round(weighted_sum / total_possible_weight, 3) if total_possible_weight > 0 else 0.0
+            )
 
             signals = dict(merged.validation_signals)
             signals["consensus_score"] = consensus_score

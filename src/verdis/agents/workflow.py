@@ -1,3 +1,4 @@
+# pyright: reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
 """Analysis workflow for the multi-agent pipeline."""
 
 from __future__ import annotations

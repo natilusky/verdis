@@ -68,9 +68,9 @@ class TestValidateTransition:
 class TestGetValidTransitions:
     """Test get_valid_transitions()."""
 
-    def test_new_has_three_transitions(self):
+    def test_new_has_six_transitions(self):
         valid = get_valid_transitions(FindingState.NEW)
-        assert len(valid) == 3
+        assert len(valid) == 6  # Added DISMISSED, FALSE_POSITIVE, WONT_FIX triage states
 
     def test_closed_has_no_transitions(self):
         valid = get_valid_transitions(FindingState.CLOSED)
@@ -121,6 +121,4 @@ class TestTransitionsCompleteness:
                     if target not in visited:
                         visited.add(target)
                         queue.append(target)
-            assert FindingState.CLOSED in visited, (
-                f"CLOSED not reachable from {start.value}"
-            )
+            assert FindingState.CLOSED in visited, f"CLOSED not reachable from {start.value}"

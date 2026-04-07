@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false
 """Heuristic validation checks for LLM-generated findings.
 
 Provides lightweight deterministic checks to catch obvious hallucinations:

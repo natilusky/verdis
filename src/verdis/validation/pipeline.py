@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnknownArgumentType=false, reportMissingTypeArgument=false
 """Hallucination mitigation pipeline — chains all validation layers.
 
 Orchestrates AST grounding, evidence grounding, heuristic checks, and

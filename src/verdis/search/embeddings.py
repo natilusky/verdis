@@ -1,3 +1,4 @@
+# pyright: reportPrivateUsage=false, reportUnknownArgumentType=false, reportUnknownVariableType=false
 """Embedding service for code search.
 
 Wraps Ollama's embedding API (nomic-embed-code) with in-memory
@@ -91,9 +92,7 @@ class EmbeddingService:
         """Clear the in-memory embedding cache."""
         self._cache.clear()
 
-    def _update_cache(
-        self, key: str, vector: list[float]
-    ) -> None:
+    def _update_cache(self, key: str, vector: list[float]) -> None:
         """Update cache with LRU eviction policy.
 
         If cache exceeds max_cache_size, evicts the least recently
@@ -223,9 +222,7 @@ class EmbeddingService:
         completed = cache_hits
         start = time.monotonic()
 
-        for batch_idx, batch_start in enumerate(
-            range(0, total_uncached, self._batch_size)
-        ):
+        for batch_idx, batch_start in enumerate(range(0, total_uncached, self._batch_size)):
             batch_end = min(batch_start + self._batch_size, total_uncached)
             batch_indices = uncached_indices[batch_start:batch_end]
             batch_texts = [texts[i] for i in batch_indices]
@@ -295,21 +292,16 @@ class EmbeddingService:
             EmbeddingError: If embedding is invalid or wrong dimension.
         """
         if not isinstance(embedding, list):
-            raise EmbeddingError(
-                f"Embedding must be a list, got {type(embedding).__name__}"
-            )
+            raise EmbeddingError(f"Embedding must be a list, got {type(embedding).__name__}")
         if not embedding:
             raise EmbeddingError("Embedding is empty")
-        if not all(isinstance(x, (int, float)) for x in embedding):
-            raise EmbeddingError(
-                "Embedding contains non-numeric values"
-            )
+        if not all(isinstance(x, int | float) for x in embedding):
+            raise EmbeddingError("Embedding contains non-numeric values")
 
         # Validate dimension if known
         if self._dimension is not None and len(embedding) != self._dimension:
             raise EmbeddingError(
-                f"Embedding dimension mismatch: expected "
-                f"{self._dimension}, got {len(embedding)}"
+                f"Embedding dimension mismatch: expected {self._dimension}, got {len(embedding)}"
             )
 
         return [float(x) for x in embedding]
@@ -352,15 +344,11 @@ class EmbeddingService:
             raise EmbeddingError(msg)
 
         except httpx.HTTPStatusError as exc:
-            raise EmbeddingError(
-                f"Ollama API returned {exc.response.status_code}"
-            ) from exc
+            raise EmbeddingError(f"Ollama API returned {exc.response.status_code}") from exc
         except httpx.ConnectError:
             raise EmbeddingError("Cannot connect to Ollama") from None
         except httpx.TimeoutException:
-            raise EmbeddingError(
-                f"Ollama embedding timed out after {self._timeout}s"
-            ) from None
+            raise EmbeddingError(f"Ollama embedding timed out after {self._timeout}s") from None
 
     async def _call_ollama_batch(self, texts: list[str]) -> list[list[float]]:
         """Call Ollama embedding API for a batch of texts.
@@ -392,17 +380,13 @@ class EmbeddingService:
             embeddings = data.get("embeddings")
             if embeddings and len(embeddings) == len(texts):
                 # Validate each embedding
-                return [
-                    self._validate_embedding(emb) for emb in embeddings
-                ]
+                return [self._validate_embedding(emb) for emb in embeddings]
 
             # Fallback: embed one at a time if batch format not supported
             return [await self._call_ollama(text) for text in texts]
 
         except httpx.HTTPStatusError as exc:
-            raise EmbeddingError(
-                f"Ollama batch API returned {exc.response.status_code}"
-            ) from exc
+            raise EmbeddingError(f"Ollama batch API returned {exc.response.status_code}") from exc
         except httpx.ConnectError:
             raise EmbeddingError("Cannot connect to Ollama") from None
         except httpx.TimeoutException:

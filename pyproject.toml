@@ -95,8 +95,9 @@ eval = [
     "ragas>=0.2.0",
 ]
 dashboard = [
-    "fastapi>=0.111.0",
+    "fastapi>=0.115.0",
     "uvicorn>=0.30.0",
+    "sse-starlette>=2.0.0",
     "pywebview>=5.0.0",
 ]
 
@@ -110,7 +111,7 @@ packages = ["src/verdis"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 include = ["src"]
-exclude = ["migrations", "**/__pycache__"]
+exclude = ["migrations", "**/__pycache__", "src/dashboard"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

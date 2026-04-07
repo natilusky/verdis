@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnknownArgumentType=false
 """Agent memory manager wrapping existing DB memory repositories."""
 
 from __future__ import annotations

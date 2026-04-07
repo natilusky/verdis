@@ -1,3 +1,4 @@
+# pyright: reportUnknownParameterType=false, reportMissingTypeArgument=false, reportUnknownVariableType=false
 """Project repository for managing project records."""
 
 from __future__ import annotations

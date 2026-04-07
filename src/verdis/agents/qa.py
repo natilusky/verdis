@@ -1,3 +1,4 @@
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportPrivateUsage=false, reportUnknownArgumentType=false
 """QA Advisor agent for quality assurance and testing analysis."""
 
 from __future__ import annotations

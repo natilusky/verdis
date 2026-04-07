@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-
 from verdis.db.models import (
     AnalysisSession,
     Base,
@@ -19,7 +18,7 @@ from verdis.db.models import (
 )
 
 
-@pytest.fixture
+@pytest.fixture()
 async def engine():
     """Create an in-memory SQLite engine for testing."""
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
@@ -29,7 +28,7 @@ async def engine():
     await engine.dispose()
 
 
-@pytest.fixture
+@pytest.fixture()
 async def session(engine):
     """Create a session bound to the in-memory engine."""
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -40,21 +39,30 @@ async def session(engine):
 class TestTableCreation:
     """Verify all 13 tables are created."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_all_tables_exist(self, engine):
         async with engine.connect() as conn:
             tables = await conn.run_sync(
                 lambda sync_conn: inspect(sync_conn).get_table_names(),
             )
         expected = {
-            "projects", "files", "findings", "finding_state_transitions",
-            "finding_evidence", "finding_duplicates", "analysis_sessions",
-            "episodic_memory", "semantic_memory", "procedural_memory",
-            "user_prefs", "schedules", "change_log",
+            "projects",
+            "files",
+            "findings",
+            "finding_state_transitions",
+            "finding_evidence",
+            "finding_duplicates",
+            "analysis_sessions",
+            "episodic_memory",
+            "semantic_memory",
+            "procedural_memory",
+            "user_prefs",
+            "schedules",
+            "change_log",
         }
         assert expected.issubset(set(tables))
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_exactly_13_tables(self, engine):
         async with engine.connect() as conn:
             tables = await conn.run_sync(
@@ -66,7 +74,7 @@ class TestTableCreation:
 class TestProjectModel:
     """Test Project model instantiation."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_create_project(self, session):
         project = Project(name="test-project", path="/home/user/code")
         session.add(project)
@@ -78,7 +86,7 @@ class TestProjectModel:
         assert project.language == "unknown"
         assert project.file_count == 0
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_project_has_timestamps(self, session):
         project = Project(name="ts-test", path="/ts")
         session.add(project)
@@ -91,7 +99,7 @@ class TestProjectModel:
 class TestFileRecordModel:
     """Test FileRecord model with project relationship."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_create_file_with_project(self, session):
         project = Project(name="proj", path="/proj")
         session.add(project)
@@ -114,7 +122,7 @@ class TestFileRecordModel:
 class TestFindingRecordModel:
     """Test FindingRecord model."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_create_finding(self, session):
         project = Project(name="p", path="/p")
         session.add(project)
@@ -140,7 +148,7 @@ class TestFindingRecordModel:
         assert finding.current_state == FindingState.NEW
         assert finding.severity == Severity.HIGH
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_finding_defaults(self, session):
         project = Project(name="p", path="/p2")
         session.add(project)
@@ -169,22 +177,28 @@ class TestEnums:
 
     def test_severity_values(self):
         assert set(Severity) == {
-            Severity.CRITICAL, Severity.HIGH, Severity.MEDIUM,
-            Severity.LOW, Severity.INFO,
+            Severity.CRITICAL,
+            Severity.HIGH,
+            Severity.MEDIUM,
+            Severity.LOW,
+            Severity.INFO,
         }
 
     def test_confidence_values(self):
         assert set(Confidence) == {
-            Confidence.VERIFIED, Confidence.LIKELY,
-            Confidence.POSSIBLE, Confidence.UNCERTAIN,
+            Confidence.VERIFIED,
+            Confidence.LIKELY,
+            Confidence.POSSIBLE,
+            Confidence.UNCERTAIN,
         }
 
     def test_finding_state_values(self):
-        assert len(FindingState) == 7
+        assert len(FindingState) == 10  # Added DISMISSED, FALSE_POSITIVE, WONT_FIX in Sprint 8a
 
     def test_session_status_values(self):
         assert set(SessionStatus) == {
-            SessionStatus.IN_PROGRESS, SessionStatus.COMPLETED,
+            SessionStatus.IN_PROGRESS,
+            SessionStatus.COMPLETED,
             SessionStatus.FAILED,
         }
 
@@ -192,7 +206,7 @@ class TestEnums:
 class TestAnalysisSessionModel:
     """Test AnalysisSession model."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_create_session(self, session):
         project = Project(name="p", path="/p3")
         session.add(project)
@@ -210,29 +224,25 @@ class TestAnalysisSessionModel:
 class TestFindingRecordConsensusColumns:
     """Verify agents_found_by and consensus columns on FindingRecord."""
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_finding_record_agents_found_by_column(self, engine):
         """Check that FindingRecord has an agents_found_by column in the DB."""
         async with engine.connect() as conn:
             columns = await conn.run_sync(
-                lambda sync_conn: {
-                    c["name"] for c in inspect(sync_conn).get_columns("findings")
-                },
+                lambda sync_conn: {c["name"] for c in inspect(sync_conn).get_columns("findings")},
             )
         assert "agents_found_by" in columns
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_finding_record_consensus_column(self, engine):
         """Check that FindingRecord has a consensus column in the DB."""
         async with engine.connect() as conn:
             columns = await conn.run_sync(
-                lambda sync_conn: {
-                    c["name"] for c in inspect(sync_conn).get_columns("findings")
-                },
+                lambda sync_conn: {c["name"] for c in inspect(sync_conn).get_columns("findings")},
             )
         assert "consensus" in columns
 
-    @pytest.mark.asyncio
+    @pytest.mark.asyncio()
     async def test_finding_record_defaults(self, session):
         """Verify default values for agents_found_by and consensus."""
         project = Project(name="p", path="/p_defaults")

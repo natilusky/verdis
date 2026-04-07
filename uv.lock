@@ -5959,6 +5959,7 @@ dependencies = [
 dashboard = [
     { name = "fastapi" },
     { name = "pywebview" },
+    { name = "sse-starlette" },
     { name = "uvicorn" },
 ]
 dev = [
@@ -5995,7 +5996,7 @@ requires-dist = [
     { name = "apscheduler", specifier = ">=3.10.0" },
     { name = "crewai", specifier = ">=1.10.0" },
     { name = "deepeval", marker = "extra == 'eval'", specifier = ">=3.0.0" },
-    { name = "fastapi", marker = "extra == 'dashboard'", specifier = ">=0.111.0" },
+    { name = "fastapi", marker = "extra == 'dashboard'", specifier = ">=0.115.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27.0" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100.0" },
     { name = "instructor", specifier = ">=1.7.0" },
@@ -6030,6 +6031,7 @@ requires-dist = [
     { name = "sentence-transformers", specifier = ">=3.0.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.30" },
     { name = "sqlite-vec", specifier = ">=0.1.0" },
+    { name = "sse-starlette", marker = "extra == 'dashboard'", specifier = ">=2.0.0" },
     { name = "structlog", specifier = ">=24.4.0" },
     { name = "syrupy", marker = "extra == 'dev'", specifier = ">=4.7.0" },
     { name = "tenacity", specifier = ">=9.0.0" },

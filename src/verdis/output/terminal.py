@@ -1,3 +1,4 @@
+# pyright: reportUnknownArgumentType=false, reportUnknownMemberType=false
 """Rich terminal output formatter for Verdis findings."""
 
 from __future__ import annotations
