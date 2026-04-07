@@ -8,7 +8,7 @@ version = "0.0.0"
 description = "Local-first AI code analysis engine powered by Gemma 4"
 readme = "README.md"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 authors = [
     {name = "Netanel"},
 ]
@@ -24,7 +24,7 @@ classifiers = [
 
 dependencies = [
     # CLI
-    "typer>=0.12.0",
+    "typer>=0.24.0",
     "rich>=13.7.0",
     # LLM inference
     "ollama>=0.4.0",
@@ -42,7 +42,7 @@ dependencies = [
     "langgraph>=0.2.0",
     # Validation
     "pydantic>=2.7.0",
-    "pydantic-settings>=2.3.0",
+    "pydantic-settings[toml,dotenv]>=2.13.0",
     "pydantic-ai>=0.1.0",
     "outlines>=0.1.0",
     # Resilience
@@ -63,15 +63,16 @@ dependencies = [
     "tree-sitter-python>=0.23.0",
     # Structured extraction
     "instructor>=1.7.0",
-    "pytest>=9.0.2",
-    "pytest-asyncio>=1.3.0",
-    "pytest-randomly>=4.0.1",
+    # Config (TOML generation with comments)
+    "tomlkit>=0.13.0",
+    # Interactive CLI prompts
+    "questionary>=2.1.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.2.0",
-    "pytest-asyncio>=0.25.0",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
     "pytest-cov>=5.0.0",
     "pytest-benchmark>=4.0.0",
     "hypothesis>=6.100.0",
@@ -80,7 +81,7 @@ dev = [
     # Prevent hanging LLM tests
     "pytest-timeout>=2.3.0",
     # Detect order-dependent tests
-    "pytest-randomly>=3.16.0",
+    "pytest-randomly>=4.0.1",
     # Snapshot testing for output formatters
     "syrupy>=4.7.0",
     # Async HTTP mocking for Ollama client tests
@@ -145,9 +146,20 @@ max_examples = 100
 deadline = 500
 
 [tool.mutmut]
-paths_to_mutate = "src/verdis/agents/,src/verdis/engine/,src/verdis/search/"
+paths_to_mutate = "src/verdis/agents/,src/verdis/engine/,src/verdis/search/,src/verdis/config/"
 tests_dir = "tests/unit/"
 runner = "python -m pytest -x --timeout=30"
+
+[tool.uv]
+# crewai stable releases pin pydantic-settings<2.11 and click<8.2;
+# override both to allow pydantic-settings 2.13+ (deep_merge=True) and
+# typer 0.24+ (needed for Sprint 9 CLI polish). This is acceptable for
+# a local-only personal-use project; crewai's agent features are tested
+# independently.
+override-dependencies = [
+    "pydantic-settings>=2.13.0",
+    "click>=8.2.1",
+]
 
 [dependency-groups]
 dev = [
