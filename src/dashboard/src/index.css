@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @theme {
   /* Severity colors */
   --color-severity-critical: #ef4444;
@@ -19,6 +21,54 @@
   --color-verdis-bg: #f8fafc;
   --color-verdis-sidebar: #ffffff;
   --color-verdis-border: #e2e8f0;
+  --color-verdis-surface: #ffffff;
+  --color-verdis-text: #0f172a;
+  --color-verdis-text-secondary: #475569;
+  --color-verdis-text-muted: #94a3b8;
+  --color-verdis-hover: #f1f5f9;
+
+  /* Dark theme overrides */
+  --color-verdis-dark-bg: #0d1117;
+  --color-verdis-dark-sidebar: #161b22;
+  --color-verdis-dark-surface: #161b22;
+  --color-verdis-dark-border: #30363d;
+  --color-verdis-dark-text: #e6edf3;
+  --color-verdis-dark-text-secondary: #8b949e;
+  --color-verdis-dark-text-muted: #484f58;
+  --color-verdis-dark-hover: #1c2128;
+
+  /* Dark severity colors (AA contrast on #0d1117) */
+  --color-severity-dark-medium: #eab308;
+}
+
+/* Shiki CSS variable theme tokens — light */
+:root {
+  --shiki-foreground: #24292e;
+  --shiki-background: #f6f8fa;
+  --shiki-token-constant: #005cc5;
+  --shiki-token-string: #032f62;
+  --shiki-token-comment: #6a737d;
+  --shiki-token-keyword: #d73a49;
+  --shiki-token-parameter: #24292e;
+  --shiki-token-function: #6f42c1;
+  --shiki-token-string-expression: #22863a;
+  --shiki-token-punctuation: #24292e;
+  --shiki-token-link: #032f62;
+}
+
+/* Shiki CSS variable theme tokens — dark */
+[data-theme="dark"] {
+  --shiki-foreground: #e6edf3;
+  --shiki-background: #161b22;
+  --shiki-token-constant: #79c0ff;
+  --shiki-token-string: #a5d6ff;
+  --shiki-token-comment: #8b949e;
+  --shiki-token-keyword: #ff7b72;
+  --shiki-token-parameter: #e6edf3;
+  --shiki-token-function: #d2a8ff;
+  --shiki-token-string-expression: #7ee787;
+  --shiki-token-punctuation: #e6edf3;
+  --shiki-token-link: #a5d6ff;
 }
 
 body {
@@ -28,6 +78,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 #root {

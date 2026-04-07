@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { UIProvider } from "@/contexts/UIContext";
 import { Layout } from "@/components/Layout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -16,9 +17,11 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <UIProvider>
-          <Layout />
-        </UIProvider>
+        <ThemeProvider>
+          <UIProvider>
+            <Layout />
+          </UIProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

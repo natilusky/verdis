@@ -20,20 +20,20 @@ export function QualityGateBanner() {
   const status = hasCritical ? "fail" : hasHigh ? "warning" : "pass";
   const config = {
     fail: {
-      bg: "bg-red-50 border-red-200",
-      text: "text-red-800",
+      bg: "bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-900",
+      text: "text-red-800 dark:text-red-400",
       icon: "✗",
       label: "Quality Gate: FAIL",
     },
     warning: {
-      bg: "bg-yellow-50 border-yellow-200",
-      text: "text-yellow-800",
+      bg: "bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-900",
+      text: "text-yellow-800 dark:text-yellow-400",
       icon: "⚠",
       label: "Quality Gate: WARNING",
     },
     pass: {
-      bg: "bg-green-50 border-green-200",
-      text: "text-green-800",
+      bg: "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-900",
+      text: "text-green-800 dark:text-green-400",
       icon: "✓",
       label: "Quality Gate: PASS",
     },
@@ -41,7 +41,7 @@ export function QualityGateBanner() {
 
   return (
     <div
-      className={`border-b ${config.bg} px-4 py-2`}
+      className={`border-b transition-colors ${config.bg} px-4 py-2`}
       role="status"
       aria-label={config.label}
     >
@@ -52,7 +52,7 @@ export function QualityGateBanner() {
         <span className={`text-sm font-semibold ${config.text}`}>
           {config.label}
         </span>
-        <div className="flex gap-4 text-xs text-gray-600">
+        <div className="flex gap-4 text-xs text-verdis-text-secondary dark:text-verdis-dark-text-secondary">
           <span>Total: {stats.total_count}</span>
           {criticalCount > 0 && (
             <span className="font-medium text-severity-critical">
