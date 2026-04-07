@@ -105,9 +105,23 @@ class OllamaClient:
 
     def __init__(
         self,
-        base_url: str = "http://localhost:11434",
-        timeout: float = 300.0,
+        base_url: str | None = None,
+        timeout: float | None = None,
     ) -> None:
+        if base_url is None or timeout is None:
+            try:
+                from verdis.config import get_config
+
+                cfg = get_config()
+                if base_url is None:
+                    base_url = str(cfg.models.ollama_endpoint).rstrip("/")
+                if timeout is None:
+                    timeout = float(cfg.models.inference_timeout)
+            except Exception:
+                if base_url is None:
+                    base_url = "http://localhost:11434"
+                if timeout is None:
+                    timeout = 300.0
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._client: httpx.AsyncClient | None = None

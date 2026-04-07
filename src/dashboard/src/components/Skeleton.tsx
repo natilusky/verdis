@@ -3,7 +3,7 @@
 export function SkeletonLine({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded bg-gray-200 ${className}`}
+      className={`animate-pulse rounded bg-gray-200 dark:bg-gray-700 ${className}`}
       role="status"
       aria-label="Loading"
     />
@@ -12,7 +12,7 @@ export function SkeletonLine({ className = "" }: { className?: string }) {
 
 export function FindingCardSkeleton() {
   return (
-    <div className="border-b border-verdis-border p-4">
+    <div className="border-b border-verdis-border p-4 dark:border-verdis-dark-border">
       <div className="flex items-center gap-3">
         <SkeletonLine className="h-5 w-16" />
         <SkeletonLine className="h-5 flex-1" />

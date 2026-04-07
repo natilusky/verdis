@@ -14,13 +14,15 @@ export type FindingState =
   | "CLOSED"
   | "DISMISSED"
   | "FALSE_POSITIVE"
-  | "WONT_FIX";
+  | "WONT_FIX"
+  | "SNOOZED";
 
 export type TriageAction =
   | "ACKNOWLEDGED"
   | "DISMISSED"
   | "FALSE_POSITIVE"
   | "WONT_FIX"
+  | "SNOOZED"
   | "NEW"; // reopen
 
 export type SessionStatus = "IN_PROGRESS" | "COMPLETED" | "FAILED";

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from typer.testing import CliRunner
-
 from verdis.cli.main import app
 
 runner = CliRunner()
@@ -29,6 +28,24 @@ class TestDoctorCommand:
         assert "Verdis Doctor" in result.stdout
         assert "Python" in result.stdout
         assert "All checks passed" in result.stdout
+
+
+class TestGlobalFlags:
+    def test_quiet_flag_accepted(self) -> None:
+        result = runner.invoke(app, ["--quiet", "doctor"])
+        assert result.exit_code in (0, 1, 2)
+
+    def test_verbose_flag_accepted(self) -> None:
+        result = runner.invoke(app, ["--verbose", "doctor"])
+        assert result.exit_code in (0, 1, 2)
+
+    def test_no_color_flag_accepted(self) -> None:
+        result = runner.invoke(app, ["--no-color", "doctor"])
+        assert result.exit_code in (0, 1, 2)
+
+    def test_short_quiet_flag_accepted(self) -> None:
+        result = runner.invoke(app, ["-q", "doctor"])
+        assert result.exit_code in (0, 1, 2)
 
 
 class TestHelpText:

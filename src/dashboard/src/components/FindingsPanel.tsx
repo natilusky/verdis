@@ -39,7 +39,7 @@ export function FindingsPanel() {
 
   if (!selectedProjectId) {
     return (
-      <div className="flex h-full items-center justify-center p-4 text-sm text-gray-400">
+      <div className="flex h-full items-center justify-center p-4 text-sm text-verdis-text-muted dark:text-verdis-dark-text-muted">
         Select a project
       </div>
     );
@@ -57,7 +57,7 @@ export function FindingsPanel() {
 
   if (!findings || findings.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-4 text-sm text-gray-400">
+      <div className="flex h-full items-center justify-center p-4 text-sm text-verdis-text-muted dark:text-verdis-dark-text-muted">
         No findings found
       </div>
     );

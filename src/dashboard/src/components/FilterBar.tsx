@@ -8,6 +8,7 @@ const STATES = [
   "DISMISSED",
   "FALSE_POSITIVE",
   "WONT_FIX",
+  "SNOOZED",
   "IN_PROGRESS",
   "FIXED",
   "CLOSED",
@@ -17,12 +18,12 @@ export function FilterBar() {
   const { filters, setFilters } = useUI();
 
   return (
-    <div className="border-b border-verdis-border bg-white p-3">
+    <div className="border-b border-verdis-border bg-verdis-surface p-3 transition-colors dark:border-verdis-dark-border dark:bg-verdis-dark-surface">
       <div className="flex flex-wrap gap-2">
         <select
           value={filters.severity}
           onChange={(e) => setFilters({ ...filters, severity: e.target.value })}
-          className="rounded border border-verdis-border px-2 py-1 text-xs focus:border-verdis-primary focus:outline-none"
+          className="rounded border border-verdis-border bg-verdis-surface px-2 py-1 text-xs text-verdis-text focus:border-verdis-primary focus:outline-none dark:border-verdis-dark-border dark:bg-verdis-dark-bg dark:text-verdis-dark-text"
           aria-label="Filter by severity"
         >
           <option value="">All severities</option>
@@ -36,7 +37,7 @@ export function FilterBar() {
         <select
           value={filters.state}
           onChange={(e) => setFilters({ ...filters, state: e.target.value })}
-          className="rounded border border-verdis-border px-2 py-1 text-xs focus:border-verdis-primary focus:outline-none"
+          className="rounded border border-verdis-border bg-verdis-surface px-2 py-1 text-xs text-verdis-text focus:border-verdis-primary focus:outline-none dark:border-verdis-dark-border dark:bg-verdis-dark-bg dark:text-verdis-dark-text"
           aria-label="Filter by state"
         >
           <option value="">All states</option>
@@ -53,12 +54,11 @@ export function FilterBar() {
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              // Force re-render with current search value (already in context)
               setFilters({ ...filters });
             }
           }}
           placeholder="Search file path..."
-          className="flex-1 rounded border border-verdis-border px-2 py-1 text-xs placeholder:text-gray-400 focus:border-verdis-primary focus:outline-none"
+          className="flex-1 rounded border border-verdis-border bg-verdis-surface px-2 py-1 text-xs text-verdis-text placeholder:text-verdis-text-muted focus:border-verdis-primary focus:outline-none dark:border-verdis-dark-border dark:bg-verdis-dark-bg dark:text-verdis-dark-text dark:placeholder:text-verdis-dark-text-muted"
           aria-label="Search findings by file path"
         />
       </div>
