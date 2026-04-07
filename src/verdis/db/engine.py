@@ -1,4 +1,4 @@
-# pyright: reportMissingParameterType=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false
+# pyright: reportMissingParameterType=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnusedFunction=false
 """Async SQLAlchemy engine and session management for Verdis.
 
 Creates a SQLite engine with WAL mode for concurrent reads,
@@ -30,12 +30,21 @@ logger = structlog.get_logger(__name__)
 DEFAULT_DB_PATH = Path.home() / ".verdis" / "verdis.db"
 
 
-def get_engine(db_path: Path | str | None = None, *, echo: bool = False) -> AsyncEngine:
+def get_engine(
+    db_path: Path | str | None = None,
+    *,
+    echo: bool = False,
+    pool_size: int = 5,
+    max_overflow: int = 10,
+) -> AsyncEngine:
     """Create an async SQLAlchemy engine for SQLite.
 
     Args:
         db_path: Path to the SQLite database file. Defaults to ~/.verdis/verdis.db.
         echo: If True, log all SQL statements.
+        pool_size: Connection pool size. Use 2 for dashboard server to avoid
+            thread starvation with aiosqlite.
+        max_overflow: Max connections beyond pool_size. Use 0 for dashboard.
 
     Returns:
         Configured AsyncEngine with WAL mode.
@@ -51,7 +60,9 @@ def get_engine(db_path: Path | str | None = None, *, echo: bool = False) -> Asyn
     engine = create_async_engine(
         url,
         echo=echo,
-        pool_pre_ping=False,  # Local SQLite connections don't go stale
+        pool_size=pool_size,
+        max_overflow=max_overflow,
+        pool_pre_ping=False,  # Local SQLite — connections don't go stale in short CLI runs
         connect_args={"timeout": 30, "check_same_thread": False},
     )
 

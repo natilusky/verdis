@@ -1,4 +1,4 @@
-# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false
+# pyright: reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnusedVariable=false
 """Rich-based console notification system for Verdis."""
 
 from __future__ import annotations

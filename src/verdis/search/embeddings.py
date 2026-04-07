@@ -1,4 +1,4 @@
-# pyright: reportPrivateUsage=false
+# pyright: reportPrivateUsage=false, reportUnknownArgumentType=false, reportUnknownVariableType=false
 """Embedding service for code search.
 
 Wraps Ollama's embedding API (nomic-embed-code) with in-memory

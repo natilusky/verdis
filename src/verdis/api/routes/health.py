@@ -1,5 +1,4 @@
 """Health check endpoint."""
-# pyright: reportUnknownParameterType=false, reportMissingTypeArgument=false
 
 from __future__ import annotations
 
@@ -11,6 +10,6 @@ router = APIRouter(prefix="/api", tags=["health"])
 
 
 @router.get("/health")
-async def health() -> dict:
+async def health() -> dict[str, str]:
     """Server health check — no auth required."""
     return {"status": "ok", "version": __version__}

@@ -14,28 +14,44 @@ import type {
   Project,
 } from "./types";
 
-function getSessionToken(): string {
-  // Try pywebview JS bridge first
+// Cached token — resolved once from pywebview bridge (async) or sync fallbacks.
+let _cachedToken: string | null = null;
+
+async function resolveSessionToken(): Promise<string> {
+  if (_cachedToken !== null) return _cachedToken;
+
+  // Try pywebview JS bridge (returns Promise in pywebview >= 4.x)
   const bridge = (window as unknown as Record<string, unknown>).pywebview;
   if (bridge && typeof (bridge as Record<string, unknown>).api === "object") {
-    const api = (bridge as { api: { get_token?: () => string } }).api;
+    const api = (bridge as { api: { get_token?: () => string | Promise<string> } }).api;
     if (typeof api.get_token === "function") {
-      return api.get_token();
+      const result = api.get_token();
+      _cachedToken = result instanceof Promise ? await result : result;
+      return _cachedToken;
     }
   }
   // Fallback: meta tag (dev mode)
   const meta = document.querySelector('meta[name="session-token"]');
-  if (meta) return meta.getAttribute("content") ?? "";
+  if (meta) {
+    _cachedToken = meta.getAttribute("content") ?? "";
+    return _cachedToken;
+  }
   // Fallback: localStorage (dev convenience)
-  return localStorage.getItem("verdis-session-token") ?? "";
+  _cachedToken = localStorage.getItem("verdis-session-token") ?? "";
+  return _cachedToken;
+}
+
+function getSessionTokenSync(): string {
+  return _cachedToken ?? localStorage.getItem("verdis-session-token") ?? "";
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await resolveSessionToken();
   const res = await fetch(path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      "X-Session-Token": getSessionToken(),
+      "X-Session-Token": token,
       ...init?.headers,
     },
   });
@@ -140,11 +156,11 @@ export function createFindingsStream(
   onComplete: (status: string) => void,
   onError: (error: string) => void,
 ): () => void {
-  const es = new EventSource(`/api/stream/findings?run_id=${runId}`);
-
-  // Note: EventSource doesn't support custom headers natively.
-  // In production the pywebview bridge handles auth at the webview level.
-  // For dev, the proxy passes through without token check.
+  // EventSource can't send custom headers — pass token as query param.
+  const token = getSessionTokenSync();
+  const es = new EventSource(
+    `/api/stream/findings?run_id=${runId}&token=${encodeURIComponent(token)}`,
+  );
 
   es.addEventListener("finding", (e) => {
     onFinding(JSON.parse(e.data));

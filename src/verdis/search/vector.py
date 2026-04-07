@@ -1,4 +1,4 @@
-# pyright: reportOptionalMemberAccess=false, reportUnusedFunction=false, reportMissingTypeStubs=false, reportUnknownMemberType=false, reportAttributeAccessIssue=false
+# pyright: reportOptionalMemberAccess=false, reportUnusedFunction=false, reportMissingTypeStubs=false, reportUnknownMemberType=false, reportAttributeAccessIssue=false, reportUnknownVariableType=false
 # ruff: noqa: S608
 """Vector similarity search using sqlite-vec.
 

@@ -1,3 +1,4 @@
+# pyright: reportUnknownMemberType=false
 """The `verdis serve` CLI command — starts the dashboard server.
 
 Launches a FastAPI server on 127.0.0.1 with a random session token,
@@ -11,8 +12,7 @@ import threading
 from typing import Annotated
 
 import structlog
-import typer
-import uvicorn
+import typer  # noqa: TCH002
 
 logger = structlog.get_logger(__name__)
 
@@ -43,6 +43,8 @@ def serve_command(
     """Start the Verdis dashboard server."""
     import asyncio
 
+    import uvicorn
+
     from verdis.api.middleware import generate_session_token
     from verdis.api.server import create_app
     from verdis.db.engine import get_engine, get_session_factory, init_db
@@ -50,8 +52,8 @@ def serve_command(
     actual_port = _find_free_port(port)
     session_token = generate_session_token()
 
-    # Initialize database
-    engine = get_engine()
+    # Initialize database — constrained pool for dashboard server
+    engine = get_engine(pool_size=2, max_overflow=0)
     asyncio.run(init_db(engine))
     session_factory = get_session_factory(engine)
 
@@ -61,9 +63,13 @@ def serve_command(
         session_factory=session_factory,
     )
 
-    console = typer.echo
-    console(f"Verdis Dashboard starting on http://127.0.0.1:{actual_port}")
-    console(f"Session token: {session_token}")
+    from rich.console import Console
+
+    console = Console()
+    console.print(
+        f"[bold blue]Verdis Dashboard[/bold blue] starting on http://127.0.0.1:{actual_port}"
+    )
+    logger.info("dashboard_starting", port=actual_port)
 
     if no_browser:
         # Headless mode — just run uvicorn
@@ -104,8 +110,8 @@ def serve_command(
             )
             webview.start()
         except ImportError:
-            console("pywebview not installed — running in headless mode.")
-            console("Install with: uv pip install pywebview")
+            console.print("[yellow]pywebview not installed — running in headless mode.[/yellow]")
+            console.print("Install with: [bold]uv pip install pywebview[/bold]")
             thread.join()
         finally:
             server.should_exit = True

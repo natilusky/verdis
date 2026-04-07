@@ -70,6 +70,10 @@ class SessionTokenMiddleware(BaseHTTPMiddleware):
     # Paths that do not require authentication
     _PUBLIC_PATHS = frozenset({"/api/health"})
 
+    # SSE endpoints where EventSource can't send custom headers —
+    # accept token via query parameter as fallback.
+    _SSE_PATHS = frozenset({"/api/stream/findings"})
+
     def __init__(self, app: ASGIApp, *, token: str) -> None:
         super().__init__(app)
         self._token = token
@@ -78,7 +82,10 @@ class SessionTokenMiddleware(BaseHTTPMiddleware):
         if request.url.path in self._PUBLIC_PATHS:
             return await call_next(request)
 
+        # Try header first, then query param for SSE endpoints
         provided = request.headers.get("x-session-token", "")
+        if not provided and request.url.path in self._SSE_PATHS:
+            provided = request.query_params.get("token", "")
         if not secrets.compare_digest(provided, self._token):
             logger.warning("invalid_session_token", path=request.url.path)
             return JSONResponse(

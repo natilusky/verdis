@@ -100,6 +100,34 @@ async def list_findings(
     return [s.model_dump(mode="json") for s in summaries]
 
 
+# Static paths MUST be registered before parameterized paths to avoid shadowing.
+@router.get("/findings/stats/{project_id}")
+async def get_findings_stats(
+    project_id: str,
+    store: SQLiteFindingsStore = Depends(get_findings_store),  # noqa: B008
+) -> dict:
+    """Get aggregated finding statistics for a project."""
+    stats = await store.get_statistics(project_id)
+    return stats.model_dump()
+
+
+@router.post("/findings/bulk-triage")
+async def bulk_triage(
+    body: BulkTriageRequest,
+    store: SQLiteFindingsStore = Depends(get_findings_store),  # noqa: B008
+) -> BulkTriageResponse:
+    """Apply a triage state change to multiple findings."""
+    updated = 0
+    errors: list[dict[str, str]] = []
+    for fid in body.finding_ids:
+        try:
+            await store.update_finding_state(fid, body.state, body.reason)
+            updated += 1
+        except ValueError as e:
+            errors.append({"finding_id": fid, "error": str(e)})
+    return BulkTriageResponse(updated=updated, errors=errors)
+
+
 @router.get("/findings/{finding_id}")
 async def get_finding(
     finding_id: str,
@@ -138,33 +166,6 @@ async def update_finding_state(
     return {"status": "updated", "finding_id": finding_id, "new_state": body.state}
 
 
-@router.post("/findings/bulk-triage")
-async def bulk_triage(
-    body: BulkTriageRequest,
-    store: SQLiteFindingsStore = Depends(get_findings_store),  # noqa: B008
-) -> BulkTriageResponse:
-    """Apply a triage state change to multiple findings."""
-    updated = 0
-    errors: list[dict[str, str]] = []
-    for fid in body.finding_ids:
-        try:
-            await store.update_finding_state(fid, body.state, body.reason)
-            updated += 1
-        except ValueError as e:
-            errors.append({"finding_id": fid, "error": str(e)})
-    return BulkTriageResponse(updated=updated, errors=errors)
-
-
-@router.get("/findings/stats/{project_id}")
-async def get_findings_stats(
-    project_id: str,
-    store: SQLiteFindingsStore = Depends(get_findings_store),  # noqa: B008
-) -> dict:
-    """Get aggregated finding statistics for a project."""
-    stats = await store.get_statistics(project_id)
-    return stats.model_dump()
-
-
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def trigger_analysis(
     body: AnalyzeRequest,
@@ -176,14 +177,25 @@ async def trigger_analysis(
     The actual analysis runs asynchronously. Use SSE or poll
     GET /api/runs/{run_id} to track progress.
     """
+    import asyncio
     from pathlib import Path
 
     resolved = Path(body.project_path).resolve()
     if not resolved.exists():
         raise HTTPException(status_code=400, detail="Path does not exist")
 
+    # Reject system directories to prevent filesystem enumeration
+    _BLOCKED_PREFIXES = ("/etc", "/usr", "/bin", "/sbin", "/var", "/System", "/Library")
+    if str(resolved) in ("/", ".") or any(str(resolved).startswith(p) for p in _BLOCKED_PREFIXES):
+        raise HTTPException(status_code=400, detail="Path is not a valid project directory")
+
     project_name = resolved.name if resolved.is_dir() else resolved.parent.name
-    file_count = sum(1 for _ in resolved.rglob("*") if _.is_file()) if resolved.is_dir() else 1
+
+    # Run rglob in a thread to avoid blocking the event loop
+    def _count_files() -> int:
+        return sum(1 for f in resolved.rglob("*") if f.is_file()) if resolved.is_dir() else 1
+
+    file_count = await asyncio.get_event_loop().run_in_executor(None, _count_files)
 
     project_id = await project_repo.save_project(
         name=project_name,

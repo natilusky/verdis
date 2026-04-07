@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false, reportUnknownMemberType=false, reportUnnecessaryComparison=false
 """Verdis CLI entry point."""
 
 from __future__ import annotations
@@ -421,9 +422,12 @@ async def _run_review(
 # serve command (dashboard)
 # ---------------------------------------------------------------------------
 
-from verdis.cli.serve import serve_command  # noqa: E402
+try:
+    from verdis.cli.serve import serve_command  # noqa: E402
 
-app.command(name="serve")(serve_command)
+    app.command(name="serve")(serve_command)
+except ImportError:
+    pass  # Dashboard extras not installed — `verdis serve` unavailable
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# pyright: reportUnknownParameterType=false, reportMissingTypeArgument=false
+# pyright: reportUnknownParameterType=false, reportMissingTypeArgument=false, reportUnknownVariableType=false, reportUnknownMemberType=false
 """Session repository for managing analysis session records."""
 
 from __future__ import annotations

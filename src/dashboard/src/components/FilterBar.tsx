@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUI } from "@/contexts/UIContext";
 
@@ -22,27 +22,18 @@ export function FilterBar() {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
 
-  // Update the query key to trigger refetch with filters
-  const applyFilters = () => {
+  // Apply filters reactively when filter state changes
+  useEffect(() => {
     if (!selectedProjectId) return;
-    queryClient.setQueryData(
-      ["findingsFilters", selectedProjectId],
-      { severity, state, search },
-    );
-    // Invalidate to refetch with new filters
     queryClient.invalidateQueries({ queryKey: ["findings", selectedProjectId] });
-  };
+  }, [severity, state, selectedProjectId, queryClient]);
 
   return (
     <div className="border-b border-verdis-border bg-white p-3">
       <div className="flex flex-wrap gap-2">
         <select
           value={severity}
-          onChange={(e) => {
-            setSeverity(e.target.value);
-            // Auto-apply on change
-            setTimeout(applyFilters, 0);
-          }}
+          onChange={(e) => setSeverity(e.target.value)}
           className="rounded border border-verdis-border px-2 py-1 text-xs focus:border-verdis-primary focus:outline-none"
           aria-label="Filter by severity"
         >
@@ -56,10 +47,7 @@ export function FilterBar() {
 
         <select
           value={state}
-          onChange={(e) => {
-            setState(e.target.value);
-            setTimeout(applyFilters, 0);
-          }}
+          onChange={(e) => setState(e.target.value)}
           className="rounded border border-verdis-border px-2 py-1 text-xs focus:border-verdis-primary focus:outline-none"
           aria-label="Filter by state"
         >
@@ -76,7 +64,11 @@ export function FilterBar() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") applyFilters();
+            if (e.key === "Enter" && selectedProjectId) {
+              queryClient.invalidateQueries({
+                queryKey: ["findings", selectedProjectId],
+              });
+            }
           }}
           placeholder="Search file path..."
           className="flex-1 rounded border border-verdis-border px-2 py-1 text-xs placeholder:text-gray-400 focus:border-verdis-primary focus:outline-none"

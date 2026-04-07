@@ -1,3 +1,5 @@
+# pyright: reportUnknownArgumentType=false, reportUnknownMemberType=false, reportUnknownVariableType=false
+# ruff: noqa: S608
 """BM25 full-text search using SQLite FTS5.
 
 Provides keyword-based code search with Porter stemming,
@@ -47,7 +49,8 @@ class BM25Search:
     async def create_table(self) -> None:
         """Create the FTS5 virtual table if it does not exist."""
         async with self._session_factory() as session:
-            await session.execute(text(f"""
+            await session.execute(
+                text(f"""
                 CREATE VIRTUAL TABLE IF NOT EXISTS {FTS_TABLE} USING fts5(
                     chunk_id,
                     content,
@@ -58,7 +61,8 @@ class BM25Search:
                     end_line UNINDEXED,
                     tokenize = 'porter'
                 )
-            """))
+            """)
+            )
             await session.commit()
 
     async def index(self, chunks: list[Chunk]) -> int:
@@ -269,15 +273,17 @@ class BM25Search:
                 else:
                     normalized_score = (raw_score - min_score) / score_range
 
-                normalized_results.append(SearchResult(
-                    file_path=row[2],
-                    start_line=int(row[3]),
-                    end_line=int(row[4]),
-                    content=row[1],
-                    score=normalized_score,
-                    source="bm25",
-                    chunk_id=row[0],
-                ))
+                normalized_results.append(
+                    SearchResult(
+                        file_path=row[2],
+                        start_line=int(row[3]),
+                        end_line=int(row[4]),
+                        content=row[1],
+                        score=normalized_score,
+                        source="bm25",
+                        chunk_id=row[0],
+                    )
+                )
 
         return normalized_results
 

@@ -1,5 +1,5 @@
 # pyright: reportUnknownParameterType=false, reportUnknownVariableType=false
-# pyright: reportUnknownMemberType=false, reportMissingTypeArgument=false
+# pyright: reportUnknownMemberType=false, reportMissingTypeArgument=false, reportUnknownArgumentType=false
 """SSE (Server-Sent Events) endpoint for live finding streams.
 
 Uses sse-starlette EventSourceResponse with:

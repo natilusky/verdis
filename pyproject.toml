@@ -109,7 +109,7 @@ packages = ["src/verdis"]
 
 [tool.pyright]
 pythonVersion = "3.12"
-typeCheckingMode = "standard"
+typeCheckingMode = "strict"
 include = ["src"]
 exclude = ["migrations", "**/__pycache__", "src/dashboard"]
 

@@ -1,4 +1,4 @@
-# pyright: reportReturnType=false, reportArgumentType=false, reportCallIssue=false, reportOptionalMemberAccess=false, reportAttributeAccessIssue=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false
+# pyright: reportReturnType=false, reportArgumentType=false, reportCallIssue=false, reportOptionalMemberAccess=false, reportAttributeAccessIssue=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingTypeArgument=false, reportUnknownArgumentType=false
 """SQLite implementation of the FindingsStore interface."""
 
 from __future__ import annotations

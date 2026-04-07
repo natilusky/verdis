@@ -1,4 +1,4 @@
-# pyright: reportReturnType=false, reportArgumentType=false, reportCallIssue=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportMissingTypeArgument=false
+# pyright: reportReturnType=false, reportArgumentType=false, reportCallIssue=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportMissingTypeArgument=false, reportPrivateUsage=false
 """Memory repositories for agent episodic, semantic, and procedural memory."""
 
 from __future__ import annotations
