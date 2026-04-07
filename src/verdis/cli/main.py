@@ -23,7 +23,11 @@ app = typer.Typer(
     rich_markup_mode="rich",
 )
 console = Console()
+err_console = Console(stderr=True)
 logger = structlog.get_logger(__name__)
+
+# Typer documented pattern for sharing state between callback and subcommands
+state: dict[str, bool] = {"quiet": False, "verbose": False}
 
 from verdis.cli.config_cmd import config_app  # noqa: E402
 from verdis.cli.doctor_cmd import doctor as doctor_command  # noqa: E402
@@ -91,8 +95,39 @@ def main(
         callback=version_callback,
         is_eager=True,
     ),
+    quiet: bool = typer.Option(
+        False,
+        "--quiet",
+        "-q",
+        help="Suppress non-critical output.",
+    ),
+    verbose: bool = typer.Option(
+        False,
+        "--verbose",
+        help="Increase logging detail.",
+    ),
+    no_color: bool = typer.Option(
+        False,
+        "--no-color",
+        help="Disable colored output.",
+    ),
 ) -> None:
     """Verdis - Local-first AI code analysis powered by Qwen 2.5 Coder."""
+    state["quiet"] = quiet
+    state["verbose"] = verbose
+
+    if no_color:
+        console.no_color = True
+        err_console.no_color = True
+
+    if verbose:
+        structlog.configure(
+            wrapper_class=structlog.make_filtering_bound_logger(0),  # DEBUG
+        )
+    elif quiet:
+        structlog.configure(
+            wrapper_class=structlog.make_filtering_bound_logger(30),  # WARNING
+        )
 
 
 # ---------------------------------------------------------------------------
