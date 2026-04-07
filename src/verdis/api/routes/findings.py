@@ -195,7 +195,7 @@ async def trigger_analysis(
     def _count_files() -> int:
         return sum(1 for f in resolved.rglob("*") if f.is_file()) if resolved.is_dir() else 1
 
-    file_count = await asyncio.get_event_loop().run_in_executor(None, _count_files)
+    file_count = await asyncio.get_running_loop().run_in_executor(None, _count_files)
 
     project_id = await project_repo.save_project(
         name=project_name,

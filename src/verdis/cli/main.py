@@ -423,11 +423,16 @@ async def _run_review(
 # ---------------------------------------------------------------------------
 
 try:
+    import fastapi as _fastapi  # noqa: E402, F401
+    import uvicorn as _uvicorn  # noqa: E402, F401
+
+    del _uvicorn, _fastapi
+except ImportError:
+    pass  # Dashboard extras (uvicorn, fastapi) not installed
+else:
     from verdis.cli.serve import serve_command  # noqa: E402
 
     app.command(name="serve")(serve_command)
-except ImportError:
-    pass  # Dashboard extras not installed — `verdis serve` unavailable
 
 
 if __name__ == "__main__":

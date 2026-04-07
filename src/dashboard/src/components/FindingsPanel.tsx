@@ -7,13 +7,26 @@ import { FindingCard } from "@/components/FindingCard";
 import { FindingsPanelSkeleton } from "@/components/Skeleton";
 
 export function FindingsPanel() {
-  const { selectedProjectId } = useUI();
+  const { selectedProjectId, filters } = useUI();
   const parentRef = useRef<HTMLDivElement>(null);
 
+  // Include filters in query key so changes trigger refetch
   const { data: findings, isLoading, error } = useQuery({
-    queryKey: ["findings", selectedProjectId],
+    queryKey: [
+      "findings",
+      selectedProjectId,
+      filters.severity,
+      filters.state,
+      filters.search,
+    ],
     queryFn: () =>
-      fetchFindings({ project_id: selectedProjectId!, limit: 500 }),
+      fetchFindings({
+        project_id: selectedProjectId!,
+        severity: filters.severity || undefined,
+        state: filters.state || undefined,
+        search: filters.search || undefined,
+        limit: 500,
+      }),
     enabled: !!selectedProjectId,
   });
 
