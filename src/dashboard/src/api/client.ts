@@ -41,9 +41,6 @@ async function resolveSessionToken(): Promise<string> {
   return _cachedToken;
 }
 
-function getSessionTokenSync(): string {
-  return _cachedToken ?? localStorage.getItem("verdis-session-token") ?? "";
-}
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await resolveSessionToken();
@@ -150,14 +147,14 @@ export function triggerAnalysis(
 
 // -- SSE --
 
-export function createFindingsStream(
+export async function createFindingsStream(
   runId: string,
   onFinding: (finding: Record<string, unknown>) => void,
   onComplete: (status: string) => void,
   onError: (error: string) => void,
-): () => void {
-  // EventSource can't send custom headers — pass token as query param.
-  const token = getSessionTokenSync();
+): Promise<() => void> {
+  // Await token resolution before opening EventSource (pywebview bridge is async).
+  const token = await resolveSessionToken();
   const es = new EventSource(
     `/api/stream/findings?run_id=${runId}&token=${encodeURIComponent(token)}`,
   );

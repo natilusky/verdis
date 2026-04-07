@@ -61,14 +61,10 @@ def create_app(
     # -- Configure shared DB dependency --
     set_session_factory(session_factory)
 
-    # -- Security middleware (order matters: outermost runs first) --
-    # Session token auth
+    # -- Security middleware (Starlette LIFO: last-added runs first) --
+    # Execution order: HostValidation → CORS → SessionToken
     app.add_middleware(SessionTokenMiddleware, token=session_token)
 
-    # Host header validation
-    app.add_middleware(HostValidationMiddleware, port=port)
-
-    # CORS — only allow the exact localhost origin
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[f"http://127.0.0.1:{port}"],
@@ -76,6 +72,9 @@ def create_app(
         allow_headers=["X-Session-Token", "Content-Type"],
         allow_credentials=False,
     )
+
+    # Added last = outermost = runs first (DNS rebinding gate)
+    app.add_middleware(HostValidationMiddleware, port=port)
 
     # -- Mount API routers FIRST (before StaticFiles) --
     from verdis.api.routes.findings import router as findings_router

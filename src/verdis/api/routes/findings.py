@@ -204,7 +204,10 @@ async def trigger_analysis(
     )
     run_id = await session_repo.create_session(project_id)
 
-    # Fire and forget — the actual analysis is triggered via SSE or background task
-    logger.info("analysis_triggered", run_id=run_id, project_id=project_id, path=str(resolved))
+    # TODO(sprint-8b): Wire up background analysis task here.
+    # Currently a stub — marks the session as COMPLETED immediately so SSE
+    # clients don't hang waiting for findings that will never arrive.
+    await session_repo.complete_session(run_id, findings_count=0, duration_seconds=0.0)
+    logger.info("analysis_triggered_stub", run_id=run_id, project_id=project_id, path=str(resolved))
 
     return AnalyzeResponse(run_id=run_id)

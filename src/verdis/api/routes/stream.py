@@ -97,7 +97,8 @@ async def stream_findings(
                 try:
                     item = await asyncio.wait_for(queue.get(), timeout=15.0)
                 except TimeoutError:
-                    # No new findings — check run status and send keep-alive
+                    # No new findings — check if run finished.
+                    # Keep-alive pings are handled by EventSourceResponse(ping=15).
                     run_info = await session_repo.get_session(run_id)
                     if run_info and run_info["status"] in ("COMPLETED", "FAILED"):
                         yield {
