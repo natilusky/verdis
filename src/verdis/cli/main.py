@@ -25,6 +25,10 @@ app = typer.Typer(
 console = Console()
 logger = structlog.get_logger(__name__)
 
+from verdis.cli.config_cmd import config_app  # noqa: E402
+
+app.add_typer(config_app, name="config")
+
 # ---------------------------------------------------------------------------
 # Signal handling for graceful cancel
 # ---------------------------------------------------------------------------
