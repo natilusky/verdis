@@ -13,7 +13,7 @@ export interface Filters {
 
 interface UIState {
   sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
+  setSidebarOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   selectedProjectId: string | null;
   setSelectedProjectId: (id: string | null) => void;
   activeFindingId: string | null;

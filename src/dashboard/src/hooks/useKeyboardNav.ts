@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUI } from "@/contexts/UIContext";
@@ -10,10 +11,13 @@ export function useKeyboardNav() {
     activeFindingId,
     setActiveFindingId,
     filters,
-    sidebarOpen,
     setSidebarOpen,
   } = useUI();
   const queryClient = useQueryClient();
+
+  // Use a ref to avoid stale closures in hotkey callbacks
+  const activeFindingIdRef = useRef(activeFindingId);
+  activeFindingIdRef.current = activeFindingId;
 
   const getFindings = (): FindingSummary[] => {
     return (
@@ -28,8 +32,8 @@ export function useKeyboardNav() {
   };
 
   const getCurrentIndex = (): number => {
-    if (!activeFindingId) return -1;
-    return getFindings().findIndex((f) => f.id === activeFindingId);
+    if (!activeFindingIdRef.current) return -1;
+    return getFindings().findIndex((f) => f.id === activeFindingIdRef.current);
   };
 
   const navigate = (delta: number) => {
@@ -40,12 +44,19 @@ export function useKeyboardNav() {
     setActiveFindingId(findings[nextIdx].id);
   };
 
-  const triageActive = async (action: TriageAction) => {
-    if (!activeFindingId) return;
-    await updateFindingState(activeFindingId, action);
-    queryClient.invalidateQueries({ queryKey: ["finding", activeFindingId] });
-    queryClient.invalidateQueries({ queryKey: ["findings"] });
-    queryClient.invalidateQueries({ queryKey: ["findingsStats"] });
+  const triageActive = (action: TriageAction) => {
+    const findingId = activeFindingIdRef.current;
+    if (!findingId) return;
+    updateFindingState(findingId, action)
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ["finding", findingId] });
+        queryClient.invalidateQueries({ queryKey: ["findings"] });
+        queryClient.invalidateQueries({ queryKey: ["findingsStats"] });
+      })
+      .catch(() => {
+        // Invalidate to resync UI state on error
+        queryClient.invalidateQueries({ queryKey: ["finding", findingId] });
+      });
   };
 
   // j/k — navigate findings list
@@ -58,7 +69,6 @@ export function useKeyboardNav() {
 
   // g>f — go to findings (focus findings list)
   useHotkeys("g>f", () => {
-    // Scroll findings panel into view
     document
       .querySelector('[aria-label="Findings list"]')
       ?.scrollIntoView({ behavior: "smooth" });
@@ -81,8 +91,8 @@ export function useKeyboardNav() {
     },
   );
 
-  // Toggle sidebar
-  useHotkeys("b", () => setSidebarOpen(!sidebarOpen), [sidebarOpen]);
+  // Toggle sidebar — functional updater avoids stale closure
+  useHotkeys("b", () => setSidebarOpen((prev: boolean) => !prev));
 
   // Quick triage shortcuts
   useHotkeys("a", () => triageActive("ACKNOWLEDGED"), { preventDefault: true });

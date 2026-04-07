@@ -19,7 +19,6 @@ export function FindingCard({ finding, style }: Props) {
       className={`flex w-full border-b border-verdis-border transition-colors hover:bg-blue-50 dark:border-verdis-dark-border dark:hover:bg-verdis-dark-hover ${
         isActive ? "bg-blue-50 ring-1 ring-inset ring-verdis-primary dark:bg-blue-950" : ""
       }`}
-      aria-current={isActive ? "true" : undefined}
     >
       {/* Bulk select checkbox */}
       <label className="flex items-center px-2">
@@ -34,6 +33,7 @@ export function FindingCard({ finding, style }: Props) {
       <button
         onClick={() => setActiveFindingId(finding.id)}
         className="flex-1 px-2 py-3 text-left"
+        aria-current={isActive ? "true" : undefined}
       >
       <div className="flex items-center gap-2">
         <SeverityBadge severity={finding.severity} />
