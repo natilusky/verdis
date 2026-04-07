@@ -89,9 +89,23 @@ def create_app(
     app.include_router(sessions_router)
     app.include_router(stream_router)
 
-    # -- Mount static files LAST --
+    # -- Serve index.html with session token injected as <meta> tag --
     dist = static_dir or _FRONTEND_DIST
     if dist.is_dir():
+        index_html = dist / "index.html"
+        if index_html.is_file():
+            _original_html = index_html.read_text(encoding="utf-8")
+            _injected_html = _original_html.replace(
+                "</head>",
+                f'<meta name="session-token" content="{session_token}"></head>',
+            )
+
+            from starlette.responses import HTMLResponse
+
+            @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+            async def serve_index() -> HTMLResponse:  # pyright: ignore[reportUnusedFunction]
+                return HTMLResponse(_injected_html)
+
         app.mount("/", StaticFiles(directory=str(dist), html=True), name="frontend")
         logger.info("frontend_mounted", path=str(dist))
     else:
