@@ -65,33 +65,33 @@
 # name: TestMarkdownSnapshot.test_markdown_output_structure
   '''
   # Verdis Analysis Report
-
-
+  
+  
   Total findings: 2
-
-
+  
+  
   ## Summary
-
+  
   | Severity | Count |
   |----------|-------|
   | CRITICAL | 1 |
   | MEDIUM | 1 |
-
+  
   ## Findings
-
-
+  
+  
   ### src/app.py
-
+  
   **[!!!] SQL injection vulnerability** (L10-15)
   - Severity: CRITICAL | Confidence: Verified | Rule: SEC001
   - User input directly interpolated into SQL query
   - Suggestion: Use parameterized queries
-
+  
   **[!] Bare except clause** (L25-28)
   - Severity: MEDIUM | Confidence: Likely | Rule: QUA001
   - Catches all exceptions including SystemExit
   - Suggestion: Use except Exception as e:
-
+  
   '''
 # ---
 # name: TestSarifSnapshot.test_sarif_output_structure
@@ -137,7 +137,7 @@
             'message': dict({
               'text': '''
                 SQL injection vulnerability
-
+                
                 User input directly interpolated into SQL query
               ''',
             }),
@@ -172,7 +172,7 @@
             'message': dict({
               'text': '''
                 Bare except clause
-
+                
                 Catches all exceptions including SystemExit
               ''',
             }),
