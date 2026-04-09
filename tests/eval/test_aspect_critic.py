@@ -57,10 +57,12 @@ def _get_evaluator_llm():
     from langchain_community.chat_models import ChatOllama
     from ragas.llms import LangchainLLMWrapper
 
-    return LangchainLLMWrapper(ChatOllama(model="gemma3:4b"))
+    from tests.eval.conftest import get_eval_model
+
+    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_aspect_critic_security_relevance(ollama_available) -> None:
     """Findings should be about genuine security concerns."""
     llm = _get_evaluator_llm()
@@ -77,7 +79,7 @@ async def test_aspect_critic_security_relevance(ollama_available) -> None:
     assert score >= 0.8, f"Security relevance {score} below 0.8"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_aspect_critic_code_grounding(ollama_available) -> None:
     """Findings should reference specific code locations."""
     llm = _get_evaluator_llm()
@@ -96,7 +98,7 @@ async def test_aspect_critic_code_grounding(ollama_available) -> None:
     assert score >= 0.8, f"Code grounding {score} below 0.8"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_aspect_critic_false_positive_check(ollama_available) -> None:
     """False positive findings should be flagged."""
     llm = _get_evaluator_llm()
@@ -125,7 +127,7 @@ async def test_aspect_critic_false_positive_check(ollama_available) -> None:
     assert fp_score < 0.5, f"False positive not detected: {fp_score}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_rubrics_score_finding_quality(ollama_available) -> None:
     """Findings should score >= 2.5/3.0 on the quality rubric."""
     llm = _get_evaluator_llm()

@@ -93,7 +93,7 @@ def _make_step_efficiency() -> GEval:
     )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_agent_task_completion_good_output(ollama_available) -> None:
     """Agent should produce valid structured findings for vulnerable code."""
     metric = _make_task_completion()
@@ -101,12 +101,12 @@ async def test_agent_task_completion_good_output(ollama_available) -> None:
         input=f"Analyze for security issues:\n{VULNERABLE_CODE}",
         actual_output=GOOD_AGENT_OUTPUT,
     )
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.9, f"Task completion {metric.score}: {metric.reason}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_agent_task_completion_poor_output(ollama_available) -> None:
     """Agent that misses findings should score low on task completion."""
     metric = _make_task_completion()
@@ -114,12 +114,12 @@ async def test_agent_task_completion_poor_output(ollama_available) -> None:
         input=f"Analyze for security issues:\n{VULNERABLE_CODE}",
         actual_output=POOR_AGENT_OUTPUT,
     )
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score < 0.9, f"Poor output unexpectedly scored high: {metric.score}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_agent_step_efficiency(ollama_available) -> None:
     """Agent output should be focused without redundant findings."""
     metric = _make_step_efficiency()
@@ -127,12 +127,12 @@ async def test_agent_step_efficiency(ollama_available) -> None:
         input=f"Analyze for security issues:\n{VULNERABLE_CODE}",
         actual_output=GOOD_AGENT_OUTPUT,
     )
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.7, f"Step efficiency {metric.score}: {metric.reason}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_agent_eval_dataset_iteration(ollama_available) -> None:
     """Verify dataset iteration pattern works with agent metrics."""
     dataset = EvaluationDataset(

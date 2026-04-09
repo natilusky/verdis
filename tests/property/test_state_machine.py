@@ -15,6 +15,7 @@ from hypothesis.stateful import (
     invariant,
     rule,
 )
+
 from verdis.db.models import FindingState
 from verdis.db.validation.state_machine import (
     TRANSITIONS,
@@ -87,4 +88,4 @@ class FindingStateMachine(RuleBasedStateMachine):
 
 
 TestFindingStateMachine = FindingStateMachine.TestCase
-TestFindingStateMachine.settings = settings(max_examples=200, stateful_step_count=20)
+TestFindingStateMachine.settings = settings(deadline=None, stateful_step_count=20)

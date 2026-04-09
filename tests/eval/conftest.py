@@ -6,7 +6,18 @@ from pathlib import Path
 
 import pytest
 
+from verdis.config.settings import get_config
+
 EVAL_FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+
+def get_eval_model() -> str:
+    """Return the model name for evaluation judge LLM, from config."""
+    try:
+        cfg = get_config()
+        return cfg.models.fallback_model
+    except Exception:
+        return "gemma3:4b"
 
 
 @pytest.fixture
@@ -23,13 +34,13 @@ def ollama_available():
     return True
 
 
-@pytest.fixture()
+@pytest.fixture
 def eval_fixtures_dir() -> Path:
     """Return the path to the evaluation fixtures directory."""
     return EVAL_FIXTURES_DIR
 
 
-@pytest.fixture()
+@pytest.fixture
 def eval_goldens(eval_fixtures_dir: Path) -> list[dict]:
     """Load evaluation golden dataset from manifest."""
     import json

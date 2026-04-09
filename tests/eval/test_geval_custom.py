@@ -117,42 +117,42 @@ def _make_actionability() -> GEval:
     )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_geval_code_relevance(ollama_available) -> None:
     """Findings must reference actual code constructs from the input."""
     metric = _make_code_relevance()
     test_case = _make_case(SQL_INJECTION_CODE, SQL_INJECTION_FINDING)
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.8, f"Code relevance {metric.score}: {metric.reason}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_geval_severity_accuracy(ollama_available) -> None:
     """Severity ratings must match the actual impact of the issue."""
     metric = _make_severity_accuracy()
     test_case = _make_case(SQL_INJECTION_CODE, SQL_INJECTION_FINDING)
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.8, f"Severity accuracy {metric.score}: {metric.reason}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_geval_actionability(ollama_available) -> None:
     """Findings must provide clear, specific remediation steps."""
     metric = _make_actionability()
     test_case = _make_case(BARE_EXCEPT_CODE, BARE_EXCEPT_FINDING)
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.8, f"Actionability {metric.score}: {metric.reason}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_geval_all_metrics_on_quality_finding(ollama_available) -> None:
     """All G-Eval metrics should pass on a well-formed finding."""
     test_case = _make_case(SQL_INJECTION_CODE, SQL_INJECTION_FINDING)
     metrics = [_make_code_relevance(), _make_severity_accuracy(), _make_actionability()]
     for metric in metrics:
-        metric.measure(test_case)
+        await metric.a_measure(test_case)
         assert metric.score is not None
         assert metric.score >= 0.7, f"{metric.name} failed: {metric.score}"

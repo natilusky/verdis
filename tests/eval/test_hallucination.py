@@ -60,51 +60,51 @@ def _make_test_case() -> LLMTestCase:
     )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_hallucination_metric(ollama_available) -> None:
     """Findings should be grounded in the provided code context (<15% hallucination)."""
     metric = HallucinationMetric(threshold=0.85)
     test_case = _make_test_case()
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.85, f"Hallucination score {metric.score} below threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_faithfulness_metric(ollama_available) -> None:
     """Findings should be faithful to the evidence in retrieved context."""
     metric = FaithfulnessMetric(threshold=0.7)
     test_case = _make_test_case()
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.7, f"Faithfulness score {metric.score} below threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_answer_relevancy_metric(ollama_available) -> None:
     """Findings should be relevant to the analysis question."""
     metric = AnswerRelevancyMetric(threshold=0.7)
     test_case = _make_test_case()
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.7, f"Relevancy score {metric.score} below threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_contextual_recall_metric(ollama_available) -> None:
     """All relevant code should be retrieved for analysis."""
     metric = ContextualRecallMetric(threshold=0.7)
     test_case = _make_test_case()
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.7, f"Contextual recall {metric.score} below threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_contextual_precision_metric(ollama_available) -> None:
     """Retrieved code context should be relevant to the finding."""
     metric = ContextualPrecisionMetric(threshold=0.7)
     test_case = _make_test_case()
-    metric.measure(test_case)
+    await metric.a_measure(test_case)
     assert metric.score is not None
     assert metric.score >= 0.7, f"Contextual precision {metric.score} below threshold"

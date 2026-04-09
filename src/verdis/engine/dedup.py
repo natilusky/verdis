@@ -1,7 +1,7 @@
 """Three-pass finding deduplication pipeline stage.
 
-Pass 1: Exact fingerprint match — SHA256(rule_id + path + snippet)
-Pass 2: Moved code detection — group by content hash, keep canonical
+Pass 1: Exact fingerprint match — uses Finding.fingerprint()
+Pass 2: Near-duplicate detection — group by content hash, keep first
 Pass 3: Semantic similarity — embedding comparison with tunable threshold
 
 Each pass is composable and independently testable.
@@ -23,16 +23,11 @@ logger = structlog.get_logger(__name__)
 DEFAULT_SIMILARITY_THRESHOLD = 0.90
 
 
-def _fingerprint_key(finding: Finding) -> str:
-    """Generate exact-match fingerprint from rule_id + path + snippet."""
-    content = f"{finding.rule_id}:{finding.file_path}:{finding.evidence}"
-    return hashlib.sha256(content.encode()).hexdigest()
-
-
 def _content_hash(finding: Finding) -> str:
-    """Generate content hash for moved-code detection.
+    """Generate content hash for near-duplicate detection.
 
-    Groups findings by their semantic content regardless of file location.
+    Hashes rule_id + title + description to identify findings with
+    identical logical content regardless of file location or line number.
     """
     content = f"{finding.rule_id}:{finding.title}:{finding.description}"
     return hashlib.sha256(content.encode()).hexdigest()[:16]
@@ -59,7 +54,7 @@ def dedup_exact(findings: list[Finding]) -> list[Finding]:
     seen: set[str] = set()
     unique: list[Finding] = []
     for f in findings:
-        key = _fingerprint_key(f)
+        key = f.fingerprint()
         if key not in seen:
             seen.add(key)
             unique.append(f)
@@ -70,11 +65,11 @@ def dedup_exact(findings: list[Finding]) -> list[Finding]:
 
 
 def dedup_moved_code(findings: list[Finding]) -> list[Finding]:
-    """Pass 2: Remove findings for moved code.
+    """Pass 2: Remove near-duplicate findings by content.
 
-    Groups findings by content hash (rule + title + description).
-    For each group with multiple entries across different files,
-    keeps only the canonical (first seen) occurrence.
+    Groups findings by content hash (rule_id + title + description).
+    Keeps only the first occurrence of each unique content hash,
+    collapsing duplicates regardless of file location or line number.
     """
     seen: dict[str, Finding] = {}
     for f in findings:

@@ -294,6 +294,21 @@ class AnalysisEngine:
         tasks = [analyze_with_semaphore(file_path, code) for file_path, code in files]
         await asyncio.gather(*tasks)
 
+        # Deduplicate findings across all files
+        from verdis.engine.dedup import deduplicate
+
+        all_findings = [f for r in report.results for f in r.findings]
+        if all_findings:
+            deduped = deduplicate(all_findings)
+            removed = len(all_findings) - len(deduped)
+            if removed:
+                # Rebuild per-file finding lists from deduped set
+                deduped_ids = {f.id for f in deduped}
+                for r in report.results:
+                    r.findings = [f for f in r.findings if f.id in deduped_ids]
+                report.total_findings -= removed
+                logger.info("project_dedup_complete", removed=removed)
+
         report.files_analyzed = len(report.results)
         report.duration_seconds = time.monotonic() - start_time
 

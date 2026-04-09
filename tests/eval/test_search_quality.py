@@ -17,7 +17,7 @@ ragas = pytest.importorskip("ragas")
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 
 
-@pytest.fixture()
+@pytest.fixture
 def ollama_available():
     """Check if Ollama is running."""
     import httpx
@@ -30,7 +30,7 @@ def ollama_available():
         pytest.skip("Ollama not running")
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_search_context_relevance(ollama_available):
     """Retrieved chunks should be relevant to the query (threshold: 0.7).
 
@@ -40,7 +40,7 @@ async def test_search_context_relevance(ollama_available):
     pytest.skip("Requires live Ollama and RAGAS setup")
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_search_faithfulness(ollama_available):
     """Agent findings should be grounded in retrieved context (threshold: 0.7).
 

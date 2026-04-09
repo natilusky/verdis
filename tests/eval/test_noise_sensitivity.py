@@ -58,10 +58,12 @@ def _get_evaluator_llm():
     from langchain_community.chat_models import ChatOllama
     from ragas.llms import LangchainLLMWrapper
 
-    return LangchainLLMWrapper(ChatOllama(model="gemma3:4b"))
+    from tests.eval.conftest import get_eval_model
+
+    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_noise_sensitivity_with_clean_context(ollama_available) -> None:
     """Agent should be robust when context is purely relevant."""
     llm = _get_evaluator_llm()
@@ -76,7 +78,7 @@ async def test_noise_sensitivity_with_clean_context(ollama_available) -> None:
     assert score is not None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_noise_sensitivity_with_mixed_context(ollama_available) -> None:
     """Agent should remain accurate even with irrelevant context mixed in."""
     llm = _get_evaluator_llm()

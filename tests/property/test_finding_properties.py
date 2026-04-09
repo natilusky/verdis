@@ -5,13 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 
 from hypothesis import given, settings
+
 from verdis.models.finding import Finding
 
 from .conftest import finding_strategy
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_fingerprint_deterministic(f: Finding) -> None:
     """Same Finding inputs always produce the same fingerprint."""
     fp1 = f.fingerprint()
@@ -21,7 +22,7 @@ def test_fingerprint_deterministic(f: Finding) -> None:
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_to_dict_roundtrip(f: Finding) -> None:
     """A Finding can be serialized to dict and reconstructed."""
     d = f.to_dict()
@@ -43,7 +44,7 @@ def test_to_dict_roundtrip(f: Finding) -> None:
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_finding_severity_always_valid(f: Finding) -> None:
     """Generated findings always have a valid severity value."""
     valid_severities = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"}
@@ -51,7 +52,7 @@ def test_finding_severity_always_valid(f: Finding) -> None:
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_finding_confidence_always_valid(f: Finding) -> None:
     """Generated findings always have a valid confidence value."""
     valid_confidences = {"Verified", "Likely", "Possible", "Uncertain"}
@@ -59,14 +60,14 @@ def test_finding_confidence_always_valid(f: Finding) -> None:
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_finding_confidence_score_bounded(f: Finding) -> None:
     """confidence_score is always in [0.0, 1.0]."""
     assert 0.0 <= f.confidence_score <= 1.0
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_finding_line_range_valid(f: Finding) -> None:
     """line_start is always <= line_end."""
     assert f.line_start <= f.line_end

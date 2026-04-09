@@ -63,10 +63,12 @@ def _get_evaluator_llm():
     from langchain_community.chat_models import ChatOllama
     from ragas.llms import LangchainLLMWrapper
 
-    return LangchainLLMWrapper(ChatOllama(model="gemma3:4b"))
+    from tests.eval.conftest import get_eval_model
+
+    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_context_precision(ollama_available) -> None:
     """Retrieved code chunks should be precise (>70% relevant)."""
     llm = _get_evaluator_llm()
@@ -80,7 +82,7 @@ async def test_context_precision(ollama_available) -> None:
     assert score >= 0.7, f"Context precision {score} below 0.7 threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_context_recall(ollama_available) -> None:
     """All relevant code should be retrieved (>65% recall)."""
     llm = _get_evaluator_llm()
@@ -94,7 +96,7 @@ async def test_context_recall(ollama_available) -> None:
     assert score >= 0.65, f"Context recall {score} below 0.65 threshold"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_faithfulness(ollama_available) -> None:
     """Agent findings should be faithful to retrieved context."""
     llm = _get_evaluator_llm()
