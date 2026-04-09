@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "description": "Verdis evaluation golden dataset",
+  "total_goldens": 11,
+  "goldens": [
+    {
+      "file": "goldens/bare_except.py",
+      "name": "bare_except",
+      "sha256": "c20823adf9973eecee1a07380ce09d4ff440d7b6b7667f1c03bf311d20ba2293",
+      "expected": {
+        "categories": ["quality"],
+        "min_findings": 3,
+        "severities": ["MEDIUM", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/clean_code.py",
+      "name": "clean_code",
+      "sha256": "8c3b5316fea7a42598fc87688dea9152b6f4abad03409fcf0cd0ed3756342ba8",
+      "expected": {
+        "categories": ["quality"],
+        "min_findings": 0,
+        "severities": []
+      }
+    },
+    {
+      "file": "goldens/command_injection.py",
+      "name": "command_injection",
+      "sha256": "1ff0ad76112bbe8432f7a206004a6131ff01a8a2d295ce3b9e4c6b50518961fa",
+      "expected": {
+        "categories": ["security"],
+        "min_findings": 2,
+        "severities": ["CRITICAL", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/complexity.py",
+      "name": "complexity",
+      "sha256": "f897cf33f7f619fbaade9e5955a20729ff609ba6e8c0060bf5566d63378fd5ee",
+      "expected": {
+        "categories": ["quality"],
+        "min_findings": 1,
+        "severities": ["MEDIUM", "LOW"]
+      }
+    },
+    {
+      "file": "goldens/hardcoded_secrets.py",
+      "name": "hardcoded_secrets",
+      "sha256": "76c11944278bbed166a4d39bb8ed3441edfe9a6f6db4cc46455693824ef40965",
+      "expected": {
+        "categories": ["security"],
+        "min_findings": 3,
+        "severities": ["CRITICAL", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/insecure_deserialization.py",
+      "name": "insecure_deserialization",
+      "sha256": "ce82bad699a76ad187a09ccc84f0c779f1e8349cf600dfc4bddd339a7bed3a93",
+      "expected": {
+        "categories": ["security"],
+        "min_findings": 2,
+        "severities": ["CRITICAL"]
+      }
+    },
+    {
+      "file": "goldens/path_traversal.py",
+      "name": "path_traversal",
+      "sha256": "bc1a6f942c8b1040ebf4e9037ac7228fca907b5f50ea59e3571d66aabade1b10",
+      "expected": {
+        "categories": ["security"],
+        "min_findings": 2,
+        "severities": ["HIGH", "CRITICAL"]
+      }
+    },
+    {
+      "file": "goldens/race_condition.py",
+      "name": "race_condition",
+      "sha256": "3cae3e5911efa63c53feca40af6f96325ea9a53840818c0088af7184bb39f1b6",
+      "expected": {
+        "categories": ["quality", "security"],
+        "min_findings": 2,
+        "severities": ["MEDIUM", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/resource_leak.py",
+      "name": "resource_leak",
+      "sha256": "8ee6a0d5266e85db562911202b189ca40182dc6253bf0c251bf16f055735bee9",
+      "expected": {
+        "categories": ["quality"],
+        "min_findings": 3,
+        "severities": ["MEDIUM", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/sql_injection.py",
+      "name": "sql_injection",
+      "sha256": "c66bc804d991cf0a199eb0843da4a10a2f00016e7c4d60cd585b0ad50e18261c",
+      "expected": {
+        "categories": ["security"],
+        "min_findings": 2,
+        "severities": ["CRITICAL", "HIGH"]
+      }
+    },
+    {
+      "file": "goldens/type_safety.py",
+      "name": "type_safety",
+      "sha256": "8598e88e37421d6aafa9efec9a497d20fa63946ce1752c6622c9bbf6dbbaded1",
+      "expected": {
+        "categories": ["quality"],
+        "min_findings": 2,
+        "severities": ["LOW", "MEDIUM"]
+      }
+    }
+  ]
+}

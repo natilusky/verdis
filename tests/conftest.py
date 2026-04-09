@@ -1,8 +1,39 @@
-"""Shared test fixtures for Verdis."""
+"""Shared test fixtures and configuration for Verdis."""
 
 from __future__ import annotations
 
+import os
+
 import pytest
+from hypothesis import HealthCheck, Verbosity, settings
+
+# ---------------------------------------------------------------------------
+# Hypothesis profiles: ci / dev / debug
+# ---------------------------------------------------------------------------
+settings.register_profile(
+    "ci",
+    max_examples=1000,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+settings.register_profile(
+    "dev",
+    max_examples=50,
+    deadline=500,
+)
+settings.register_profile(
+    "debug",
+    max_examples=10,
+    verbosity=Verbosity.verbose,
+    deadline=None,
+)
+settings.load_profile(os.getenv("HYPOTHESIS_PROFILE", "dev"))
+
+
+# ---------------------------------------------------------------------------
+# Shared fixtures
+# ---------------------------------------------------------------------------
 
 
 @pytest.fixture()

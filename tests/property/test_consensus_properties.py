@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
-from verdis.agents.consensus import ConsensusVoter, FindingMerger, _SEVERITY_ORDER
+from verdis.agents.consensus import _SEVERITY_ORDER, ConsensusVoter, FindingMerger
 from verdis.models.finding import Finding
 
 severities = st.sampled_from(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"])

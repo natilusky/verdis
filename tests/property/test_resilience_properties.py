@@ -6,15 +6,13 @@ and degradation behavior across randomized inputs.
 
 from __future__ import annotations
 
-from hypothesis import given, settings, assume
-from hypothesis import strategies as st
-
 import pytest
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
 from verdis.exceptions import CircuitBreakerOpenError
 from verdis.resilience.circuit_breaker import CircuitBreaker, CircuitState
 from verdis.resilience.degradation import GracefulDegradation
-
 
 # ---------------------------------------------------------------------------
 # Circuit Breaker Properties
@@ -43,9 +41,7 @@ class TestCircuitBreakerProperties:
     @given(n_failures=st.integers(min_value=0, max_value=50))
     @settings(max_examples=100)
     @pytest.mark.asyncio
-    async def test_open_state_never_allows_calls(
-        self, n_failures: int
-    ) -> None:
+    async def test_open_state_never_allows_calls(self, n_failures: int) -> None:
         """Property: circuit breaker never allows calls when OPEN."""
         cb = CircuitBreaker("prop-test", failure_threshold=3)
         # Force OPEN state
@@ -65,9 +61,7 @@ class TestCircuitBreakerProperties:
 
     @given(n_successes=st.integers(min_value=1, max_value=50))
     @settings(max_examples=100)
-    def test_closed_state_always_allows_calls(
-        self, n_successes: int
-    ) -> None:
+    def test_closed_state_always_allows_calls(self, n_successes: int) -> None:
         """Property: circuit breaker always allows calls when CLOSED."""
         cb = CircuitBreaker("prop-test", failure_threshold=3)
         assert cb.state == CircuitState.CLOSED
@@ -88,9 +82,7 @@ class TestCircuitBreakerProperties:
         self, failure_threshold: int, n_failures: int
     ) -> None:
         """Property: state is OPEN iff failure_count >= threshold."""
-        cb = CircuitBreaker(
-            "prop-test", failure_threshold=failure_threshold
-        )
+        cb = CircuitBreaker("prop-test", failure_threshold=failure_threshold)
 
         for _ in range(n_failures):
             cb.record_failure()
@@ -109,9 +101,7 @@ class TestCircuitBreakerProperties:
         self, failure_threshold: int, successes_before: int
     ) -> None:
         """Property: recording success in CLOSED resets failure count."""
-        cb = CircuitBreaker(
-            "prop-test", failure_threshold=failure_threshold
-        )
+        cb = CircuitBreaker("prop-test", failure_threshold=failure_threshold)
 
         # Accumulate some failures (but not enough to open)
         for _ in range(max(0, failure_threshold - 1)):
@@ -129,9 +119,7 @@ class TestCircuitBreakerProperties:
         partial=st.integers(min_value=1, max_value=9),
     )
     @settings(max_examples=100)
-    def test_partial_failures_stay_closed(
-        self, threshold: int, partial: int
-    ) -> None:
+    def test_partial_failures_stay_closed(self, threshold: int, partial: int) -> None:
         """Property: fewer failures than threshold keeps CLOSED."""
         assume(partial < threshold)
         cb = CircuitBreaker("prop-test", failure_threshold=threshold)
@@ -152,9 +140,7 @@ class TestDegradationProperties:
 
     @given(n_items=st.integers(min_value=0, max_value=100))
     @settings(max_examples=100)
-    def test_reduce_context_never_exceeds_original(
-        self, n_items: int
-    ) -> None:
+    def test_reduce_context_never_exceeds_original(self, n_items: int) -> None:
         """Property: reduced context is never larger than original."""
         gd = GracefulDegradation()
         items = list(range(n_items))
@@ -186,9 +172,7 @@ class TestDegradationProperties:
         ratio=st.floats(min_value=0.0, max_value=1.0),
     )
     @settings(max_examples=100)
-    def test_reduce_preserves_order(
-        self, n_items: int, ratio: float
-    ) -> None:
+    def test_reduce_preserves_order(self, n_items: int, ratio: float) -> None:
         """Property: reduced list maintains original item order."""
         gd = GracefulDegradation()
         items = list(range(n_items))

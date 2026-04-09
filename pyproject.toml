@@ -84,6 +84,10 @@ dev = [
     "pytest-randomly>=4.0.1",
     # Snapshot testing for output formatters
     "syrupy>=4.7.0",
+    # Inline snapshot testing (ruff-compatible)
+    "inline-snapshot>=0.13.0",
+    # Flaky test detection
+    "pytest-flakefinder>=1.1.0",
     # Async HTTP mocking for Ollama client tests
     "respx>=0.21.0",
     "ruff>=0.5.0",
@@ -93,7 +97,9 @@ dev = [
 ]
 eval = [
     "deepeval>=3.0.0",
+    "deepteam>=0.1.0",
     "ragas>=0.2.0",
+    "langchain-community>=0.3.0",
 ]
 dashboard = [
     "fastapi>=0.115.0",
@@ -119,6 +125,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 timeout = 30
+timeout_method = "signal"
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks integration tests requiring Ollama",
@@ -144,6 +151,15 @@ fail_under = 80
 [tool.hypothesis]
 max_examples = 100
 deadline = 500
+
+[tool.ruff]
+# Exclude intentionally vulnerable golden test fixtures from linting
+extend-exclude = ["tests/eval/fixtures/goldens"]
+
+[tool.inline-snapshot]
+format-command = "ruff format --stdin-filename {filename}"
+default-flags = ["report"]
+default-flags-tui = ["create", "review"]
 
 [tool.mutmut]
 paths_to_mutate = "src/verdis/agents/,src/verdis/engine/,src/verdis/search/,src/verdis/config/"

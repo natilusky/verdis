@@ -4,7 +4,9 @@ repos:
     hooks:
       - id: ruff
         args: [--fix]
+        exclude: tests/eval/fixtures/goldens/
       - id: ruff-format
+        exclude: tests/eval/fixtures/goldens/
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
