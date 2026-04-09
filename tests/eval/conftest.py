@@ -12,12 +12,16 @@ EVAL_FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
 def get_eval_model() -> str:
-    """Return the model name for evaluation judge LLM, from config."""
+    """Return the model name for evaluation judge LLM, from config.
+
+    Falls back to the same default as ModelsConfig.fallback_model
+    if config loading fails (e.g., missing TOML file).
+    """
     try:
         cfg = get_config()
         return cfg.models.fallback_model
-    except Exception:
-        return "gemma3:4b"
+    except (OSError, FileNotFoundError):
+        return "qwen3:4b"
 
 
 @pytest.fixture

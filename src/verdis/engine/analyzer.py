@@ -306,7 +306,7 @@ class AnalysisEngine:
                 deduped_ids = {f.id for f in deduped}
                 for r in report.results:
                     r.findings = [f for f in r.findings if f.id in deduped_ids]
-                report.total_findings -= removed
+                report.total_findings = sum(len(r.findings) for r in report.results)
                 logger.info("project_dedup_complete", removed=removed)
 
         report.files_analyzed = len(report.results)

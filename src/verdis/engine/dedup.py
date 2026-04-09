@@ -144,7 +144,7 @@ def deduplicate(
     """Run the full three-pass deduplication pipeline.
 
     Pass 1: Exact fingerprint match
-    Pass 2: Moved code detection
+    Pass 2: Near-duplicate detection
     Pass 3: Semantic similarity (if embeddings provided)
 
     This function is idempotent: deduplicate(deduplicate(x)) == deduplicate(x).
