@@ -63,7 +63,9 @@ def _make_test_case() -> LLMTestCase:
 @pytest.mark.asyncio
 async def test_hallucination_metric(ollama_available) -> None:
     """Findings should be grounded in the provided code context (<15% hallucination)."""
-    metric = HallucinationMetric(threshold=0.85)
+    from tests.eval.conftest import get_deepeval_model
+
+    metric = HallucinationMetric(threshold=0.85, model=get_deepeval_model())
     test_case = _make_test_case()
     await metric.a_measure(test_case)
     assert metric.score is not None
@@ -73,7 +75,9 @@ async def test_hallucination_metric(ollama_available) -> None:
 @pytest.mark.asyncio
 async def test_faithfulness_metric(ollama_available) -> None:
     """Findings should be faithful to the evidence in retrieved context."""
-    metric = FaithfulnessMetric(threshold=0.7)
+    from tests.eval.conftest import get_deepeval_model
+
+    metric = FaithfulnessMetric(threshold=0.7, model=get_deepeval_model())
     test_case = _make_test_case()
     await metric.a_measure(test_case)
     assert metric.score is not None
@@ -83,7 +87,9 @@ async def test_faithfulness_metric(ollama_available) -> None:
 @pytest.mark.asyncio
 async def test_answer_relevancy_metric(ollama_available) -> None:
     """Findings should be relevant to the analysis question."""
-    metric = AnswerRelevancyMetric(threshold=0.7)
+    from tests.eval.conftest import get_deepeval_model
+
+    metric = AnswerRelevancyMetric(threshold=0.7, model=get_deepeval_model())
     test_case = _make_test_case()
     await metric.a_measure(test_case)
     assert metric.score is not None
@@ -93,7 +99,9 @@ async def test_answer_relevancy_metric(ollama_available) -> None:
 @pytest.mark.asyncio
 async def test_contextual_recall_metric(ollama_available) -> None:
     """All relevant code should be retrieved for analysis."""
-    metric = ContextualRecallMetric(threshold=0.7)
+    from tests.eval.conftest import get_deepeval_model
+
+    metric = ContextualRecallMetric(threshold=0.7, model=get_deepeval_model())
     test_case = _make_test_case()
     await metric.a_measure(test_case)
     assert metric.score is not None
@@ -103,7 +111,9 @@ async def test_contextual_recall_metric(ollama_available) -> None:
 @pytest.mark.asyncio
 async def test_contextual_precision_metric(ollama_available) -> None:
     """Retrieved code context should be relevant to the finding."""
-    metric = ContextualPrecisionMetric(threshold=0.7)
+    from tests.eval.conftest import get_deepeval_model
+
+    metric = ContextualPrecisionMetric(threshold=0.7, model=get_deepeval_model())
     test_case = _make_test_case()
     await metric.a_measure(test_case)
     assert metric.score is not None

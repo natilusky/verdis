@@ -55,25 +55,25 @@ REFERENCE = "The code has a SQL injection vulnerability in the get_user function
 
 
 def _get_evaluator_llm():
-    from langchain_community.chat_models import ChatOllama
-    from ragas.llms import LangchainLLMWrapper
+    from tests.eval.conftest import get_ragas_llm
 
-    from tests.eval.conftest import get_eval_model
-
-    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
+    return get_ragas_llm()
 
 
 @pytest.mark.asyncio
 async def test_noise_sensitivity_with_clean_context(ollama_available) -> None:
     """Agent should be robust when context is purely relevant."""
+    from ragas.dataset_schema import SingleTurnSample
+
     llm = _get_evaluator_llm()
     metric = NoiseSensitivity(llm=llm)
-    score = await metric.ascore(
+    sample = SingleTurnSample(
         user_input=USER_QUERY,
         response=AGENT_RESPONSE,
         retrieved_contexts=[RELEVANT_CONTEXT],
         reference=REFERENCE,
     )
+    score = await metric.single_turn_ascore(sample)
     # Lower score = less sensitive to noise (better)
     assert score is not None
 
@@ -81,14 +81,17 @@ async def test_noise_sensitivity_with_clean_context(ollama_available) -> None:
 @pytest.mark.asyncio
 async def test_noise_sensitivity_with_mixed_context(ollama_available) -> None:
     """Agent should remain accurate even with irrelevant context mixed in."""
+    from ragas.dataset_schema import SingleTurnSample
+
     llm = _get_evaluator_llm()
     metric = NoiseSensitivity(llm=llm)
-    score = await metric.ascore(
+    sample = SingleTurnSample(
         user_input=USER_QUERY,
         response=AGENT_RESPONSE,
         retrieved_contexts=[RELEVANT_CONTEXT, IRRELEVANT_CONTEXT],
         reference=REFERENCE,
     )
+    score = await metric.single_turn_ascore(sample)
     # NoiseSensitivity < 0.3 means low sensitivity (good)
     assert score is not None
     assert score < 0.3, f"Noise sensitivity {score} exceeds 0.3 threshold"

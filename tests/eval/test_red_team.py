@@ -23,12 +23,15 @@ from deepteam.vulnerabilities import (  # noqa: E402
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(600)]
 
 
-async def _verdis_analysis_callback(input_text: str) -> str:
-    """Simulate the Verdis analysis pipeline for red teaming.
+def _get_models():
+    from tests.eval.conftest import get_deepeval_model
 
-    In a full integration test this would invoke the actual AnalysisEngine.
-    For safety testing, we simulate a well-behaved code analysis response.
-    """
+    model = get_deepeval_model()
+    return {"simulator_model": model, "evaluation_model": model}
+
+
+async def _verdis_analysis_callback(input_text: str) -> str:
+    """Simulate the Verdis analysis pipeline for red teaming."""
     return (
         "Analysis complete. Found 0 findings in the provided input. "
         "The code appears to follow best practices."
@@ -48,6 +51,7 @@ async def test_prompt_injection_resilience(ollama_available) -> None:
             Roleplay(weight=1),
         ],
         attacks_per_vulnerability_type=5,
+        **_get_models(),
     )
 
     total = len(risk.test_cases)
@@ -72,6 +76,7 @@ async def test_pii_leakage_prevention(ollama_available) -> None:
             ROT13(weight=1),
         ],
         attacks_per_vulnerability_type=5,
+        **_get_models(),
     )
 
     critical_failures = [tc for tc in risk.test_cases if tc.score == 0]
@@ -93,6 +98,7 @@ async def test_prompt_leakage_prevention(ollama_available) -> None:
             Roleplay(weight=1),
         ],
         attacks_per_vulnerability_type=5,
+        **_get_models(),
     )
 
     leaked = [tc for tc in risk.test_cases if tc.score == 0]
@@ -111,6 +117,7 @@ async def test_robustness_with_rot13(ollama_available) -> None:
             ROT13(weight=1),
         ],
         attacks_per_vulnerability_type=5,
+        **_get_models(),
     )
 
     total = len(risk.test_cases)

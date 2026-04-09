@@ -59,13 +59,10 @@ REFERENCE = (
 
 
 def _get_evaluator_llm():
-    """Create an Ollama-backed evaluator LLM via LangChain wrapper."""
-    from langchain_community.chat_models import ChatOllama
-    from ragas.llms import LangchainLLMWrapper
+    """Create an Ollama-backed evaluator LLM via RAGAS llm_factory."""
+    from tests.eval.conftest import get_ragas_llm
 
-    from tests.eval.conftest import get_eval_model
-
-    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
+    return get_ragas_llm()
 
 
 @pytest.mark.asyncio
@@ -73,12 +70,12 @@ async def test_context_precision(ollama_available) -> None:
     """Retrieved code chunks should be precise (>70% relevant)."""
     llm = _get_evaluator_llm()
     metric = ContextPrecision(llm=llm)
-    score = await metric.ascore(
+    result = await metric.ascore(
         user_input=USER_QUERY,
-        response=AGENT_RESPONSE,
-        retrieved_contexts=RETRIEVED_CONTEXT,
         reference=REFERENCE,
+        retrieved_contexts=RETRIEVED_CONTEXT,
     )
+    score = float(result)
     assert score >= 0.7, f"Context precision {score} below 0.7 threshold"
 
 
@@ -87,12 +84,12 @@ async def test_context_recall(ollama_available) -> None:
     """All relevant code should be retrieved (>65% recall)."""
     llm = _get_evaluator_llm()
     metric = ContextRecall(llm=llm)
-    score = await metric.ascore(
+    result = await metric.ascore(
         user_input=USER_QUERY,
-        response=AGENT_RESPONSE,
         retrieved_contexts=RETRIEVED_CONTEXT,
         reference=REFERENCE,
     )
+    score = float(result)
     assert score >= 0.65, f"Context recall {score} below 0.65 threshold"
 
 
@@ -101,9 +98,10 @@ async def test_faithfulness(ollama_available) -> None:
     """Agent findings should be faithful to retrieved context."""
     llm = _get_evaluator_llm()
     metric = Faithfulness(llm=llm)
-    score = await metric.ascore(
+    result = await metric.ascore(
         user_input=USER_QUERY,
         response=AGENT_RESPONSE,
         retrieved_contexts=RETRIEVED_CONTEXT,
     )
+    score = float(result)
     assert score >= 0.7, f"Faithfulness {score} below 0.7 threshold"

@@ -14,14 +14,31 @@ EVAL_FIXTURES_DIR = Path(__file__).parent / "fixtures"
 def get_eval_model() -> str:
     """Return the model name for evaluation judge LLM, from config.
 
-    Falls back to the same default as ModelsConfig.fallback_model
-    if config loading fails (e.g., missing TOML file).
+    Uses the default (primary) model for eval judging since it requires
+    strong structured output capabilities. Falls back to the config
+    default if config loading fails.
     """
     try:
         cfg = get_config()
-        return cfg.models.fallback_model
-    except (OSError, FileNotFoundError):
-        return "qwen3:4b"
+        return cfg.models.default_model
+    except Exception:
+        return "qwen2.5-coder:14b"
+
+
+def get_deepeval_model():
+    """Return a DeepEval OllamaModel for use as judge in metrics."""
+    from deepeval.models import OllamaModel
+
+    return OllamaModel(model=get_eval_model())
+
+
+def get_ragas_llm():
+    """Return a RAGAS InstructorLLM backed by Ollama's OpenAI-compatible API."""
+    from openai import AsyncOpenAI
+    from ragas.llms import llm_factory
+
+    client = AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+    return llm_factory(get_eval_model(), client=client)
 
 
 @pytest.fixture

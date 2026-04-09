@@ -63,6 +63,8 @@ def _make_case(code: str, finding: str) -> LLMTestCase:
 
 
 def _make_code_relevance() -> GEval:
+    from tests.eval.conftest import get_deepeval_model
+
     return GEval(
         name="Code Relevance",
         criteria=(
@@ -75,12 +77,15 @@ def _make_code_relevance() -> GEval:
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
         ],
+        model=get_deepeval_model(),
         strict_mode=True,
         threshold=0.8,
     )
 
 
 def _make_severity_accuracy() -> GEval:
+    from tests.eval.conftest import get_deepeval_model
+
     return GEval(
         name="Severity Accuracy",
         criteria=(
@@ -94,12 +99,15 @@ def _make_severity_accuracy() -> GEval:
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
         ],
+        model=get_deepeval_model(),
         strict_mode=True,
         threshold=0.8,
     )
 
 
 def _make_actionability() -> GEval:
+    from tests.eval.conftest import get_deepeval_model
+
     return GEval(
         name="Actionability",
         criteria=(
@@ -112,6 +120,7 @@ def _make_actionability() -> GEval:
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
         ],
+        model=get_deepeval_model(),
         strict_mode=True,
         threshold=0.8,
     )

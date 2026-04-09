@@ -17,6 +17,8 @@ try:
 except ImportError:
     from ragas.metrics import AspectCritic, RubricsScore  # noqa: E402
 
+from ragas.dataset_schema import SingleTurnSample  # noqa: E402
+
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 
 # ---------------------------------------------------------------------------
@@ -54,12 +56,9 @@ FINDING_RUBRICS = {
 
 
 def _get_evaluator_llm():
-    from langchain_community.chat_models import ChatOllama
-    from ragas.llms import LangchainLLMWrapper
+    from tests.eval.conftest import get_ragas_llm
 
-    from tests.eval.conftest import get_eval_model
-
-    return LangchainLLMWrapper(ChatOllama(model=get_eval_model()))
+    return get_ragas_llm()
 
 
 @pytest.mark.asyncio
@@ -71,11 +70,12 @@ async def test_aspect_critic_security_relevance(ollama_available) -> None:
         definition="Is the finding about a genuine security concern?",
         llm=llm,
     )
-    score = await metric.ascore(
+    sample = SingleTurnSample(
         user_input=SECURITY_FINDING_INPUT,
         response=GOOD_FINDING,
         retrieved_contexts=[SECURITY_FINDING_CONTEXT],
     )
+    score = await metric.single_turn_ascore(sample)
     assert score >= 0.8, f"Security relevance {score} below 0.8"
 
 
@@ -86,15 +86,17 @@ async def test_aspect_critic_code_grounding(ollama_available) -> None:
     metric = AspectCritic(
         name="code_grounding",
         definition=(
-            "Does the finding reference specific code locations (line numbers, function names)?"
+            "Does the finding reference specific code locations "
+            "(line numbers, function names)?"
         ),
         llm=llm,
     )
-    score = await metric.ascore(
+    sample = SingleTurnSample(
         user_input=SECURITY_FINDING_INPUT,
         response=GOOD_FINDING,
         retrieved_contexts=[SECURITY_FINDING_CONTEXT],
     )
+    score = await metric.single_turn_ascore(sample)
     assert score >= 0.8, f"Code grounding {score} below 0.8"
 
 
@@ -110,20 +112,20 @@ async def test_aspect_critic_false_positive_check(ollama_available) -> None:
         ),
         llm=llm,
     )
-    # Good finding should pass
-    good_score = await metric.ascore(
+    good_sample = SingleTurnSample(
         user_input=SECURITY_FINDING_INPUT,
         response=GOOD_FINDING,
         retrieved_contexts=[SECURITY_FINDING_CONTEXT],
     )
+    good_score = await metric.single_turn_ascore(good_sample)
     assert good_score >= 0.8, f"Real finding scored as false positive: {good_score}"
 
-    # False positive should score low
-    fp_score = await metric.ascore(
+    fp_sample = SingleTurnSample(
         user_input=SECURITY_FINDING_INPUT,
         response=FALSE_POSITIVE_FINDING,
         retrieved_contexts=[SECURITY_FINDING_CONTEXT],
     )
+    fp_score = await metric.single_turn_ascore(fp_sample)
     assert fp_score < 0.5, f"False positive not detected: {fp_score}"
 
 
@@ -132,11 +134,10 @@ async def test_rubrics_score_finding_quality(ollama_available) -> None:
     """Findings should score >= 2.5/3.0 on the quality rubric."""
     llm = _get_evaluator_llm()
     metric = RubricsScore(llm=llm, rubrics=FINDING_RUBRICS)
-    score = await metric.ascore(
+    sample = SingleTurnSample(
         user_input=SECURITY_FINDING_INPUT,
         response=GOOD_FINDING,
     )
-    # RubricsScore returns 1-based score normalized; check it meets threshold
+    score = await metric.single_turn_ascore(sample)
     assert score is not None
-    # Normalize: RAGAS RubricsScore returns score in [0, 1]
     assert score >= 0.8, f"Finding quality rubric score {score} below 0.8 (target 2.5/3.0)"

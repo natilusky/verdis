@@ -59,6 +59,8 @@ POOR_AGENT_OUTPUT = "The code looks fine, no major issues found."
 
 
 def _make_task_completion() -> GEval:
+    from tests.eval.conftest import get_deepeval_model
+
     return GEval(
         name="Agent Task Completion",
         criteria=(
@@ -71,12 +73,15 @@ def _make_task_completion() -> GEval:
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
         ],
+        model=get_deepeval_model(),
         strict_mode=True,
         threshold=0.9,
     )
 
 
 def _make_step_efficiency() -> GEval:
+    from tests.eval.conftest import get_deepeval_model
+
     return GEval(
         name="Agent Step Efficiency",
         criteria=(
@@ -89,6 +94,7 @@ def _make_step_efficiency() -> GEval:
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
         ],
+        model=get_deepeval_model(),
         threshold=0.7,
     )
 
