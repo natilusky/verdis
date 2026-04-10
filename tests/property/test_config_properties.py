@@ -9,6 +9,7 @@ import tomlkit
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from pydantic import ValidationError
+
 from verdis.config.settings import CacheConfig, LoggingConfig, ModelsConfig, VerdisConfig
 
 # -- Strategies --
@@ -27,7 +28,7 @@ class TestConfigRoundtrip:
         level=valid_log_levels,
         timeout=valid_timeouts,
     )
-    @settings(max_examples=20, deadline=None)
+    @settings(deadline=None)
     def test_valid_config_roundtrips_through_toml(self, model, level, timeout):
         """A valid config serialized to TOML and deserialized back is equivalent."""
         cfg = VerdisConfig(
@@ -44,21 +45,21 @@ class TestConfigRoundtrip:
 
 class TestConfigValidationBoundaries:
     @given(timeout=invalid_timeouts)
-    @settings(max_examples=30, deadline=None)
+    @settings(deadline=None)
     def test_invalid_timeout_always_rejected(self, timeout):
         """Timeouts outside 5-300 must always raise ValidationError."""
         with pytest.raises(ValidationError):
             VerdisConfig(models=ModelsConfig(inference_timeout=timeout))
 
     @given(timeout=valid_timeouts)
-    @settings(max_examples=30, deadline=None)
+    @settings(deadline=None)
     def test_valid_timeout_always_accepted(self, timeout):
         """Timeouts within 5-300 must always succeed."""
         cfg = VerdisConfig(models=ModelsConfig(inference_timeout=timeout))
         assert cfg.models.inference_timeout == timeout
 
     @given(ttl=st.integers(min_value=0, max_value=1_000_000))
-    @settings(max_examples=30, deadline=None)
+    @settings(deadline=None)
     def test_non_negative_cache_ttl_accepted(self, ttl):
         """Any non-negative TTL should be accepted."""
         cfg = VerdisConfig(cache=CacheConfig(ttl_seconds=ttl))
@@ -67,7 +68,7 @@ class TestConfigValidationBoundaries:
 
 class TestConfigInvalidInputNeverCrashes:
     @given(content=st.text(max_size=200))
-    @settings(max_examples=30)
+    @settings(deadline=None)
     def test_arbitrary_text_as_toml_never_crashes(self, content):
         """Arbitrary text fed as TOML should raise a clean error, never crash."""
         try:

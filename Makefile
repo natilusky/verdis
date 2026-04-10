@@ -1,4 +1,4 @@
-.PHONY: test test-unit test-eval lint format bench check doctor setup clean
+.PHONY: test test-unit test-eval test-property lint format bench check ci doctor setup clean
 
 setup:
 	@bash scripts/setup.sh
@@ -15,6 +15,9 @@ test-integration:
 test-eval:
 	uv run pytest tests/eval -v -m eval
 
+test-property:
+	uv run pytest tests/property -v --timeout=60
+
 lint:
 	uv run ruff check src/ tests/
 	uv run pyright src/verdis
@@ -27,6 +30,25 @@ bench:
 	uv run pytest tests/ -v --benchmark-only
 
 check: format lint test-unit
+
+ci:
+	@echo "=== Step 1: Format check ==="
+	uv run ruff format --check src/ tests/
+	@echo "=== Step 2: Lint ==="
+	uv run ruff check src/ tests/
+	@echo "=== Step 3: Type check ==="
+	uv run pyright src/verdis
+	@echo "=== Step 4: Unit tests (parallel, coverage) ==="
+	uv run pytest tests/unit -v -n auto --timeout=30 --cov=src/verdis --cov-branch --cov-fail-under=80
+	@echo "=== Step 5: Property tests (CI profile) ==="
+	HYPOTHESIS_PROFILE=ci uv run pytest tests/property -v -n auto --timeout=60
+	@echo "=== Step 6: Integration tests ==="
+	-uv run pytest tests/integration -v --timeout=120
+	@echo "=== Step 7: Eval tests (if Ollama available) ==="
+	-uv run pytest tests/eval -v --timeout=300 -p randomly
+	@echo "=== Step 8: Red team tests (if Ollama available) ==="
+	-uv run pytest tests/eval/test_red_team.py -v --timeout=600
+	@echo "=== CI pipeline complete ==="
 
 doctor:
 	@echo "=== Verdis Doctor ==="

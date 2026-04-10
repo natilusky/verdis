@@ -6,15 +6,13 @@ and degradation behavior across randomized inputs.
 
 from __future__ import annotations
 
-from hypothesis import given, settings, assume
-from hypothesis import strategies as st
-
 import pytest
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
 from verdis.exceptions import CircuitBreakerOpenError
 from verdis.resilience.circuit_breaker import CircuitBreaker, CircuitState
 from verdis.resilience.degradation import GracefulDegradation
-
 
 # ---------------------------------------------------------------------------
 # Circuit Breaker Properties
@@ -28,7 +26,7 @@ class TestCircuitBreakerProperties:
         failure_threshold=st.integers(min_value=1, max_value=20),
         recovery_timeout=st.floats(min_value=0.1, max_value=300.0),
     )
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_initial_state_always_closed(
         self, failure_threshold: int, recovery_timeout: float
     ) -> None:
@@ -41,11 +39,9 @@ class TestCircuitBreakerProperties:
         assert cb.state == CircuitState.CLOSED
 
     @given(n_failures=st.integers(min_value=0, max_value=50))
-    @settings(max_examples=100)
+    @settings(deadline=None)
     @pytest.mark.asyncio
-    async def test_open_state_never_allows_calls(
-        self, n_failures: int
-    ) -> None:
+    async def test_open_state_never_allows_calls(self, n_failures: int) -> None:
         """Property: circuit breaker never allows calls when OPEN."""
         cb = CircuitBreaker("prop-test", failure_threshold=3)
         # Force OPEN state
@@ -64,10 +60,8 @@ class TestCircuitBreakerProperties:
             await cb.call(lambda: None)
 
     @given(n_successes=st.integers(min_value=1, max_value=50))
-    @settings(max_examples=100)
-    def test_closed_state_always_allows_calls(
-        self, n_successes: int
-    ) -> None:
+    @settings(deadline=None)
+    def test_closed_state_always_allows_calls(self, n_successes: int) -> None:
         """Property: circuit breaker always allows calls when CLOSED."""
         cb = CircuitBreaker("prop-test", failure_threshold=3)
         assert cb.state == CircuitState.CLOSED
@@ -83,14 +77,12 @@ class TestCircuitBreakerProperties:
         failure_threshold=st.integers(min_value=1, max_value=20),
         n_failures=st.integers(min_value=0, max_value=30),
     )
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_transition_to_open_at_exact_threshold(
         self, failure_threshold: int, n_failures: int
     ) -> None:
         """Property: state is OPEN iff failure_count >= threshold."""
-        cb = CircuitBreaker(
-            "prop-test", failure_threshold=failure_threshold
-        )
+        cb = CircuitBreaker("prop-test", failure_threshold=failure_threshold)
 
         for _ in range(n_failures):
             cb.record_failure()
@@ -104,14 +96,12 @@ class TestCircuitBreakerProperties:
         failure_threshold=st.integers(min_value=1, max_value=10),
         successes_before=st.integers(min_value=0, max_value=10),
     )
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_successes_reset_failure_count(
         self, failure_threshold: int, successes_before: int
     ) -> None:
         """Property: recording success in CLOSED resets failure count."""
-        cb = CircuitBreaker(
-            "prop-test", failure_threshold=failure_threshold
-        )
+        cb = CircuitBreaker("prop-test", failure_threshold=failure_threshold)
 
         # Accumulate some failures (but not enough to open)
         for _ in range(max(0, failure_threshold - 1)):
@@ -128,10 +118,8 @@ class TestCircuitBreakerProperties:
         threshold=st.integers(min_value=2, max_value=10),
         partial=st.integers(min_value=1, max_value=9),
     )
-    @settings(max_examples=100)
-    def test_partial_failures_stay_closed(
-        self, threshold: int, partial: int
-    ) -> None:
+    @settings(deadline=None)
+    def test_partial_failures_stay_closed(self, threshold: int, partial: int) -> None:
         """Property: fewer failures than threshold keeps CLOSED."""
         assume(partial < threshold)
         cb = CircuitBreaker("prop-test", failure_threshold=threshold)
@@ -151,10 +139,8 @@ class TestDegradationProperties:
     """Property-based tests for GracefulDegradation invariants."""
 
     @given(n_items=st.integers(min_value=0, max_value=100))
-    @settings(max_examples=100)
-    def test_reduce_context_never_exceeds_original(
-        self, n_items: int
-    ) -> None:
+    @settings(deadline=None)
+    def test_reduce_context_never_exceeds_original(self, n_items: int) -> None:
         """Property: reduced context is never larger than original."""
         gd = GracefulDegradation()
         items = list(range(n_items))
@@ -164,7 +150,7 @@ class TestDegradationProperties:
             assert len(reduced) <= len(items)
 
     @given(n_items=st.integers(min_value=0, max_value=100))
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_full_ratio_preserves_all(self, n_items: int) -> None:
         """Property: ratio=1.0 always returns all items."""
         gd = GracefulDegradation()
@@ -173,7 +159,7 @@ class TestDegradationProperties:
         assert len(reduced) == n_items
 
     @given(n_items=st.integers(min_value=0, max_value=100))
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_zero_ratio_returns_empty(self, n_items: int) -> None:
         """Property: ratio=0.0 always returns empty list."""
         gd = GracefulDegradation()
@@ -185,10 +171,8 @@ class TestDegradationProperties:
         n_items=st.integers(min_value=1, max_value=100),
         ratio=st.floats(min_value=0.0, max_value=1.0),
     )
-    @settings(max_examples=100)
-    def test_reduce_preserves_order(
-        self, n_items: int, ratio: float
-    ) -> None:
+    @settings(deadline=None)
+    def test_reduce_preserves_order(self, n_items: int, ratio: float) -> None:
         """Property: reduced list maintains original item order."""
         gd = GracefulDegradation()
         items = list(range(n_items))
@@ -232,7 +216,7 @@ class TestDegradationProperties:
             gd.advance_degradation()
 
     @given(n_resets=st.integers(min_value=1, max_value=10))
-    @settings(max_examples=100)
+    @settings(deadline=None)
     def test_reset_always_restores_full(self, n_resets: int) -> None:
         """Property: reset always restores to ratio=1.0."""
         gd = GracefulDegradation()

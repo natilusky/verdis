@@ -4,65 +4,29 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import given, settings
 
 from verdis.models.finding import Finding
 
-severities = st.sampled_from(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"])
-confidences = st.sampled_from(["Verified", "Likely", "Possible", "Uncertain"])
-agent_names = st.sampled_from(["cto", "secops", "qa"])
-rule_ids = st.from_regex(r"[A-Z]{2,5}\d{3}", fullmatch=True)
-
-
-@st.composite
-def finding_strategy(draw: st.DrawFn) -> Finding:
-    """Generate a valid Finding with constrained fields."""
-    line_start = draw(st.integers(min_value=1, max_value=1000))
-    return Finding(
-        file_path=draw(st.sampled_from(["app.py", "util.py", "main.py"])),
-        line_start=line_start,
-        line_end=draw(st.integers(min_value=line_start, max_value=line_start + 50)),
-        severity=draw(severities),
-        confidence=draw(confidences),
-        title=draw(
-            st.text(
-                min_size=1,
-                max_size=50,
-                alphabet=st.characters(whitelist_categories=("L", "N", "Z")),
-            )
-        ),
-        description="Test finding",
-        agent_name=draw(agent_names),
-        rule_id=draw(rule_ids),
-    )
+from .conftest import finding_strategy
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_fingerprint_deterministic(f: Finding) -> None:
-    """Same Finding inputs always produce the same fingerprint.
-
-    Calling fingerprint() multiple times on the same instance
-    must return identical results.
-    """
+    """Same Finding inputs always produce the same fingerprint."""
     fp1 = f.fingerprint()
     fp2 = f.fingerprint()
     assert fp1 == fp2
-    assert len(fp1) == 16  # SHA256 truncated to 16 hex chars
+    assert len(fp1) == 16
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_to_dict_roundtrip(f: Finding) -> None:
-    """A Finding can be serialized to dict and reconstructed.
-
-    Excludes 'id' since it is auto-generated, and converts
-    timestamp back from ISO string.
-    """
+    """A Finding can be serialized to dict and reconstructed."""
     d = f.to_dict()
-    # Remove auto-generated id so reconstruction gets a fresh one
     d.pop("id", None)
-    # Convert ISO timestamp string back to datetime
     if isinstance(d.get("timestamp"), str):
         d["timestamp"] = datetime.fromisoformat(d["timestamp"])
 
@@ -80,8 +44,30 @@ def test_to_dict_roundtrip(f: Finding) -> None:
 
 
 @given(f=finding_strategy())
-@settings(max_examples=200)
+@settings(deadline=None)
 def test_finding_severity_always_valid(f: Finding) -> None:
     """Generated findings always have a valid severity value."""
     valid_severities = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"}
     assert f.severity in valid_severities
+
+
+@given(f=finding_strategy())
+@settings(deadline=None)
+def test_finding_confidence_always_valid(f: Finding) -> None:
+    """Generated findings always have a valid confidence value."""
+    valid_confidences = {"Verified", "Likely", "Possible", "Uncertain"}
+    assert f.confidence in valid_confidences
+
+
+@given(f=finding_strategy())
+@settings(deadline=None)
+def test_finding_confidence_score_bounded(f: Finding) -> None:
+    """confidence_score is always in [0.0, 1.0]."""
+    assert 0.0 <= f.confidence_score <= 1.0
+
+
+@given(f=finding_strategy())
+@settings(deadline=None)
+def test_finding_line_range_valid(f: Finding) -> None:
+    """line_start is always <= line_end."""
+    assert f.line_start <= f.line_end
