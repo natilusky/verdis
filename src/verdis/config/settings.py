@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -54,12 +54,11 @@ class OutputConfig(BaseModel):
 
 
 class NotificationsConfig(BaseModel):
-    """Notification configuration."""
+    """Notification configuration (macOS native only)."""
 
     model_config = {"extra": "forbid"}
 
-    email_on_completion: bool = False
-    slack_webhook: SecretStr | None = None
+    enabled: bool = True
 
 
 class LoggingConfig(BaseModel):

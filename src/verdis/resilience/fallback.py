@@ -30,22 +30,22 @@ class ModelConfig:
 
     Attributes:
         name: Model identifier (e.g., "qwen2.5-coder:14b").
-        provider: Provider name ("ollama" or "litellm").
+        provider: Provider name ("ollama" only — local-first architecture).
         max_context_tokens: Maximum context window size.
         timeout: Request timeout in seconds.
         priority: Lower values = higher priority (0 = first).
     """
 
     name: str
-    provider: str
+    provider: str = "ollama"
     max_context_tokens: int = 16384
     timeout: float = 300.0
     priority: int = 0
 
     def __post_init__(self) -> None:
         """Validate model config."""
-        if self.provider not in ("ollama", "litellm"):
-            msg = f"Invalid provider: {self.provider}"
+        if self.provider != "ollama":
+            msg = f"Invalid provider: {self.provider!r} (only 'ollama' is supported)"
             raise ValueError(msg)
         if self.timeout <= 0:
             msg = "timeout must be positive"
@@ -128,7 +128,7 @@ class FallbackChain:
         positional argument. Handles various failure modes:
         - LlmOOMError: log and try smaller model
         - LlmTimeoutError: log and try next model
-        - OllamaUnavailableError: skip all ollama models, try litellm
+        - OllamaUnavailableError: fail immediately (local-only)
         - CircuitBreakerOpenError: skip this model
         - Other errors: propagate immediately
 
@@ -145,17 +145,8 @@ class FallbackChain:
         """
         attempted_models = []
         last_error: Exception | None = None
-        skip_ollama = False
 
         for model_config in self.models:
-            # Skip ollama models if service is unavailable
-            if skip_ollama and model_config.provider == "ollama":
-                logger.debug(
-                    "fallback_skipping_ollama_model",
-                    model=model_config.name,
-                )
-                continue
-
             attempted_models.append(model_config.name)
 
             try:
@@ -198,9 +189,8 @@ class FallbackChain:
                     "fallback_ollama_unavailable",
                     error=str(e),
                 )
-                skip_ollama = True
                 last_error = e
-                # Continue, potentially trying litellm models
+                # All models are local — no cloud fallback
 
             except CircuitBreakerOpenError as e:
                 logger.warning(

@@ -28,7 +28,6 @@ dependencies = [
     "rich>=13.7.0",
     # LLM inference
     "ollama>=0.4.0",
-    "litellm>=1.40.0",
     # Database
     "sqlalchemy[asyncio]>=2.0.30",
     "aiosqlite>=0.20.0",
@@ -52,8 +51,17 @@ dependencies = [
     "structlog>=24.4.0",
     "opentelemetry-api>=1.27.0",
     "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.27.0",
+    "opentelemetry-instrumentation-logging>=0.48b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.48b0",
+    "opentelemetry-instrumentation-httpx>=0.48b0",
     # Scheduling
-    "apscheduler>=3.10.0",
+    "apscheduler>=3.10,<4.0",
+    # macOS idle detection
+    "pyobjc-framework-Quartz>=11.0; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=11.0; sys_platform == 'darwin'",
+    # Log rotation (async-safe)
+    "concurrent-log-handler>=0.9.29",
     # System
     "psutil>=6.0.0",
     # Config

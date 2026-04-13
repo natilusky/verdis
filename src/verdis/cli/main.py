@@ -30,10 +30,18 @@ logger = structlog.get_logger(__name__)
 state: dict[str, bool] = {"quiet": False, "verbose": False}
 
 from verdis.cli.config_cmd import config_app  # noqa: E402
+from verdis.cli.daemon import daemon_app  # noqa: E402
 from verdis.cli.doctor_cmd import doctor as doctor_command  # noqa: E402
+from verdis.cli.models import models_app  # noqa: E402
+from verdis.cli.schedule import schedule_app  # noqa: E402
+from verdis.cli.stats import stats as stats_command  # noqa: E402
 
 app.add_typer(config_app, name="config")
+app.add_typer(daemon_app, name="daemon")
+app.add_typer(models_app, name="models")
+app.add_typer(schedule_app, name="schedule")
 app.command(name="doctor")(doctor_command)
+app.command(name="stats")(stats_command)
 
 # ---------------------------------------------------------------------------
 # Signal handling for graceful cancel

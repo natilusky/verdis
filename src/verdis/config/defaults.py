@@ -38,10 +38,8 @@ include_context = true
 max_findings = 500
 
 [notifications]
-# Send notification on analysis completion
-email_on_completion = false
-# Slack webhook URL (optional, stored as secret)
-# slack_webhook = "https://hooks.slack.com/services/..."
+# Enable macOS native notifications on analysis completion
+enabled = true
 
 [logging]
 # Log level: debug, info, warning, error
