@@ -56,4 +56,12 @@ enabled = true
 ttl_seconds = 3600
 # Maximum cache size in MB
 max_size_mb = 500
+
+[scheduler]
+# Seconds of user inactivity before considered idle (30-86400)
+idle_timeout_seconds = 300.0
+# Max CPU percentage to be considered idle (1-100)
+cpu_threshold_percent = 10.0
+# How often to check idle state in seconds (5-600)
+poll_interval_seconds = 30.0
 """

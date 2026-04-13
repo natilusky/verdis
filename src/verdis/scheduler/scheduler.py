@@ -23,7 +23,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy.exc import OperationalError
 
 from verdis.db.engine import DEFAULT_DB_PATH
-from verdis.scheduler.idle import FakeIdleBackend, IdleGuard, IdleGuardConfig, MacOSIdleBackend
+from verdis.scheduler.idle import IdleGuard, IdleGuardConfig, MacOSIdleBackend
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -79,13 +79,8 @@ class VerdisScheduler:
     def __init__(
         self,
         db_path: Path | None = None,
-        idle_guard: IdleGuard | None = None,
     ) -> None:
         self._db_path = db_path or DEFAULT_DB_PATH
-        self._idle_guard = idle_guard or IdleGuard(
-            backend=FakeIdleBackend(idle_seconds=999.0),
-            config=IdleGuardConfig(),
-        )
 
         jobstores: dict[str, SQLAlchemyJobStore] = {
             "default": SQLAlchemyJobStore(
@@ -113,17 +108,13 @@ class VerdisScheduler:
         """Start the scheduler inside a running async event loop."""
         try:
             self._scheduler.start()
-            logger.info("scheduler_started", db_path=str(self._db_path))
         except OperationalError:
             # APScheduler issue #499 — stale SQLite lock on reload.
             # OperationalError fires from jobstore.start() which runs
             # before state is set to RUNNING, so retrying is safe.
             logger.warning("scheduler_start_operational_error", recovering=True)
-            try:
-                self._scheduler.start()
-            except Exception:
-                logger.error("scheduler_start_retry_failed", exc_info=True)
-                raise
+            self._scheduler.start()
+        logger.info("scheduler_started", db_path=str(self._db_path))
 
     async def shutdown(self, wait: bool = True) -> None:
         """Shut down the scheduler gracefully.
@@ -264,7 +255,15 @@ async def _idle_job_wrapper(
     by qualified name.  A fresh ``IdleGuard`` is constructed on each
     invocation to avoid pickling mutable state into the SQLite job store.
     """
-    idle_guard = IdleGuard(backend=MacOSIdleBackend(), config=IdleGuardConfig())
+    from verdis.config.settings import get_config
+
+    cfg = get_config()
+    config = IdleGuardConfig(
+        idle_timeout=cfg.scheduler.idle_timeout_seconds,
+        cpu_threshold=cfg.scheduler.cpu_threshold_percent,
+        poll_interval=cfg.scheduler.poll_interval_seconds,
+    )
+    idle_guard = IdleGuard(backend=MacOSIdleBackend(), config=config)
     if not await idle_guard.is_idle():
         logger.debug("idle_job_skipped_not_idle", project_path=project_path)
         return

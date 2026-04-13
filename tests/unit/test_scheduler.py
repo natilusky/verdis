@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from verdis.scheduler.idle import FakeIdleBackend, IdleGuard, IdleGuardConfig
 from verdis.scheduler.scheduler import _MISFIRE_GRACE_TIME, VerdisScheduler
 
 if TYPE_CHECKING:
@@ -28,11 +27,7 @@ _PROJECT_P2 = "/var/verdis/persist2"
 def _make_scheduler(tmp_path: Path) -> VerdisScheduler:
     """Create a VerdisScheduler backed by a temp SQLite file."""
     db = tmp_path / "test.db"
-    guard = IdleGuard(
-        backend=FakeIdleBackend(idle_seconds=999.0),
-        config=IdleGuardConfig(),
-    )
-    return VerdisScheduler(db_path=db, idle_guard=guard)
+    return VerdisScheduler(db_path=db)
 
 
 # ---------------------------------------------------------------------------
@@ -240,20 +235,16 @@ async def test_misfire_grace_time(tmp_path: Path) -> None:
 async def test_job_store_persistence(tmp_path: Path) -> None:
     """Jobs should survive scheduler shutdown and reload from SQLite."""
     db = tmp_path / "persist.db"
-    guard = IdleGuard(
-        backend=FakeIdleBackend(idle_seconds=999.0),
-        config=IdleGuardConfig(),
-    )
 
     # Create scheduler, add jobs, shut down
-    sched1 = VerdisScheduler(db_path=db, idle_guard=guard)
+    sched1 = VerdisScheduler(db_path=db)
     await sched1.start()
     cron_id = sched1.add_cron_job("0 4 * * *", _PROJECT_P1)
     idle_id = sched1.add_idle_job(_PROJECT_P2)
     await sched1.shutdown(wait=False)
 
     # New scheduler instance pointing at the same DB
-    sched2 = VerdisScheduler(db_path=db, idle_guard=guard)
+    sched2 = VerdisScheduler(db_path=db)
     await sched2.start()
     try:
         jobs = sched2.list_jobs()

@@ -95,7 +95,9 @@ async def _add_job(
             job_id = scheduler.add_idle_job(project_path)
             console.print(f"[green]Idle job added:[/green] {job_id}")
         else:
-            assert cron_expr is not None  # guarded above
+            if cron_expr is None:  # pragma: no cover — guarded by CLI validation above
+                msg = "cron_expr is required when --on-idle is not set"
+                raise typer.BadParameter(msg)
             job_id = scheduler.add_cron_job(cron_expr, project_path)
             console.print(f"[green]Cron job added:[/green] {job_id}")
         logger.info("schedule_add", job_id=job_id, on_idle=on_idle)
