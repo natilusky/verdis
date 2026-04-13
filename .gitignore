@@ -64,3 +64,6 @@ logs/
 # Verdis runtime
 .verdis/
 verdis.db
+
+# Git worktrees
+.worktrees/
