@@ -23,7 +23,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy.exc import OperationalError
 
 from verdis.db.engine import DEFAULT_DB_PATH
-from verdis.scheduler.idle import FakeIdleBackend, IdleGuard, IdleGuardConfig
+from verdis.scheduler.idle import FakeIdleBackend, IdleGuard, IdleGuardConfig, MacOSIdleBackend
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -264,7 +264,7 @@ async def _idle_job_wrapper(
     by qualified name.  A fresh ``IdleGuard`` is constructed on each
     invocation to avoid pickling mutable state into the SQLite job store.
     """
-    idle_guard = IdleGuard(config=IdleGuardConfig())
+    idle_guard = IdleGuard(backend=MacOSIdleBackend(), config=IdleGuardConfig())
     if not await idle_guard.is_idle():
         logger.debug("idle_job_skipped_not_idle", project_path=project_path)
         return
