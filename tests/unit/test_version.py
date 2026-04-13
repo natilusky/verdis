@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 
 def test_version_exists():
     """Version string should be defined."""
@@ -12,12 +14,12 @@ def test_version_exists():
 
 
 def test_version_format():
-    """Version should follow semver format."""
+    """Version should follow semver or hatch-vcs dev format."""
     from verdis import __version__
 
-    parts = __version__.split(".")
-    assert len(parts) == 3
-    assert all(part.isdigit() for part in parts)
+    # Matches "1.2.3" (release) or "0.0.1.dev0+gabcdef1" (hatch-vcs dev)
+    pattern = r"^\d+\.\d+\.\d+(\.dev\d+\+g[0-9a-f]+)?$"
+    assert re.match(pattern, __version__), f"Unexpected version format: {__version__}"
 
 
 def test_app_name():
