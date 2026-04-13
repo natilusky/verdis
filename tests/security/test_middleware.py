@@ -8,7 +8,7 @@ from httpx import ASGITransport, AsyncClient
 from tests.api.conftest import TEST_PORT, TEST_TOKEN
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestHostValidation:
     async def test_valid_localhost_host(self, client):
         resp = await client.get("/api/health")
@@ -40,7 +40,7 @@ class TestHostValidation:
             assert "Invalid host" in resp.json()["detail"]
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestSessionTokenAuth:
     async def test_missing_token_rejected(self, unauthenticated_client):
         resp = await unauthenticated_client.get("/api/projects")
@@ -68,7 +68,7 @@ class TestSessionTokenAuth:
         assert resp.status_code == 200
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestCORS:
     async def test_cors_allows_localhost_origin(self, app):
         transport = ASGITransport(app=app)

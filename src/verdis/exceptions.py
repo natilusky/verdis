@@ -1,17 +1,18 @@
 """Comprehensive error hierarchy for Verdis with structured context."""
+
 from __future__ import annotations
 
 __all__ = [
-    "VerdisError",
     "AnalysisError",
-    "LlmTimeoutError",
-    "LlmOOMError",
-    "OllamaUnavailableError",
-    "ModelNotFoundError",
     "CircuitBreakerOpenError",
-    "DbCorruptionError",
     "ConfigError",
+    "DbCorruptionError",
+    "LlmOOMError",
+    "LlmTimeoutError",
+    "ModelNotFoundError",
     "NotificationError",
+    "OllamaUnavailableError",
+    "VerdisError",
 ]
 
 

@@ -185,12 +185,14 @@ class TestBM25Search:
 
     @pytest.mark.asyncio
     async def test_result_has_metadata(self, bm25):
-        chunks = [_chunk(
-            "def secure_login(): pass",
-            file_path="auth/login.py",
-            start_line=10,
-            end_line=20,
-        )]
+        chunks = [
+            _chunk(
+                "def secure_login(): pass",
+                file_path="auth/login.py",
+                start_line=10,
+                end_line=20,
+            )
+        ]
         await bm25.index(chunks)
 
         results = await bm25.search("secure_login")

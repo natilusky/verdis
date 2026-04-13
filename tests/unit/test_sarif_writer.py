@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -313,8 +313,8 @@ class TestSARIFDocumentStructure:
     def test_write_sarif_with_custom_timestamps(self, sample_findings, tmp_path):
         """SARIF respects custom start/end times."""
         output_path = tmp_path / "results.sarif"
-        start = datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
-        end = datetime(2024, 1, 1, 12, 1, 0, tzinfo=timezone.utc)
+        start = datetime(2024, 1, 1, 12, 0, 0, tzinfo=UTC)
+        end = datetime(2024, 1, 1, 12, 1, 0, tzinfo=UTC)
 
         write_findings_sarif(sample_findings, output_path, start_time=start, end_time=end)
 
@@ -374,7 +374,7 @@ class TestSARIFDocumentStructure:
     def test_write_sarif_invalid_end_time_raises_error(self, sample_findings, tmp_path):
         """Timezone-naive end_time raises ValueError."""
         output_path = tmp_path / "results.sarif"
-        utc_time = datetime.now(tz=timezone.utc)
+        utc_time = datetime.now(tz=UTC)
         naive_time = datetime(2024, 1, 1, 12, 0, 0)  # No tzinfo
 
         with pytest.raises(ValueError, match="timezone-aware"):

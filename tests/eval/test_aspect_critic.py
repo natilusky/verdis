@@ -13,11 +13,11 @@ import pytest
 ragas = pytest.importorskip("ragas")
 
 try:
-    from ragas.metrics.collections import AspectCritic, RubricsScore  # noqa: E402
+    from ragas.metrics.collections import AspectCritic, RubricsScore
 except ImportError:
-    from ragas.metrics import AspectCritic, RubricsScore  # noqa: E402
+    from ragas.metrics import AspectCritic, RubricsScore
 
-from ragas.dataset_schema import SingleTurnSample  # noqa: E402
+from ragas.dataset_schema import SingleTurnSample
 
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 
@@ -86,8 +86,7 @@ async def test_aspect_critic_code_grounding(ollama_available) -> None:
     metric = AspectCritic(
         name="code_grounding",
         definition=(
-            "Does the finding reference specific code locations "
-            "(line numbers, function names)?"
+            "Does the finding reference specific code locations (line numbers, function names)?"
         ),
         llm=llm,
     )

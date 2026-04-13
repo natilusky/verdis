@@ -203,6 +203,7 @@ class TestEmbedBatch:
         service = EmbeddingService(client, batch_size=10)
 
         progress_calls = []
+
         def on_progress(completed, total):
             progress_calls.append((completed, total))
 

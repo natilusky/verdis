@@ -88,10 +88,10 @@ def api_endpoint():
         assert "@app.route" in chunks[0].content
 
     def test_skips_tiny_functions(self):
-        source = '''\
+        source = """\
 def tiny():
     pass
-'''
+"""
         chunker = PythonChunker(min_lines=3)
         chunks = chunker.chunk(source, "tiny.py")
         # 2-line function below min_lines=3 threshold

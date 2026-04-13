@@ -75,18 +75,13 @@ def write_findings_markdown(findings: list[Finding], output_path: str | Path) ->
             marker = SEVERITY_MARKERS.get(f.severity, "-")
             title = _escape_markdown(f.title)
             desc = _escape_markdown(f.description)
+            lines.append(f"**[{marker}] {title}** (L{f.line_start}-{f.line_end})")
             lines.append(
-                f"**[{marker}] {title}** (L{f.line_start}-{f.line_end})"
-            )
-            lines.append(
-                f"- Severity: {f.severity} | Confidence: {f.confidence}"
-                f" | Rule: {f.rule_id}"
+                f"- Severity: {f.severity} | Confidence: {f.confidence} | Rule: {f.rule_id}"
             )
             lines.append(f"- {desc}")
             if f.suggestion:
-                lines.append(
-                    f"- Suggestion: {_escape_markdown(f.suggestion)}"
-                )
+                lines.append(f"- Suggestion: {_escape_markdown(f.suggestion)}")
             lines.append("")
 
     path.write_text("\n".join(lines), encoding="utf-8")

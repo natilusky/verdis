@@ -1,4 +1,5 @@
 """Tests for Verdis exception hierarchy."""
+
 from __future__ import annotations
 
 import pytest
@@ -11,9 +12,9 @@ from verdis.exceptions import (
     LlmOOMError,
     LlmTimeoutError,
     ModelNotFoundError,
-    VerdisError,
     NotificationError,
     OllamaUnavailableError,
+    VerdisError,
 )
 
 

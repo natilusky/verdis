@@ -1,4 +1,4 @@
-# NEXUS Ruff Configuration
+# Verdis Ruff Configuration
 target-version = "py312"
 line-length = 100
 exclude = [
@@ -7,6 +7,13 @@ exclude = [
     ".venv/",
     "node_modules/",
 ]
+# Exclude intentionally vulnerable test fixtures from linting
+extend-exclude = [
+    "tests/eval/fixtures/goldens",
+    "tests/fixtures/sample.py",
+    "tests/fixtures/sample_code",
+]
+force-exclude = true
 
 [lint]
 select = [
@@ -19,21 +26,53 @@ select = [
     "SIM",  # flake8-simplify
     "TCH",  # flake8-type-checking
     "S",    # flake8-bandit (security)
-    "PERF", # Perflint (performance)
+    "PERF", # perflint
     "C4",   # flake8-comprehensions
     "RET",  # flake8-return
     "PT",   # flake8-pytest-style
+    "RUF",  # ruff-specific rules
+    "LOG",  # flake8-logging
 ]
 ignore = [
-    "S101",  # assert is fine in tests
-    "S603",  # subprocess calls are expected
+    "S101",   # assert used (needed in tests)
+    "S603",   # subprocess call - check for untrusted input
+    "S607",   # partial executable path
+    "RUF003", # ambiguous unicode in comments (×, etc.)
+    "RUF012", # mutable class attribute defaults (used in dataclasses/models)
+    "RUF029", # unused-async (false positives with test fixtures)
+    "RUF059", # unused unpacked variables (common in test destructuring)
 ]
 
 [lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S106"]
+"tests/**/*.py" = [
+    "S101",    # assert in tests
+    "S105",    # hardcoded passwords in test fixtures
+    "S106",    # hardcoded passwords in test args
+    "S108",    # /tmp usage in tests
+    "S110",    # try-except-pass in test mocks
+    "S113",    # requests without timeout in tests
+    "S301",    # deserialization in test fixtures
+    "S310",    # URL open in tests
+    "S602",    # subprocess shell in tests
+    "S608",    # SQL injection in test strings
+    "E402",    # late imports in test files
+    "E722",    # bare except in test mocks
+    "PERF401", # list comprehension (clarity over perf in tests)
+    "PERF403", # dict comprehension in tests
+    "SIM105",  # contextlib.suppress
+    "SIM115",  # context manager for open
+    "TC001",   # type-checking imports
+    "TC003",   # type-checking imports
+    "RUF005",  # list concatenation style
+    "RUF015",  # next() vs slice
+    "RUF043",  # regex metacharacters in match=
+    "F841",    # unused variable in test mocks
+    "E501",    # line too long in assertions
+]
+"examples/**/*.py" = ["S101", "S105", "S106", "S608"]
 
 [lint.isort]
-known-first-party = ["nexus"]
+known-first-party = ["verdis"]
 
 [format]
 quote-style = "double"

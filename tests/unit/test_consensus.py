@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from verdis.agents.consensus import ConsensusVoter, FindingMerger
 from verdis.models.finding import Finding
 

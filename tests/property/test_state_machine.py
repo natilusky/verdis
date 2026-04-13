@@ -82,9 +82,9 @@ class FindingStateMachine(RuleBasedStateMachine):
         """DISMISSED, FALSE_POSITIVE, WONT_FIX can only transition back to NEW."""
         for state in [FindingState.DISMISSED, FindingState.FALSE_POSITIVE, FindingState.WONT_FIX]:
             targets = TRANSITIONS.get(state, frozenset())
-            assert targets == frozenset(
-                {FindingState.NEW}
-            ), f"{state} should only transition to NEW, got {targets}"
+            assert targets == frozenset({FindingState.NEW}), (
+                f"{state} should only transition to NEW, got {targets}"
+            )
 
 
 TestFindingStateMachine = FindingStateMachine.TestCase

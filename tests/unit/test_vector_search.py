@@ -156,8 +156,7 @@ class TestVectorSearchQueries:
 
     @pytest.mark.asyncio
     async def test_result_metadata(self, vector_search):
-        chunks = [_chunk("secure_login", file_path="auth/login.py",
-                         start_line=10, end_line=20)]
+        chunks = [_chunk("secure_login", file_path="auth/login.py", start_line=10, end_line=20)]
         await vector_search.index(chunks, [_fake_vector(4)])
 
         results = await vector_search.search("login", k=1)

@@ -19,9 +19,9 @@ __all__ = [
     "ConsensusVoter",
     "FindingMerger",
     "MemoryManager",
-    "VerdisCrew",
     "QAAdvisor",
     "SecOpsAdvisor",
+    "VerdisCrew",
     "WorkflowState",
     "parse_agent_names",
 ]

@@ -1,4 +1,5 @@
 """Tests for MemoryMonitor system memory tracking."""
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
@@ -256,13 +257,9 @@ class TestGetMemoryStats:
             stats = monitor.get_memory_stats()
 
             # Check values are rounded to 2 decimal places
-            assert stats["available_mb"] == round(
-                stats["available_mb"], 2
-            )
+            assert stats["available_mb"] == round(stats["available_mb"], 2)
             assert stats["total_mb"] == round(stats["total_mb"], 2)
-            assert stats["percent_used"] == round(
-                stats["percent_used"], 2
-            )
+            assert stats["percent_used"] == round(stats["percent_used"], 2)
 
 
 class TestMemoryMonitorRepr:

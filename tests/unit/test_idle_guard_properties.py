@@ -7,6 +7,7 @@ import asyncio
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+
 from verdis.scheduler.idle import (
     CpuSnapshot,
     FakeIdleBackend,
@@ -89,13 +90,13 @@ class TestIdleThresholdProperties:
         result = asyncio.run(guard.is_idle())
 
         if idle_seconds >= threshold:
-            assert (
-                result is True
-            ), f"Expected idle=True for {idle_seconds}s >= threshold={threshold}s"
+            assert result is True, (
+                f"Expected idle=True for {idle_seconds}s >= threshold={threshold}s"
+            )
         else:
-            assert (
-                result is False
-            ), f"Expected idle=False for {idle_seconds}s < threshold={threshold}s"
+            assert result is False, (
+                f"Expected idle=False for {idle_seconds}s < threshold={threshold}s"
+            )
 
     @given(idle_seconds=st.floats(min_value=0, max_value=86400))
     @settings(max_examples=50)
@@ -159,9 +160,9 @@ class TestCpuThresholdProperties:
         if cpu_value < threshold:
             assert result is True, f"Expected idle=True for cpu={cpu_value} < threshold={threshold}"
         else:
-            assert (
-                result is False
-            ), f"Expected idle=False for cpu={cpu_value} >= threshold={threshold}"
+            assert result is False, (
+                f"Expected idle=False for cpu={cpu_value} >= threshold={threshold}"
+            )
 
 
 # ---------------------------------------------------------------------------

@@ -43,9 +43,7 @@ class TestHealthCheck:
     async def test_unhealthy_when_timeout(self, client):
         with patch.object(client, "_get_client") as mock:
             mock_client = AsyncMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.TimeoutException("timeout")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.TimeoutException("timeout"))
             mock.return_value = mock_client
             assert await client.health_check() is False
 
@@ -79,9 +77,7 @@ class TestListModels:
     async def test_raises_on_connection_error(self, client):
         with patch.object(client, "_get_client") as mock:
             mock_client = AsyncMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.ConnectError("refused")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.ConnectError("refused"))
             mock.return_value = mock_client
             with pytest.raises(OllamaConnectionError):
                 await client.list_models()
@@ -125,9 +121,7 @@ class TestGenerate:
     async def test_raises_on_connection_error(self, client):
         with patch.object(client, "_get_client") as mock:
             mock_client = AsyncMock()
-            mock_client.post = AsyncMock(
-                side_effect=httpx.ConnectError("refused")
-            )
+            mock_client.post = AsyncMock(side_effect=httpx.ConnectError("refused"))
             mock.return_value = mock_client
             with pytest.raises(OllamaConnectionError):
                 await client.generate("gemma4:26b", "test")
@@ -136,9 +130,7 @@ class TestGenerate:
     async def test_raises_on_timeout(self, client):
         with patch.object(client, "_get_client") as mock:
             mock_client = AsyncMock()
-            mock_client.post = AsyncMock(
-                side_effect=httpx.TimeoutException("timeout")
-            )
+            mock_client.post = AsyncMock(side_effect=httpx.TimeoutException("timeout"))
             mock.return_value = mock_client
             with pytest.raises(OllamaTimeoutError):
                 await client.generate("gemma4:26b", "test")
@@ -148,11 +140,11 @@ class TestHealthCheckRespx:
     @pytest.mark.asyncio
     async def test_ollama_health_check_with_respx(self):
         """Use respx to mock Ollama /api/tags and verify health_check returns True."""
-        import respx
 
         transport = httpx.MockTransport(lambda req: httpx.Response(200, json={"models": []}))
         mock_http = httpx.AsyncClient(
-            base_url="http://localhost:11434", transport=transport,
+            base_url="http://localhost:11434",
+            transport=transport,
         )
         client = OllamaClient(base_url="http://localhost:11434", timeout=10.0)
         client._client = mock_http
@@ -183,6 +175,7 @@ class TestModelExists:
     async def test_model_found(self, client):
         with patch.object(client, "list_models") as mock:
             from verdis.llm.ollama_client import ModelInfo
+
             mock.return_value = [
                 ModelInfo(
                     name="gemma4:26b",

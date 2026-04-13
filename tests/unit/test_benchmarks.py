@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 import pytest
+
 from verdis.engine.dedup import deduplicate
 from verdis.models.finding import Finding
 from verdis.output.json_writer import write_findings_json

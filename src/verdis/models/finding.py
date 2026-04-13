@@ -45,7 +45,7 @@ class Finding(BaseModel):
     def validate_line_range(self) -> Finding:
         """Ensure line_start <= line_end."""
         if self.line_start > self.line_end:
-            msg = f"line_start ({self.line_start}) must be <= " f"line_end ({self.line_end})"
+            msg = f"line_start ({self.line_start}) must be <= line_end ({self.line_end})"
             raise ValueError(msg)
         return self
 

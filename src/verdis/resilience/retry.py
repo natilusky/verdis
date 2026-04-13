@@ -27,7 +27,7 @@ from verdis.exceptions import (
     OllamaUnavailableError,
 )
 
-__all__ = ["retry_llm", "create_retry_decorator"]
+__all__ = ["create_retry_decorator", "retry_llm"]
 
 logger = structlog.get_logger(__name__)
 

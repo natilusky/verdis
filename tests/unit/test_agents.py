@@ -34,7 +34,7 @@ class DummyAgent(AgentRunner):
         ]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_agent_runner_contract() -> None:
     """AgentRunner subclass produces Finding objects with agent metadata."""
     agent = DummyAgent()
@@ -42,7 +42,7 @@ async def test_agent_runner_contract() -> None:
         file_path="test.py",
         code="print('hello')",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -77,20 +77,22 @@ async def test_cto_agent_produces_findings() -> None:
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
-    mock_response.response = json.dumps([
-        {
-            "file_path": "app.py",
-            "line_start": 10,
-            "line_end": 15,
-            "severity": "MEDIUM",
-            "confidence": "Likely",
-            "title": "Missing input validation",
-            "description": "User input not validated.",
-            "evidence": "x = input()",
-            "suggestion": "Add validation.",
-            "rule_id": "ARCH001",
-        }
-    ])
+    mock_response.response = json.dumps(
+        [
+            {
+                "file_path": "app.py",
+                "line_start": 10,
+                "line_end": 15,
+                "severity": "MEDIUM",
+                "confidence": "Likely",
+                "title": "Missing input validation",
+                "description": "User input not validated.",
+                "evidence": "x = input()",
+                "suggestion": "Add validation.",
+                "rule_id": "ARCH001",
+            }
+        ]
+    )
     mock_response.tokens_per_second = 42.0
     mock_inference.analyze = AsyncMock(return_value=mock_response)
 
@@ -99,7 +101,7 @@ async def test_cto_agent_produces_findings() -> None:
         file_path="app.py",
         code="x = input()",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -127,7 +129,7 @@ async def test_cto_agent_handles_empty_response() -> None:
         file_path="app.py",
         code="pass",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -163,7 +165,9 @@ def _make_prompt_dir(tmp_path: Path, filename: str) -> Path:
     """Create a temp prompts directory with a placeholder prompt file."""
     prompts = tmp_path / "prompts"
     prompts.mkdir(exist_ok=True)
-    (prompts / filename).write_text("Prompt: {file_path} {language} {code_snippet} {project_context}")
+    (prompts / filename).write_text(
+        "Prompt: {file_path} {language} {code_snippet} {project_context}"
+    )
     return prompts
 
 
@@ -187,7 +191,7 @@ async def test_cto_agent_handles_think_blocks(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -216,7 +220,7 @@ async def test_cto_agent_handles_markdown_fences(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -245,7 +249,7 @@ async def test_cto_agent_handles_partial_json(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -273,7 +277,7 @@ async def test_secops_agent_multiple_cwe_ids(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -301,7 +305,7 @@ async def test_qa_agent_empty_suggested_test(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -324,7 +328,7 @@ async def test_agent_llm_timeout(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -346,7 +350,7 @@ async def test_agent_llm_connection_error(tmp_path: Path) -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
 
@@ -359,7 +363,7 @@ def test_agent_missing_prompt_file() -> None:
     from verdis.agents.cto import CTOAdvisor
 
     mock_inference = AsyncMock()
-    nonexistent = Path("/tmp/nonexistent_prompts_dir_xyz")  # noqa: S108
+    nonexistent = Path("/tmp/nonexistent_prompts_dir_xyz")
 
     with pytest.raises(FileNotFoundError, match="CTO prompt template not found"):
         CTOAdvisor(inference_engine=mock_inference, prompts_dir=nonexistent)

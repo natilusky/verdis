@@ -1,4 +1,5 @@
 """Tests for GracefulDegradation context reduction."""
+
 from __future__ import annotations
 
 import pytest
@@ -255,30 +256,22 @@ class TestDegradationSequence:
         results = list(range(100))
 
         # Full context
-        reduced_0 = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced_0 = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced_0) == 100
 
         # 50% context
         degradation.advance_degradation()
-        reduced_1 = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced_1 = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced_1) == 50
 
         # 25% context
         degradation.advance_degradation()
-        reduced_2 = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced_2 = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced_2) == 25
 
         # Code only
         degradation.advance_degradation()
-        reduced_3 = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced_3 = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced_3) == 0
 
 
@@ -287,9 +280,7 @@ class TestDegradationWithRealData:
 
     def test_reduce_context_dict_results(self, degradation):
         """Test reduce_context with dict result objects."""
-        results = [
-            {"relevance": i, "text": f"result {i}"} for i in range(10)
-        ]
+        results = [{"relevance": i, "text": f"result {i}"} for i in range(10)]
         reduced = degradation.reduce_context(results, 0.5)
         assert len(reduced) == 5
         assert all(isinstance(r, dict) for r in reduced)
@@ -334,23 +325,17 @@ class TestDegradationIntegration:
         results = list(range(100))
 
         # Start at full context
-        reduced = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced) == 100
 
         # Advance and reduce
         degradation.advance_degradation()
-        reduced = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced) == 50
 
         # Reset should go back to full
         degradation.reset()
-        reduced = degradation.reduce_context(
-            results, degradation.current_ratio
-        )
+        reduced = degradation.reduce_context(results, degradation.current_ratio)
         assert len(reduced) == 100
 
     def test_degradation_ratio_stable_beyond_max(self, degradation):

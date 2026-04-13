@@ -9,6 +9,7 @@ import subprocess
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from verdis.cli.daemon import (
     LABEL,
     _bootout_gracefully,
@@ -158,6 +159,7 @@ class TestInstall:
         mock_which.return_value = None
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -175,6 +177,7 @@ class TestInstall:
         mock_which.return_value = None
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -208,6 +211,7 @@ class TestUninstall:
         mock_plist_path.exists.return_value = False
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -230,6 +234,7 @@ class TestUninstall:
         mock_plist_path.exists.return_value = True
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -253,6 +258,7 @@ class TestStatus:
         mock_plist_path.exists.return_value = False
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -277,6 +283,7 @@ class TestStatus:
         )
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -301,6 +308,7 @@ class TestStatus:
         )
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -325,6 +333,7 @@ class TestStatus:
         )
 
         from typer.testing import CliRunner
+
         from verdis.cli.daemon import daemon_app
 
         runner = CliRunner()
@@ -394,7 +403,7 @@ class TestFullDiskAccessCheck:
         ):
             assert has_full_disk_access() is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_pass_when_has_access(self) -> None:
         """FullDiskAccessCheck should pass when access is available."""
         check = FullDiskAccessCheck()
@@ -402,7 +411,7 @@ class TestFullDiskAccessCheck:
             result = await check.run()
             assert result.status == CheckStatus.PASS
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_warn_when_no_access(self) -> None:
         """FullDiskAccessCheck should warn when access is denied."""
         check = FullDiskAccessCheck()
@@ -411,7 +420,7 @@ class TestFullDiskAccessCheck:
             assert result.status == CheckStatus.WARN
             assert result.fix is not None
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_pass_on_non_darwin(self) -> None:
         """FullDiskAccessCheck should pass on non-macOS platforms."""
         check = FullDiskAccessCheck()
@@ -430,7 +439,7 @@ class TestFullDiskAccessCheck:
 class TestDaemonStatusCheck:
     """Tests for the DaemonStatusCheck doctor check."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_warn_when_plist_missing(self) -> None:
         """DaemonStatusCheck should warn when plist is not installed."""
         check = DaemonStatusCheck()
@@ -440,7 +449,7 @@ class TestDaemonStatusCheck:
             assert result.status == CheckStatus.WARN
             assert "not installed" in result.message.lower()
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_pass_when_running(self) -> None:
         """DaemonStatusCheck should pass when daemon is running."""
         check = DaemonStatusCheck()
@@ -464,7 +473,7 @@ class TestDaemonStatusCheck:
             result = await check.run()
             assert result.status == CheckStatus.PASS
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_check_pass_on_non_darwin(self) -> None:
         """DaemonStatusCheck should pass on non-macOS platforms."""
         check = DaemonStatusCheck()

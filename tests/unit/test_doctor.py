@@ -6,7 +6,7 @@ import sqlite3
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest  # noqa: TCH002  — used at runtime for MonkeyPatch annotation and assertions
+import pytest  # noqa: TC002  — used at runtime for MonkeyPatch annotation and assertions
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -334,8 +334,9 @@ def test_get_all_checks_have_run_method() -> None:
 # ---------------------------------------------------------------------------
 
 
-from typer.testing import CliRunner  # noqa: E402
-from verdis.cli.main import app  # noqa: E402
+from typer.testing import CliRunner
+
+from verdis.cli.main import app
 
 runner = CliRunner()
 

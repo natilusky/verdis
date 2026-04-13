@@ -45,9 +45,7 @@ class TestGenerateStream:
         mock_http = _mock_http_client_with_lines(lines)
 
         with patch.object(client, "_get_client", return_value=mock_http):
-            tokens = [
-                token async for token in client.generate_stream("test-model", "Hello")
-            ]
+            tokens = [token async for token in client.generate_stream("test-model", "Hello")]
 
         assert tokens == ["Hello", " world", "!"]
 
@@ -61,9 +59,7 @@ class TestGenerateStream:
         mock_http = _mock_http_client_with_lines(lines)
 
         with patch.object(client, "_get_client", return_value=mock_http):
-            tokens = [
-                token async for token in client.generate_stream("test-model", "test")
-            ]
+            tokens = [token async for token in client.generate_stream("test-model", "test")]
 
         assert tokens == ["token"]
 
@@ -78,9 +74,7 @@ class TestGenerateStream:
         mock_http = _mock_http_client_with_lines(lines)
 
         with patch.object(client, "_get_client", return_value=mock_http):
-            tokens = [
-                token async for token in client.generate_stream("test-model", "test")
-            ]
+            tokens = [token async for token in client.generate_stream("test-model", "test")]
 
         assert tokens == ["first"]
 
@@ -92,8 +86,10 @@ class TestGenerateStream:
             side_effect=httpx.ConnectError("Connection refused"),
         )
 
-        with patch.object(client, "_get_client", return_value=mock_http), \
-             pytest.raises(OllamaConnectionError):
+        with (
+            patch.object(client, "_get_client", return_value=mock_http),
+            pytest.raises(OllamaConnectionError),
+        ):
             async for _ in client.generate_stream("test-model", "test"):
                 pass
 
@@ -105,8 +101,10 @@ class TestGenerateStream:
             side_effect=httpx.TimeoutException("Timed out"),
         )
 
-        with patch.object(client, "_get_client", return_value=mock_http), \
-             pytest.raises(OllamaTimeoutError):
+        with (
+            patch.object(client, "_get_client", return_value=mock_http),
+            pytest.raises(OllamaTimeoutError),
+        ):
             async for _ in client.generate_stream("test-model", "test"):
                 pass
 
@@ -117,9 +115,7 @@ class TestGenerateStream:
         mock_http = _mock_http_client_with_lines(lines)
 
         with patch.object(client, "_get_client", return_value=mock_http):
-            async for _ in client.generate_stream(
-                "test-model", "test", system="You are helpful"
-            ):
+            async for _ in client.generate_stream("test-model", "test", system="You are helpful"):
                 pass
 
         call_kwargs = mock_http.stream.call_args

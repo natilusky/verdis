@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.db.repos.project_repo import ProjectRepository
 from verdis.db.repos.session_repo import SessionRepository
 from verdis.db.repos.sqlite_store import SQLiteFindingsStore
@@ -16,14 +17,14 @@ async def _seed_project_with_findings(session_factory, count=3):
 
     project_id = await project_repo.save_project(
         name="test-project",
-        path="/tmp/test",  # noqa: S108
+        path="/tmp/test",
         file_count=5,
     )
     run_id = await session_repo.create_session(project_id)
 
     findings = [
         {
-            "file_path": f"/tmp/test/file{i}.py",  # noqa: S108
+            "file_path": f"/tmp/test/file{i}.py",
             "title": f"Test Finding {i}",
             "description": f"Description for finding {i}",
             "severity": ["CRITICAL", "HIGH", "MEDIUM"][i % 3],
@@ -40,7 +41,7 @@ async def _seed_project_with_findings(session_factory, count=3):
     return project_id, run_id
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestFindingsEndpoints:
     async def test_list_findings_requires_project_id(self, client):
         resp = await client.get("/api/findings")
@@ -48,7 +49,7 @@ class TestFindingsEndpoints:
 
     async def test_list_findings_empty(self, client, session_factory):
         repo = ProjectRepository(session_factory)
-        pid = await repo.save_project(name="empty", path="/tmp/empty")  # noqa: S108
+        pid = await repo.save_project(name="empty", path="/tmp/empty")
         resp = await client.get(f"/api/findings?project_id={pid}")
         assert resp.status_code == 200
         assert resp.json() == []

@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 import pytest
+
 from verdis.notifications.notify import _sanitize, send_notification
 
 
@@ -35,7 +36,7 @@ def _mock_process(returncode: int = 0, stderr: bytes = b"") -> AsyncMock:
 
 
 class TestSendNotification:
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_sends_osascript_command(self) -> None:
         mock_proc = _mock_process(returncode=0)
         with (
@@ -58,7 +59,7 @@ class TestSendNotification:
         assert "Test Message" in args[2]
         assert 'sound name "default"' in args[2]
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_no_sound(self) -> None:
         mock_proc = _mock_process(returncode=0)
         with (
@@ -75,7 +76,7 @@ class TestSendNotification:
         script = mock_exec.call_args[0][2]
         assert "sound name" not in script
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_respects_disabled(self) -> None:
         with (
             patch(
@@ -90,7 +91,7 @@ class TestSendNotification:
         assert result is False
         mock_exec.assert_not_called()
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_sanitizes_quotes_in_message(self) -> None:
         mock_proc = _mock_process(returncode=0)
         with (
@@ -109,7 +110,7 @@ class TestSendNotification:
         assert '"hello"' not in script.replace('\\"', "")
         assert '\\"hello\\"' in script
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_handles_osascript_not_found(self) -> None:
         with (
             patch(
@@ -124,7 +125,7 @@ class TestSendNotification:
 
         assert result is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_handles_timeout(self) -> None:
         mock_proc = _mock_process()
         mock_proc.communicate = AsyncMock(side_effect=TimeoutError)
@@ -141,7 +142,7 @@ class TestSendNotification:
 
         assert result is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_handles_nonzero_return(self) -> None:
         mock_proc = _mock_process(returncode=1, stderr=b"error")
         with (

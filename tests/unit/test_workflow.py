@@ -80,7 +80,7 @@ async def test_workflow_partial_failure_keeps_findings() -> None:
     """Workflow keeps findings from successful files when others fail."""
     call_count = {"n": 0}
 
-    async def _analyze_side_effect(ctx):  # noqa: ANN001, ARG001
+    async def _analyze_side_effect(ctx):
         call_count["n"] += 1
         if call_count["n"] == 1:
             return [_make_finding()]
@@ -92,7 +92,7 @@ async def test_workflow_partial_failure_keeps_findings() -> None:
     workflow = AnalysisWorkflow(crew=mock_crew)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
         project_id="proj-001",
         files=[
@@ -168,7 +168,7 @@ async def test_workflow_persist_error_sets_state_error() -> None:
     )
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
         project_id="proj-001",
         files=[("app.py", "x = 1", "python")],
@@ -189,7 +189,7 @@ async def test_workflow_empty_files_list() -> None:
     workflow = AnalysisWorkflow(crew=mock_crew)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
         project_id="proj-001",
         files=[],
@@ -206,7 +206,7 @@ async def test_workflow_failed_files_tracked() -> None:
     """Failed files are tracked in state.failed_files; other findings kept."""
     call_count = {"n": 0}
 
-    async def _analyze_side_effect(ctx):  # noqa: ANN001
+    async def _analyze_side_effect(ctx):
         call_count["n"] += 1
         if call_count["n"] == 2:
             raise RuntimeError("Parse error")
@@ -218,7 +218,7 @@ async def test_workflow_failed_files_tracked() -> None:
     workflow = AnalysisWorkflow(crew=mock_crew)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
         project_id="proj-001",
         files=[

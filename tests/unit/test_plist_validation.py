@@ -8,6 +8,7 @@ import string
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+
 from verdis.cli.daemon import generate_plist, validate_plist_string
 
 # ---------------------------------------------------------------------------
@@ -43,9 +44,9 @@ class TestGeneratePlist:
         prog_args = parsed["ProgramArguments"]
         assert isinstance(prog_args, list)
         assert len(prog_args) > 0
-        assert prog_args[0].startswith(
-            "/"
-        ), f"ProgramArguments[0] must be absolute, got: {prog_args[0]!r}"
+        assert prog_args[0].startswith("/"), (
+            f"ProgramArguments[0] must be absolute, got: {prog_args[0]!r}"
+        )
 
     def test_process_type_is_background(self) -> None:
         raw = generate_plist("/usr/local/bin/uv", "/Users/dev/project")

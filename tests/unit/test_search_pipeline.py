@@ -184,9 +184,7 @@ class TestSearchPipeline:
 
         # Run multiple searches concurrently
         queries = ["query1", "query2", "query3"]
-        results_list = await _asyncio.gather(
-            *[pipeline.search(q) for q in queries]
-        )
+        results_list = await _asyncio.gather(*[pipeline.search(q) for q in queries])
 
         # All should complete successfully
         assert len(results_list) == 3

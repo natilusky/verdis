@@ -82,7 +82,7 @@ class BM25Search:
         start = time.monotonic()
         async with self._session_factory() as session:
             # Clear existing FTS data
-            await session.execute(text(f"DELETE FROM {FTS_TABLE}"))  # noqa: S608
+            await session.execute(text(f"DELETE FROM {FTS_TABLE}"))
 
             # Insert chunks in batches
             for chunk in chunks:

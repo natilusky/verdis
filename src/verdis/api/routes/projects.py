@@ -7,7 +7,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from verdis.api.deps import get_project_repo
-from verdis.db.repos.project_repo import ProjectRepository  # noqa: TCH001
+from verdis.db.repos.project_repo import ProjectRepository  # noqa: TC001
 
 router = APIRouter(prefix="/api", tags=["projects"])
 

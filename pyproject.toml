@@ -170,36 +170,7 @@ exclude_lines = [
 ]
 fail_under = 80
 
-[tool.ruff]
-line-length = 100
-# Exclude intentionally vulnerable golden test fixtures from linting
-extend-exclude = ["tests/eval/fixtures/goldens"]
-
-[tool.ruff.lint]
-select = [
-    "E", "W",    # pycodestyle
-    "F",         # pyflakes
-    "I",         # isort
-    "UP",        # pyupgrade
-    "B",         # flake8-bugbear
-    "SIM",       # flake8-simplify
-    "TCH",       # flake8-type-checking
-    "S",         # flake8-bandit (security)
-    "PERF",      # perflint
-    "RUF",       # ruff-specific rules
-    "PTH",       # flake8-use-pathlib
-    "FURB",      # refurb (modernization)
-    "LOG",       # flake8-logging
-]
-ignore = [
-    "S101",      # assert used (needed in tests)
-    "S603",      # subprocess call - check for untrusted input
-    "S607",      # partial executable path
-]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S106", "S105"]
-"examples/**/*.py" = ["S101", "S105", "S106", "S608"]
+# Ruff config lives in .ruff.toml (takes precedence over pyproject.toml)
 
 [tool.inline-snapshot]
 format-command = "ruff format --stdin-filename {filename}"

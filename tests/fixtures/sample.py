@@ -25,6 +25,7 @@ def risky_operation():
 # SQL injection risk
 def get_user(user_id):
     import sqlite3
+
     conn = sqlite3.connect("db.sqlite")
     cursor = conn.cursor()
     cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")

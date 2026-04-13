@@ -13,9 +13,9 @@ import pytest
 ragas = pytest.importorskip("ragas")
 
 try:
-    from ragas.metrics.collections import NoiseSensitivity  # noqa: E402
+    from ragas.metrics.collections import NoiseSensitivity
 except ImportError:
-    from ragas.metrics import NoiseSensitivity  # noqa: E402
+    from ragas.metrics import NoiseSensitivity
 
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 

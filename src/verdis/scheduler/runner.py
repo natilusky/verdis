@@ -108,8 +108,8 @@ class DaemonRunner:
         if not self._enable_caffeinate:
             return
         try:
-            self._caffeinate_proc = subprocess.Popen(  # noqa: S603
-                ["caffeinate", "-i", "-w", str(os.getpid())],  # noqa: S607
+            self._caffeinate_proc = subprocess.Popen(
+                ["caffeinate", "-i", "-w", str(os.getpid())],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )

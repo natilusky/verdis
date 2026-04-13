@@ -38,9 +38,7 @@ class TestFullAnalysisFlow:
             code = read_file(sample_file)
             language = detect_language(str(sample_file))
 
-            prompt_path = (
-                Path(__file__).parent.parent.parent / "prompts" / "cto_advisor.md"
-            )
+            prompt_path = Path(__file__).parent.parent.parent / "prompts" / "cto_advisor.md"
             template = prompt_path.read_text(encoding="utf-8")
             prompt = engine.build_analysis_prompt(
                 code=code,

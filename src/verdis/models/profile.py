@@ -27,9 +27,7 @@ class ProjectProfile(BaseModel):
     total_lines: int = 0
     dependencies: list[str] = Field(default_factory=list)
     frameworks: list[str] = Field(default_factory=list)
-    generated_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=UTC)
-    )
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(tz=UTC))
 
     @classmethod
     def from_directory(cls, path: str | Path) -> ProjectProfile:
@@ -78,9 +76,18 @@ class ProjectProfile(BaseModel):
         }
 
         skip_dirs = {
-            ".git", ".venv", "venv", "node_modules", "__pycache__",
-            ".pytest_cache", ".ruff_cache", "dist", "build", ".eggs",
-            ".mypy_cache", ".pyright",
+            ".git",
+            ".venv",
+            "venv",
+            "node_modules",
+            "__pycache__",
+            ".pytest_cache",
+            ".ruff_cache",
+            "dist",
+            "build",
+            ".eggs",
+            ".mypy_cache",
+            ".pyright",
         }
 
         for file_path in root.rglob("*"):
@@ -95,9 +102,7 @@ class ProjectProfile(BaseModel):
                 languages[lang] = languages.get(lang, 0) + 1
                 file_count += 1
                 try:
-                    total_lines += sum(
-                        1 for _ in file_path.open(encoding="utf-8", errors="ignore")
-                    )
+                    total_lines += sum(1 for _ in file_path.open(encoding="utf-8", errors="ignore"))
                 except (OSError, UnicodeDecodeError):
                     logger.debug(
                         "file_line_count_failed",

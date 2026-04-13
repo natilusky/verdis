@@ -34,7 +34,8 @@ class TestReviewCommand:
         """Verify --model flag is accepted and forwarded."""
         with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
-                app, ["review", str(tmp_path), "--model", "test-model"],
+                app,
+                ["review", str(tmp_path), "--model", "test-model"],
             )
             assert result.exit_code == 0
             mock_run.assert_called_once()
@@ -47,7 +48,8 @@ class TestReviewCommand:
         """Verify --output-file flag is accepted and forwarded."""
         with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
-                app, ["review", str(tmp_path), "--output-file", "out.json"],
+                app,
+                ["review", str(tmp_path), "--output-file", "out.json"],
             )
             assert result.exit_code == 0
             mock_run.assert_called_once()

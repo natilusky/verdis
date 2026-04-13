@@ -17,7 +17,7 @@ _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 def set_session_factory(factory: async_sessionmaker[AsyncSession]) -> None:
     """Configure the shared session factory (called once at startup)."""
-    global _session_factory  # noqa: PLW0603
+    global _session_factory
     _session_factory = factory
 
 

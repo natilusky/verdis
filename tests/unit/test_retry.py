@@ -1,4 +1,5 @@
 """Tests for retry logic with exponential backoff."""
+
 from __future__ import annotations
 
 import pytest
@@ -122,6 +123,7 @@ class TestRetryLlmDecorator:
 
     def test_preserves_function_metadata(self) -> None:
         """Test that decorator preserves function name and docstring."""
+
         @retry_llm
         def my_function() -> str:
             """Original docstring."""
@@ -184,9 +186,7 @@ class TestCreateRetryDecorator:
     def test_custom_retry_exceptions(self) -> None:
         """Test custom set of retryable exceptions."""
         call_count = 0
-        decorator = create_retry_decorator(
-            retry_exceptions=(ValueError,)
-        )
+        decorator = create_retry_decorator(retry_exceptions=(ValueError,))
 
         @decorator
         def value_error_func() -> None:
@@ -204,9 +204,7 @@ class TestCreateRetryDecorator:
     def test_custom_exceptions_doesnt_retry_others(self) -> None:
         """Test that custom exceptions don't retry unlisted exceptions."""
         call_count = 0
-        decorator = create_retry_decorator(
-            retry_exceptions=(ValueError,)
-        )
+        decorator = create_retry_decorator(retry_exceptions=(ValueError,))
 
         @decorator
         def type_error_func() -> None:
@@ -283,9 +281,7 @@ class TestCreateRetryDecorator:
         import time
 
         call_count = 0
-        decorator = create_retry_decorator(
-            max_attempts=3, base_wait=0.01, max_wait=0.05
-        )
+        decorator = create_retry_decorator(max_attempts=3, base_wait=0.01, max_wait=0.05)
 
         @decorator
         def slow_func() -> str:
@@ -352,6 +348,7 @@ class TestRetryWithDifferentExceptionTypes:
 
     def test_exception_message_preserved(self) -> None:
         """Test that exception message is preserved."""
+
         @retry_llm
         def always_fails() -> None:
             raise LlmTimeoutError("custom timeout message")

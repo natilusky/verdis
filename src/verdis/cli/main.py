@@ -49,8 +49,8 @@ app.command(name="stats")(stats_command)
 _cancel_requested = False
 
 
-def _handle_sigint(signum: int, frame: object) -> None:  # noqa: ARG001
-    global _cancel_requested  # noqa: PLW0603
+def _handle_sigint(signum: int, frame: object) -> None:
+    global _cancel_requested
     _cancel_requested = True
 
 
@@ -264,7 +264,7 @@ async def _run_review(
     trace: bool = False,
 ) -> None:
     """Async implementation of the review command."""
-    global _cancel_requested  # noqa: PLW0603
+    global _cancel_requested
     _cancel_requested = False
 
     # Optional OTel tracing to local Jaeger
@@ -286,7 +286,7 @@ async def _run_review(
     from verdis.db.repos.sqlite_store import SQLiteFindingsStore
     from verdis.llm.inference import InferenceEngine
     from verdis.llm.ollama_client import OllamaClient
-    from verdis.models.finding import Finding  # noqa: TCH001
+    from verdis.models.finding import Finding  # noqa: TC001
     from verdis.utils.file_handler import detect_language, read_directory, read_file
 
     start_time = time.monotonic()
@@ -495,14 +495,14 @@ async def _run_review(
 # ---------------------------------------------------------------------------
 
 try:
-    import fastapi as _fastapi  # noqa: E402, F401
-    import uvicorn as _uvicorn  # noqa: E402, F401
+    import fastapi as _fastapi
+    import uvicorn as _uvicorn
 
     del _uvicorn, _fastapi
 except ImportError:
     pass  # Dashboard extras (uvicorn, fastapi) not installed
 else:
-    from verdis.cli.serve import serve_command  # noqa: E402
+    from verdis.cli.serve import serve_command
 
     app.command(name="serve")(serve_command)
 

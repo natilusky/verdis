@@ -1,4 +1,5 @@
 """Tests for circuit breaker fault tolerance."""
+
 from __future__ import annotations
 
 import asyncio
@@ -279,6 +280,7 @@ class TestCircuitBreakerAsDecorator:
         cb = CircuitBreaker("test")
 
         with pytest.raises(TypeError, match="requires async functions"):
+
             @cb
             def sync_func() -> str:
                 return "success"

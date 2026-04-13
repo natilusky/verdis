@@ -32,7 +32,7 @@ def fetch_user_data(user_id: int, db_connection: Any) -> dict | None:
         cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
         result = cursor.fetchone()
         return result  # noqa: RET504
-    except Exception as e:
+    except Exception:
         logger.error("Failed to fetch user", user_id=user_id, exc_info=True)
         raise
 
@@ -57,7 +57,7 @@ def process_file_safely(file_path: str) -> str:
     try:
         content = path.read_text(encoding="utf-8")
         return content.upper()
-    except OSError as e:
+    except OSError:
         logger.error("Failed to read file", path=file_path, exc_info=True)
         raise
 
@@ -80,7 +80,7 @@ async def fetch_data_concurrently(urls: list[str]) -> list[dict]:
             import asyncio
 
             results = await asyncio.gather(*tasks, return_exceptions=False)
-    except Exception as e:
+    except Exception:
         logger.error("Concurrent fetch failed", exc_info=True)
         raise
 

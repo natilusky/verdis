@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+
 from verdis.scheduler.idle import CpuSnapshot, FakeIdleBackend, IdleGuard, IdleGuardConfig
 from verdis.scheduler.scheduler import VerdisScheduler, _idle_job_wrapper
 

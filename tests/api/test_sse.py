@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.db.repos.project_repo import ProjectRepository
 from verdis.db.repos.session_repo import SessionRepository
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestSSEEndpoint:
     async def test_stream_requires_run_id(self, client):
         resp = await client.get("/api/stream/findings")
@@ -27,7 +28,7 @@ class TestSSEEndpoint:
         repo = ProjectRepository(session_factory)
         session_repo = SessionRepository(session_factory)
 
-        pid = await repo.save_project(name="test", path="/tmp/sse-test")  # noqa: S108
+        pid = await repo.save_project(name="test", path="/tmp/sse-test")
         run_id = await session_repo.create_session(pid)
         await session_repo.complete_session(run_id, findings_count=0, duration_seconds=1.0)
 

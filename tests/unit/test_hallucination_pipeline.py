@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.models.finding import Finding
-from verdis.validation.pipeline import HallucinationPipeline, PipelineConfig, PipelineMetrics
+from verdis.validation.pipeline import HallucinationPipeline, PipelineConfig
 
 SAMPLE_PYTHON = """\
 import os

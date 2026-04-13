@@ -73,7 +73,7 @@ def _mock_db():
     }
 
 
-@pytest.fixture()
+@pytest.fixture
 def mock_infra(tmp_path: Path):
     """Fixture that mocks all infrastructure: DB, LLM, prompts, file I/O."""
     # Create a fake prompts dir with at least one file
@@ -105,9 +105,7 @@ def mock_infra(tmp_path: Path):
 class TestReviewSingleFile:
     """Test reviewing a single file with mocked agents."""
 
-    def test_review_single_file_with_mock_agents(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_single_file_with_mock_agents(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "example.py"
         source.write_text("x = 1\n")
 
@@ -127,9 +125,7 @@ class TestReviewSingleFile:
 class TestReviewDirectory:
     """Test reviewing a directory with mocked agents."""
 
-    def test_review_directory_with_mock_agents(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_directory_with_mock_agents(self, tmp_path: Path, mock_infra: dict) -> None:
         src_dir = tmp_path / "src"
         src_dir.mkdir()
         (src_dir / "a.py").write_text("a = 1\n")
@@ -151,54 +147,56 @@ class TestReviewDirectory:
 class TestAgentSelection:
     """Tests for --single-agent and --agents flag behaviour."""
 
-    def test_review_single_agent_flag(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_single_agent_flag(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "single.py"
         source.write_text("x = 1\n")
 
-        with patch(
-            "verdis.agents.crew.VerdisCrew.analyze",
-            new_callable=AsyncMock,
-            return_value=[],
-        ), patch(
-            "verdis.agents.crew.VerdisCrew.__init__",
-            return_value=None,
-        ) as mock_init:
+        with (
+            patch(
+                "verdis.agents.crew.VerdisCrew.analyze",
+                new_callable=AsyncMock,
+                return_value=[],
+            ),
+            patch(
+                "verdis.agents.crew.VerdisCrew.__init__",
+                return_value=None,
+            ) as mock_init,
+        ):
             result = runner.invoke(app, ["review", str(source), "--single-agent"])
 
         assert result.exit_code == 0, result.stdout
         # VerdisCrew should have been constructed with exactly 1 agent (CTO)
         mock_init.assert_called_once()
-        agents_arg = mock_init.call_args[1].get("agents", mock_init.call_args[0][0] if mock_init.call_args[0] else [])
+        agents_arg = mock_init.call_args[1].get(
+            "agents", mock_init.call_args[0][0] if mock_init.call_args[0] else []
+        )
         assert len(agents_arg) == 1
 
-    def test_review_agents_flag_filtering(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_agents_flag_filtering(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "filter.py"
         source.write_text("x = 1\n")
 
-        with patch(
-            "verdis.agents.crew.VerdisCrew.analyze",
-            new_callable=AsyncMock,
-            return_value=[],
-        ), patch(
-            "verdis.agents.crew.VerdisCrew.__init__",
-            return_value=None,
-        ) as mock_init:
-            result = runner.invoke(
-                app, ["review", str(source), "--agents", "cto,secops"]
-            )
+        with (
+            patch(
+                "verdis.agents.crew.VerdisCrew.analyze",
+                new_callable=AsyncMock,
+                return_value=[],
+            ),
+            patch(
+                "verdis.agents.crew.VerdisCrew.__init__",
+                return_value=None,
+            ) as mock_init,
+        ):
+            result = runner.invoke(app, ["review", str(source), "--agents", "cto,secops"])
 
         assert result.exit_code == 0, result.stdout
         mock_init.assert_called_once()
-        agents_arg = mock_init.call_args[1].get("agents", mock_init.call_args[0][0] if mock_init.call_args[0] else [])
+        agents_arg = mock_init.call_args[1].get(
+            "agents", mock_init.call_args[0][0] if mock_init.call_args[0] else []
+        )
         assert len(agents_arg) == 2
 
-    def test_review_invalid_agents_flag(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_invalid_agents_flag(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "bad.py"
         source.write_text("x = 1\n")
 
@@ -211,9 +209,7 @@ class TestAgentSelection:
 class TestOfflineMode:
     """Test that --offline skips the Ollama health check."""
 
-    def test_review_offline_mode_skips_health_check(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_offline_mode_skips_health_check(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "offline.py"
         source.write_text("x = 1\n")
 
@@ -235,23 +231,24 @@ class TestOfflineMode:
 class TestOutputFormats:
     """Tests for --output json and --output markdown."""
 
-    def test_review_json_output(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_json_output(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "target.py"
         source.write_text("x = 1\n")
         out_file = tmp_path / "output.json"
 
         findings = [_make_finding(file_path=str(source))]
 
-        with patch(
-            "verdis.agents.crew.VerdisCrew.analyze",
-            new_callable=AsyncMock,
-            return_value=findings,
-        ), patch(
-            "verdis.output.json_writer.write_findings_json",
-            return_value=out_file,
-        ) as mock_write:
+        with (
+            patch(
+                "verdis.agents.crew.VerdisCrew.analyze",
+                new_callable=AsyncMock,
+                return_value=findings,
+            ),
+            patch(
+                "verdis.output.json_writer.write_findings_json",
+                return_value=out_file,
+            ) as mock_write,
+        ):
             result = runner.invoke(
                 app,
                 [
@@ -270,23 +267,24 @@ class TestOutputFormats:
         written_findings = mock_write.call_args[0][0]
         assert len(written_findings) == 1
 
-    def test_review_markdown_output(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_markdown_output(self, tmp_path: Path, mock_infra: dict) -> None:
         source = tmp_path / "target.py"
         source.write_text("x = 1\n")
         out_file = tmp_path / "report.md"
 
         findings = [_make_finding(file_path=str(source))]
 
-        with patch(
-            "verdis.agents.crew.VerdisCrew.analyze",
-            new_callable=AsyncMock,
-            return_value=findings,
-        ), patch(
-            "verdis.output.markdown_writer.write_findings_markdown",
-            return_value=out_file,
-        ) as mock_write:
+        with (
+            patch(
+                "verdis.agents.crew.VerdisCrew.analyze",
+                new_callable=AsyncMock,
+                return_value=findings,
+            ),
+            patch(
+                "verdis.output.markdown_writer.write_findings_markdown",
+                return_value=out_file,
+            ) as mock_write,
+        ):
             result = runner.invoke(
                 app,
                 [
@@ -308,9 +306,7 @@ class TestOutputFormats:
 class TestEdgeCases:
     """Tests for no-files and cancel scenarios."""
 
-    def test_review_no_files_found(
-        self, tmp_path: Path, mock_infra: dict
-    ) -> None:
+    def test_review_no_files_found(self, tmp_path: Path, mock_infra: dict) -> None:
         empty_dir = tmp_path / "empty"
         empty_dir.mkdir()
 

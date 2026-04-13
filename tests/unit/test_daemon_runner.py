@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
 from verdis.scheduler.runner import DaemonRunner
 
 if TYPE_CHECKING:
@@ -187,7 +188,7 @@ class TestCaffeinateLifecycle:
 class TestRunLifecycle:
     """Test the full run() lifecycle with mocked scheduler."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_run_starts_scheduler_and_waits(self, tmp_path: Path) -> None:
         db_path = tmp_path / "verdis.db"
         db_path.touch()
@@ -227,7 +228,7 @@ class TestRunLifecycle:
         mock_scheduler.shutdown.assert_awaited_once_with(wait=True)
         assert verdis_dir.is_dir()
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_run_cleans_up_caffeinate_on_shutdown(self, tmp_path: Path) -> None:
         db_path = tmp_path / "verdis.db"
         db_path.touch()
@@ -270,7 +271,7 @@ class TestRunLifecycle:
         mock_proc.terminate.assert_called_once()
         mock_proc.wait.assert_called_once_with(timeout=5)
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_run_cleans_up_on_scheduler_error(self, tmp_path: Path) -> None:
         db_path = tmp_path / "verdis.db"
         db_path.touch()
