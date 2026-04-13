@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from verdis.config.settings import VerdisConfig
+from verdis.config.settings import get_config
 from verdis.llm.ollama_client import OllamaClient, OllamaConnectionError
 
 models_app = typer.Typer(
@@ -73,7 +73,7 @@ def check_models() -> None:
 
 async def _check_models() -> None:
     """Async implementation of model check."""
-    cfg = VerdisConfig()
+    cfg = get_config()
     required_models = [cfg.models.default_model, cfg.models.fallback_model]
 
     client = OllamaClient()
@@ -133,13 +133,12 @@ def _pull_model(model_name: str) -> None:
     import subprocess
 
     try:
-        result = subprocess.run(
+        subprocess.run(  # noqa: S603
             ["ollama", "pull", model_name],  # noqa: S607
             check=True,
             capture_output=False,
         )
-        if result.returncode == 0:
-            console.print(f"[green]Successfully pulled {model_name}.[/green]")
+        console.print(f"[green]Successfully pulled {model_name}.[/green]")
     except FileNotFoundError:
         err_console.print(
             "[bold red]Error:[/bold red] 'ollama' command not found. "

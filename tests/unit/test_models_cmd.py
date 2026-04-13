@@ -118,7 +118,7 @@ class TestModelsCheck:
                 new_callable=AsyncMock,
             ),
             patch(
-                "verdis.cli.models.VerdisConfig",
+                "verdis.cli.models.get_config",
                 return_value=_mock_config(),
             ),
         ):
@@ -140,7 +140,7 @@ class TestModelsCheck:
                 new_callable=AsyncMock,
             ),
             patch(
-                "verdis.cli.models.VerdisConfig",
+                "verdis.cli.models.get_config",
                 return_value=_mock_config(),
             ),
         ):
@@ -161,7 +161,7 @@ class TestModelsCheck:
                 new_callable=AsyncMock,
             ),
             patch(
-                "verdis.cli.models.VerdisConfig",
+                "verdis.cli.models.get_config",
                 return_value=_mock_config(),
             ),
         ):
@@ -184,7 +184,7 @@ class TestModelsCheck:
                 new_callable=AsyncMock,
             ),
             patch(
-                "verdis.cli.models.VerdisConfig",
+                "verdis.cli.models.get_config",
                 return_value=_mock_config(),
             ),
         ):

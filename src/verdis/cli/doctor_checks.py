@@ -136,7 +136,10 @@ class ModelsAvailableCheck:
                 cfg = get_config()
                 self.required_models = [cfg.models.default_model, cfg.models.fallback_model]
             except Exception:
-                self.required_models = ["qwen2.5-coder:14b", "qwen3:4b"]
+                from verdis.config.settings import ModelsConfig
+
+                defaults = ModelsConfig()
+                self.required_models = [defaults.default_model, defaults.fallback_model]
 
     async def run(self) -> CheckResult:
         try:
@@ -351,9 +354,9 @@ class SqliteIntegrityCheck:
             return CheckResult(
                 name=self.name,
                 status=CheckStatus.WARN,
-                message=f"Database not found at {self.db_path}. Run `verdis init` first.",
+                message=f"Database not found at {self.db_path}. Run `verdis config init` first.",
                 category=self.category,
-                fix="verdis init",
+                fix="verdis config init",
             )
 
         try:
@@ -442,9 +445,9 @@ class IndexFreshCheck:
             return CheckResult(
                 name=self.name,
                 status=CheckStatus.WARN,
-                message=f"Database not found at {self.db_path}. Run `verdis init` first.",
+                message=f"Database not found at {self.db_path}. Run `verdis config init` first.",
                 category=self.category,
-                fix="verdis init",
+                fix="verdis config init",
             )
 
         try:
@@ -473,10 +476,10 @@ class IndexFreshCheck:
                     name=self.name,
                     status=CheckStatus.WARN,
                     message=(
-                        "Embeddings table not found. Run `verdis index <path>` to build the index."
+                        "Embeddings table not found. Run `verdis review <path>` to build the index."
                     ),
                     category=self.category,
-                    fix="verdis index <project-path>",
+                    fix="verdis review <project-path> (builds index automatically)",
                 )
 
             count_rows = conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()
@@ -488,10 +491,10 @@ class IndexFreshCheck:
                     status=CheckStatus.WARN,
                     message=(
                         "Embeddings table is empty. "
-                        "Run `verdis index <path>` to index your project."
+                        "Run `verdis review <path>` to index your project."
                     ),
                     category=self.category,
-                    fix="verdis index <project-path>",
+                    fix="verdis review <project-path> (builds index automatically)",
                     details={"embedding_count": 0},
                 )
 

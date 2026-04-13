@@ -87,9 +87,12 @@ class FallbackChain:
         Returns:
             List of ModelConfig in default priority order.
         """
-        primary_name = "qwen2.5-coder:14b"
-        fallback_name = "qwen3:4b"
-        primary_timeout = 300.0
+        from verdis.config.settings import ModelsConfig
+
+        defaults = ModelsConfig()
+        primary_name = defaults.default_model
+        fallback_name = defaults.fallback_model
+        primary_timeout = float(defaults.inference_timeout)
         fallback_timeout = 120.0
         try:
             from verdis.config import get_config
