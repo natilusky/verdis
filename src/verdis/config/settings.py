@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -54,12 +54,11 @@ class OutputConfig(BaseModel):
 
 
 class NotificationsConfig(BaseModel):
-    """Notification configuration."""
+    """Notification configuration (macOS native only)."""
 
     model_config = {"extra": "forbid"}
 
-    email_on_completion: bool = False
-    slack_webhook: SecretStr | None = None
+    enabled: bool = True
 
 
 class LoggingConfig(BaseModel):
@@ -88,6 +87,16 @@ class CacheConfig(BaseModel):
     max_size_mb: int = Field(default=500, ge=1, le=10000)
 
 
+class SchedulerConfig(BaseModel):
+    """Scheduler idle-detection configuration."""
+
+    model_config = {"extra": "forbid"}
+
+    idle_timeout_seconds: float = Field(default=300.0, ge=30, le=86400)
+    cpu_threshold_percent: float = Field(default=10.0, ge=1, le=100)
+    poll_interval_seconds: float = Field(default=30.0, ge=5, le=600)
+
+
 class VerdisConfig(BaseSettings):
     """Root Verdis configuration model.
 
@@ -101,7 +110,6 @@ class VerdisConfig(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="VERDIS_",
         env_nested_delimiter="__",
-        toml_file=[".verdis.toml"],
         extra="forbid",
     )
 
@@ -109,6 +117,7 @@ class VerdisConfig(BaseSettings):
     analysis: AnalysisConfig = AnalysisConfig()
     output: OutputConfig = OutputConfig()
     notifications: NotificationsConfig = NotificationsConfig()
+    scheduler: SchedulerConfig = SchedulerConfig()
     logging: LoggingConfig = LoggingConfig()
     cache: CacheConfig = CacheConfig()
 

@@ -52,10 +52,6 @@ def show(
 
     data: dict[str, Any] = cfg.model_dump(mode="json")
 
-    # Mask secrets
-    if data.get("notifications", {}).get("slack_webhook") is not None:
-        data["notifications"]["slack_webhook"] = "***"
-
     if as_json:
         console.print(json.dumps(data, indent=2, default=str))
         return
@@ -87,10 +83,7 @@ def show(
         tbl.add_column("Key", style="cyan", no_wrap=True)
         tbl.add_column("Value")
         for key, value in section_data.items():
-            display_value = str(value)
-            if section_name == "notifications" and key == "slack_webhook" and value is not None:
-                display_value = "***"
-            tbl.add_row(key, display_value)
+            tbl.add_row(key, str(value))
         console.print(tbl)
         console.print()
 

@@ -30,10 +30,18 @@ logger = structlog.get_logger(__name__)
 state: dict[str, bool] = {"quiet": False, "verbose": False}
 
 from verdis.cli.config_cmd import config_app  # noqa: E402
+from verdis.cli.daemon import daemon_app  # noqa: E402
 from verdis.cli.doctor_cmd import doctor as doctor_command  # noqa: E402
+from verdis.cli.models import models_app  # noqa: E402
+from verdis.cli.schedule import schedule_app  # noqa: E402
+from verdis.cli.stats import stats as stats_command  # noqa: E402
 
 app.add_typer(config_app, name="config")
+app.add_typer(daemon_app, name="daemon")
+app.add_typer(models_app, name="models")
+app.add_typer(schedule_app, name="schedule")
 app.command(name="doctor")(doctor_command)
+app.command(name="stats")(stats_command)
 
 # ---------------------------------------------------------------------------
 # Signal handling for graceful cancel
@@ -209,6 +217,9 @@ def review(
     min_confidence: float = typer.Option(
         0.25, "--min-confidence", help="Minimum confidence threshold (0.0-1.0)"
     ),
+    trace: bool = typer.Option(
+        False, "--trace", help="Enable OpenTelemetry tracing (export to Jaeger at localhost:4317)"
+    ),
 ) -> None:
     """Analyze a file or directory with the Verdis multi-agent system."""
     # Resolve hallucination mitigation mode
@@ -230,6 +241,7 @@ def review(
             single_agent=single_agent,
             passes=passes,
             min_confidence=min_confidence,
+            trace=trace,
         )
     )
 
@@ -249,10 +261,24 @@ async def _run_review(
     single_agent: bool = False,
     passes: int = 3,
     min_confidence: float = 0.25,
+    trace: bool = False,
 ) -> None:
     """Async implementation of the review command."""
     global _cancel_requested  # noqa: PLW0603
     _cancel_requested = False
+
+    # Optional OTel tracing to local Jaeger
+    tracing_cleanup = None
+    if trace:
+        from verdis.observability.tracing import (
+            instrument_httpx,
+            instrument_sqlalchemy,
+            setup_tracing,
+        )
+
+        tracing_cleanup = setup_tracing()
+        instrument_httpx()
+        console.print("[dim]Tracing enabled → Jaeger at localhost:16686[/dim]")
 
     from verdis.db.engine import get_engine, get_session_factory, init_db
     from verdis.db.repos.project_repo import ProjectRepository
@@ -269,6 +295,11 @@ async def _run_review(
     engine = get_engine()
     await init_db(engine)
     session_factory = get_session_factory(engine)
+
+    if trace and tracing_cleanup is not None:
+        from verdis.observability.tracing import instrument_sqlalchemy
+
+        instrument_sqlalchemy(engine)
     project_repo = ProjectRepository(session_factory)
     session_repo = SessionRepository(session_factory)
     findings_store = SQLiteFindingsStore(session_factory)
@@ -453,6 +484,10 @@ async def _run_review(
     console.print(
         f"\n[dim]Analysis complete in {duration:.1f}s — {len(all_findings)} total findings.[/dim]"
     )
+
+    # Flush pending OTel spans before exit
+    if tracing_cleanup is not None:
+        tracing_cleanup()
 
 
 # ---------------------------------------------------------------------------

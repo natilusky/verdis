@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import platform
 import shutil
 import sqlite3
@@ -135,7 +136,10 @@ class ModelsAvailableCheck:
                 cfg = get_config()
                 self.required_models = [cfg.models.default_model, cfg.models.fallback_model]
             except Exception:
-                self.required_models = ["qwen2.5-coder:14b", "qwen3:4b"]
+                from verdis.config.settings import ModelsConfig
+
+                defaults = ModelsConfig()
+                self.required_models = [defaults.default_model, defaults.fallback_model]
 
     async def run(self) -> CheckResult:
         try:
@@ -196,8 +200,7 @@ class MemoryAvailableCheck:
                     name=self.name,
                     status=CheckStatus.PASS,
                     message=(
-                        f"Available RAM: {available_gb:.1f} GB "
-                        f"(threshold: {threshold_gb:.0f} GB)."
+                        f"Available RAM: {available_gb:.1f} GB (threshold: {threshold_gb:.0f} GB)."
                     ),
                     category=self.category,
                 )
@@ -312,7 +315,7 @@ class DiskSpaceCheck:
                     name=self.name,
                     status=CheckStatus.PASS,
                     message=(
-                        f"Free disk space: {free_gb:.1f} GB " f"(threshold: {threshold_gb:.0f} GB)."
+                        f"Free disk space: {free_gb:.1f} GB (threshold: {threshold_gb:.0f} GB)."
                     ),
                     category=self.category,
                 )
@@ -351,9 +354,9 @@ class SqliteIntegrityCheck:
             return CheckResult(
                 name=self.name,
                 status=CheckStatus.WARN,
-                message=f"Database not found at {self.db_path}. Run `verdis init` first.",
+                message=f"Database not found at {self.db_path}. Run `verdis config init` first.",
                 category=self.category,
-                fix="verdis init",
+                fix="verdis config init",
             )
 
         try:
@@ -442,9 +445,9 @@ class IndexFreshCheck:
             return CheckResult(
                 name=self.name,
                 status=CheckStatus.WARN,
-                message=f"Database not found at {self.db_path}. Run `verdis init` first.",
+                message=f"Database not found at {self.db_path}. Run `verdis config init` first.",
                 category=self.category,
-                fix="verdis init",
+                fix="verdis config init",
             )
 
         try:
@@ -473,11 +476,10 @@ class IndexFreshCheck:
                     name=self.name,
                     status=CheckStatus.WARN,
                     message=(
-                        "Embeddings table not found. "
-                        "Run `verdis index <path>` to build the index."
+                        "Embeddings table not found. Run `verdis review <path>` to build the index."
                     ),
                     category=self.category,
-                    fix="verdis index <project-path>",
+                    fix="verdis review <project-path> (builds index automatically)",
                 )
 
             count_rows = conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()
@@ -489,10 +491,10 @@ class IndexFreshCheck:
                     status=CheckStatus.WARN,
                     message=(
                         "Embeddings table is empty. "
-                        "Run `verdis index <path>` to index your project."
+                        "Run `verdis review <path>` to index your project."
                     ),
                     category=self.category,
-                    fix="verdis index <project-path>",
+                    fix="verdis review <project-path> (builds index automatically)",
                     details={"embedding_count": 0},
                 )
 
@@ -596,7 +598,7 @@ class PythonEnvCheck:
                 name=self.name,
                 status=CheckStatus.PASS,
                 message=(
-                    f"Python {py_ver_str}, SQLite {sqlite_ver} " "— all critical packages present."
+                    f"Python {py_ver_str}, SQLite {sqlite_ver} — all critical packages present."
                 ),
                 category=self.category,
                 details=details,
@@ -614,6 +616,145 @@ class PythonEnvCheck:
             category=self.category,
             fix="Run `uv sync` to install missing packages or upgrade Python.",
             details=details,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Daemon / macOS checks
+# ---------------------------------------------------------------------------
+
+
+def has_full_disk_access() -> bool:
+    """Return True if the process has Full Disk Access on macOS.
+
+    Attempts to list a TCC-protected directory.  A ``PermissionError``
+    indicates Full Disk Access has not been granted.
+    """
+    try:
+        os.listdir("/Library/Application Support/com.apple.TCC")
+        return True
+    except PermissionError:
+        return False
+    except FileNotFoundError:
+        # Directory doesn't exist — not macOS or not applicable
+        return True
+
+
+@dataclass
+class FullDiskAccessCheck:
+    """Check that the process has macOS Full Disk Access."""
+
+    name: str = field(default="Full Disk Access", init=False)
+    category: str = field(default="Runtime", init=False)
+
+    async def run(self) -> CheckResult:
+        if sys.platform != "darwin":
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.PASS,
+                message="Not macOS — Full Disk Access check not applicable.",
+                category=self.category,
+            )
+
+        try:
+            has_access = await asyncio.to_thread(has_full_disk_access)
+        except Exception as exc:
+            logger.warning("full_disk_access_check_error", exc=str(exc))
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.WARN,
+                message=f"Could not check Full Disk Access: {exc}",
+                category=self.category,
+            )
+
+        if has_access:
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.PASS,
+                message="Full Disk Access is available.",
+                category=self.category,
+            )
+        return CheckResult(
+            name=self.name,
+            status=CheckStatus.WARN,
+            message=("Full Disk Access not granted. " "Daemon may not access all project files."),
+            category=self.category,
+            fix=(
+                "Grant Full Disk Access in System Settings > "
+                "Privacy & Security > Full Disk Access."
+            ),
+        )
+
+
+@dataclass
+class DaemonStatusCheck:
+    """Check whether the Verdis launchd daemon is installed and running."""
+
+    name: str = field(default="Daemon status", init=False)
+    category: str = field(default="Runtime", init=False)
+
+    async def run(self) -> CheckResult:
+        if sys.platform != "darwin":
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.PASS,
+                message="Not macOS — daemon check not applicable.",
+                category=self.category,
+            )
+
+        from verdis.cli.daemon import LABEL, PLIST_PATH
+
+        if not PLIST_PATH.exists():
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.WARN,
+                message="Daemon plist not installed.",
+                category=self.category,
+                fix="Run `verdis daemon install` to set up the background daemon.",
+            )
+
+        uid = os.getuid()
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "launchctl",
+                "print",
+                f"gui/{uid}/{LABEL}",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout_bytes, _ = await asyncio.wait_for(proc.communicate(), timeout=10.0)
+            stdout = stdout_bytes.decode(errors="replace") if stdout_bytes else ""
+        except (TimeoutError, FileNotFoundError) as exc:
+            logger.warning("daemon_status_check_error", exc=str(exc))
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.WARN,
+                message=f"Could not query launchctl: {exc}",
+                category=self.category,
+            )
+
+        if proc.returncode == 0:
+            if "pid = " in stdout.lower() or "state = running" in stdout.lower():
+                return CheckResult(
+                    name=self.name,
+                    status=CheckStatus.PASS,
+                    message="Daemon is loaded and running.",
+                    category=self.category,
+                )
+            return CheckResult(
+                name=self.name,
+                status=CheckStatus.WARN,
+                message="Daemon is loaded but not currently running.",
+                category=self.category,
+                fix="Check logs in ~/Library/Logs/Verdis/ for errors.",
+            )
+
+        return CheckResult(
+            name=self.name,
+            status=CheckStatus.WARN,
+            message="Daemon plist exists but service is not loaded.",
+            category=self.category,
+            fix="Run `verdis daemon install` to reload the daemon.",
         )
 
 
@@ -637,6 +778,8 @@ def get_all_checks(thorough: bool = False) -> list[Any]:
         ModelsAvailableCheck(),
         MemoryAvailableCheck(),
         AppleSiliconCheck(),
+        FullDiskAccessCheck(),
+        DaemonStatusCheck(),
         # Storage
         DiskSpaceCheck(),
         SqliteIntegrityCheck(thorough=thorough),

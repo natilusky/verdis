@@ -181,14 +181,11 @@ class TestVerdisConfigTomlLoading:
         assert cfg.models.default_model == "from-env"
 
 
-class TestSecretMasking:
-    """Test that sensitive fields are masked."""
+class TestNotificationsConfig:
+    """Test notifications configuration (local-only)."""
 
-    def test_slack_webhook_masked_in_repr(self):
-        from verdis.config.settings import NotificationsConfig, VerdisConfig
+    def test_notifications_enabled_by_default(self):
+        from verdis.config.settings import NotificationsConfig
 
-        cfg = VerdisConfig(
-            notifications=NotificationsConfig(slack_webhook="https://hooks.slack.com/secret")
-        )
-        assert "secret" not in repr(cfg.notifications.slack_webhook)
-        assert "**" in repr(cfg.notifications.slack_webhook)
+        cfg = NotificationsConfig()
+        assert cfg.enabled is True
