@@ -31,7 +31,7 @@ def _make_guard(
     )
 
 
-@pytest.mark.integration()
+@pytest.mark.integration
 class TestSchedulerIdleIntegration:
     """Integration: schedule an idle job, simulate idle, verify analysis fires."""
 
