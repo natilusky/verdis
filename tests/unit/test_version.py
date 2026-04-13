@@ -17,8 +17,8 @@ def test_version_format():
     """Version should follow semver or hatch-vcs dev format."""
     from verdis import __version__
 
-    # Matches "1.2.3" (release) or "0.0.1.dev0+gabcdef1" (hatch-vcs dev)
-    pattern = r"^\d+\.\d+\.\d+(\.dev\d+\+g[0-9a-f]+)?$"
+    # Matches release "1.2.3" or hatch-vcs dev "0.0.1.post1.dev73+gabcdef1.d20260413"
+    pattern = r"^\d+\.\d+\.\d+(\.post\d+)?(\.dev\d+\+g[0-9a-f]+(\.d\d+)?)?$"
     assert re.match(pattern, __version__), f"Unexpected version format: {__version__}"
 
 

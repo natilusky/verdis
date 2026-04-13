@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "verdis"
-version = "0.0.0"
+dynamic = ["version"]
 description = "Local-first AI code analysis engine powered by Gemma 4"
 readme = "README.md"
 license = "Apache-2.0"
@@ -122,6 +122,16 @@ dashboard = [
 
 [project.scripts]
 verdis = "verdis.cli.main:app"
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.1"
+
+[tool.hatch.version.raw-options]
+version_scheme = "no-guess-dev"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/verdis/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/verdis"]
