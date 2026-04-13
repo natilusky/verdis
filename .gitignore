@@ -48,7 +48,7 @@ htmlcov/
 *.sqlite3
 
 # Ollama models (too large)
-models/
+/models/
 
 # Node (dashboard)
 node_modules/
