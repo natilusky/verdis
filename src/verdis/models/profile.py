@@ -7,7 +7,7 @@ dependencies, and frameworks detected.
 from __future__ import annotations
 
 import json as json_mod
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +28,7 @@ class ProjectProfile(BaseModel):
     dependencies: list[str] = Field(default_factory=list)
     frameworks: list[str] = Field(default_factory=list)
     generated_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=timezone.utc)
+        default_factory=lambda: datetime.now(tz=UTC)
     )
 
     @classmethod

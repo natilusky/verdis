@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-suffix: ${{ matrix.python-version }}
+
+      - name: Format check
+        run: uv run --frozen ruff format --check src/ tests/
+
+      - name: Lint
+        run: uv run --frozen ruff check src/ tests/
+
+      - name: Type check
+        run: uv run --frozen pyright src/verdis
+
+      - name: Unit tests (parallel, coverage)
+        run: uv run --frozen pytest tests/unit -v -n auto --dist worksteal --timeout=30 --cov=src/verdis --cov-branch --cov-report=xml --cov-fail-under=80
+
+      - name: Property tests
+        run: HYPOTHESIS_PROFILE=ci uv run --frozen pytest tests/property -v -n auto --timeout=60
+
+      - name: Memory regression tests
+        run: uv run --frozen pytest tests/unit --memray --fail-on-increase
+
+      - name: Upload coverage to Codecov
+        if: matrix.python-version == '3.14'
+        uses: codecov/codecov-action@v6
+        with:
+          use_oidc: true
+          files: ./coverage.xml
+          fail_ci_if_error: true

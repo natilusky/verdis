@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -47,7 +47,7 @@ def write_findings_markdown(findings: list[Finding], output_path: str | Path) ->
     lines: list[str] = []
 
     lines.append("# Verdis Analysis Report\n")
-    lines.append(f"Generated: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n")
+    lines.append(f"Generated: {datetime.now(tz=UTC).strftime('%Y-%m-%d %H:%M UTC')}\n")
     lines.append(f"Total findings: {len(findings)}\n")
 
     # Summary table

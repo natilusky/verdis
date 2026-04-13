@@ -1,32 +1,37 @@
 # Security Policy
 
-## Reporting Vulnerabilities
-
-Do NOT file public GitHub issues for security vulnerabilities.
-
-Please report security issues by opening a private security advisory
-on GitHub or by contacting the maintainer directly.
-
-Include:
-- Description of the vulnerability
-- Affected versions
-- Steps to reproduce
-- Proof of concept (if possible)
-
-Expected response time: within 48 hours.
-
-## Security Practices
-
-- All dependencies scanned via `uv audit`
-- Ruff "S" (bandit) security rules enabled
-- No credentials stored in code or config
-- SQLite injection prevented via parameterized queries
-- LLM outputs validated via Outlines + Pydantic (no raw execution)
-- MCP sandbox restricts agent filesystem access
-- NeMo Guardrails for runtime AI safety (Sprint 7)
-
 ## Supported Versions
 
-| Version | Supported |
-|---------|-----------|
-| 0.x.x   | Yes (pre-release) |
+| Version | Supported          |
+| ------- | ------------------ |
+| 1.0.x   | :white_check_mark: |
+| < 1.0   | :x:                |
+
+## Reporting a Vulnerability
+
+Please report security vulnerabilities through [GitHub Security Advisories](https://github.com/netanel/Nexus/security/advisories/new).
+
+**Do not** report security vulnerabilities through public GitHub issues.
+
+### What to include
+
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Suggested fix (if any)
+
+### Response Timeline
+
+- **Acknowledgment**: Within 48 hours
+- **Initial assessment**: Within 1 week
+- **Fix timeline**: Depends on severity
+
+## Security Design
+
+Verdis is designed with security in mind:
+
+- **Local-first**: All code analysis runs locally. No code is sent to external services.
+- **No telemetry**: No usage data is collected by default.
+- **Input validation**: All LLM outputs are validated via Outlines + Pydantic.
+- **Dependency scanning**: Automated via pip-audit and CodeQL in CI.
+- **SLSA provenance**: Published packages include build provenance attestations.
