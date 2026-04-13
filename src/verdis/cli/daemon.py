@@ -304,9 +304,15 @@ def status() -> None:
 
 
 @daemon_app.command("run")
-def run() -> None:
+def run(
+    trace: bool = typer.Option(
+        False,
+        "--trace",
+        help="Enable OpenTelemetry tracing (export to Jaeger at localhost:4317).",
+    ),
+) -> None:
     """Run the Verdis daemon (invoked by launchd)."""
     from verdis.scheduler.runner import DaemonRunner
 
-    logger.info("daemon_run_starting", pid=os.getpid())
-    asyncio.run(DaemonRunner().run())
+    logger.info("daemon_run_starting", pid=os.getpid(), tracing=trace)
+    asyncio.run(DaemonRunner(enable_tracing=trace).run())

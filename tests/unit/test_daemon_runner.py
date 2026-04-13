@@ -197,6 +197,7 @@ class TestRunLifecycle:
             db_path=db_path,
             verdis_dir=verdis_dir,
             enable_caffeinate=False,
+            enable_tracing=False,
         )
 
         mock_scheduler = MagicMock()
@@ -236,6 +237,7 @@ class TestRunLifecycle:
             db_path=db_path,
             verdis_dir=verdis_dir,
             enable_caffeinate=True,
+            enable_tracing=False,
         )
 
         mock_scheduler = MagicMock()
@@ -278,6 +280,7 @@ class TestRunLifecycle:
             db_path=db_path,
             verdis_dir=verdis_dir,
             enable_caffeinate=False,
+            enable_tracing=False,
         )
 
         mock_scheduler = MagicMock()

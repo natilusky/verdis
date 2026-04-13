@@ -55,10 +55,12 @@ class DaemonRunner:
         verdis_dir: Path | None = None,
         *,
         enable_caffeinate: bool = True,
+        enable_tracing: bool = True,
     ) -> None:
         self._db_path = db_path or DEFAULT_DB_PATH
         self._verdis_dir = verdis_dir or _VERDIS_DIR
         self._enable_caffeinate = enable_caffeinate
+        self._enable_tracing = enable_tracing
         self._scheduler: VerdisScheduler | None = None
         self._caffeinate_proc: subprocess.Popen[bytes] | None = None
         self._shutdown_event: asyncio.Event | None = None
@@ -151,6 +153,15 @@ class DaemonRunner:
         """
         configure_structlog(daemon_mode=True)
 
+        # Optional OTel tracing to local Jaeger via OTLP gRPC.
+        tracing_cleanup = None
+        if self._enable_tracing:
+            from verdis.observability.tracing import instrument_httpx, setup_tracing
+
+            tracing_cleanup = setup_tracing()
+            instrument_httpx()
+            logger.info("tracing_enabled", endpoint="localhost:4317")
+
         loop = asyncio.get_running_loop()
         self._shutdown_event = asyncio.Event()
 
@@ -185,4 +196,6 @@ class DaemonRunner:
             if self._scheduler is not None:
                 await self._scheduler.shutdown(wait=True)
             self._stop_caffeinate()
+            if tracing_cleanup is not None:
+                tracing_cleanup()
             logger.info("daemon_stopped")
