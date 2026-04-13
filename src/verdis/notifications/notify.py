@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import subprocess
+import asyncio
 
 import structlog
 
-from verdis.config.settings import VerdisConfig
+from verdis.config.settings import get_config
 
 logger = structlog.get_logger(__name__)
 
@@ -32,6 +32,8 @@ async def send_notification(
 ) -> bool:
     """Send a macOS native notification via osascript.
 
+    Uses asyncio.create_subprocess_exec to avoid blocking the event loop.
+
     Args:
         title: Notification title.
         message: Notification body text.
@@ -40,7 +42,7 @@ async def send_notification(
     Returns:
         True if the notification was sent successfully, False otherwise.
     """
-    cfg = VerdisConfig()
+    cfg = get_config()
     if not cfg.notifications.enabled:
         logger.debug("notification_disabled", title=title)
         return False
@@ -53,26 +55,29 @@ async def send_notification(
         script += ' sound name "default"'
 
     try:
-        result = subprocess.run(
-            ["osascript", "-e", script],  # noqa: S607
-            capture_output=True,
-            timeout=5,
-            check=False,
+        proc = await asyncio.create_subprocess_exec(
+            "osascript",
+            "-e",
+            script,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
         )
-        if result.returncode == 0:
+        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5)
+
+        if proc.returncode == 0:
             logger.info("notification_sent", title=title)
             return True
 
         logger.warning(
             "notification_failed",
             title=title,
-            returncode=result.returncode,
-            stderr=result.stderr.decode()[:200],
+            returncode=proc.returncode,
+            stderr=stderr.decode()[:200] if stderr else "",
         )
         return False
     except FileNotFoundError:
         logger.warning("osascript_not_found")
         return False
-    except subprocess.TimeoutExpired:
+    except TimeoutError:
         logger.warning("notification_timeout", title=title)
         return False

@@ -162,8 +162,8 @@ class TestFallbackChainExecution:
         assert model_cfg.name == "model-b"
 
     @pytest.mark.asyncio()
-    async def test_execute_exhausts_on_ollama_unavailable(self):
-        """Test execute exhausts chain when Ollama is unavailable (local-only)."""
+    async def test_execute_breaks_immediately_on_ollama_unavailable(self):
+        """Test execute breaks immediately when Ollama is unavailable (local-only)."""
         chain = FallbackChain(
             models=[
                 ModelConfig(
@@ -179,11 +179,18 @@ class TestFallbackChainExecution:
             ]
         )
 
+        call_count = 0
+
         async def mock_func(model_name, *args, **kwargs):
+            nonlocal call_count
+            call_count += 1
             raise OllamaUnavailableError("service down")
 
         with pytest.raises(VerdisError, match="All.*exhausted"):
             await chain.execute(mock_func)
+
+        # Should only try once — break immediately, don't retry other models
+        assert call_count == 1
 
     @pytest.mark.asyncio()
     async def test_execute_skips_circuit_breaker_open(self, custom_chain):

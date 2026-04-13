@@ -190,7 +190,8 @@ class FallbackChain:
                     error=str(e),
                 )
                 last_error = e
-                # All models are local — no cloud fallback
+                # All models are local — fail immediately
+                break
 
             except CircuitBreakerOpenError as e:
                 logger.warning(

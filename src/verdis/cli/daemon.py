@@ -189,12 +189,19 @@ def install() -> None:
         if "already loaded" in (exc.stderr or "").lower() or exc.returncode == 37:
             logger.info("daemon_already_loaded_reloading")
             _bootout_gracefully(uid)
-            subprocess.run(  # noqa: S603
-                ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],  # noqa: S607
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+            try:
+                subprocess.run(  # noqa: S603
+                    ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],  # noqa: S607
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+            except subprocess.CalledProcessError as retry_exc:
+                err_console.print(
+                    f"[bold red]Error:[/bold red] launchctl re-bootstrap failed: "
+                    f"{retry_exc.stderr}"
+                )
+                raise typer.Exit(code=1) from None
         else:
             err_console.print(
                 f"[bold red]Error:[/bold red] launchctl bootstrap failed: {exc.stderr}"
