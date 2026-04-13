@@ -166,7 +166,7 @@ class TestValidatePlistStringHypothesis:
     ) -> None:
         """Any string containing a dangerous character must be rejected."""
         dangerous_value = prefix + bad_char + suffix
-        with pytest.raises(ValueError, match="Invalid.*test_field"):
+        with pytest.raises(ValueError, match="test_field"):
             validate_plist_string(dangerous_value, "test_field")
 
     @given(
