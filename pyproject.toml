@@ -42,7 +42,7 @@ dependencies = [
     "crewai>=1.10.0",
     "langgraph>=0.2.0",
     # Validation
-    "pydantic>=2.7.0",
+    "pydantic>=2.12.0",  # >=2.12 ships pydantic-core 2.46+ and jiter 0.14+ with Python 3.14 wheels
     "pydantic-settings[toml,dotenv]>=2.13.0",
     "pydantic-ai>=0.1.0",
     "outlines>=0.1.0",
@@ -183,14 +183,20 @@ tests_dir = "tests/unit/"
 runner = "python -m pytest -x --timeout=30"
 
 [tool.uv]
-# crewai stable releases pin pydantic-settings<2.11 and click<8.2;
-# override both to allow pydantic-settings 2.13+ (deep_merge=True) and
-# typer 0.24+ (needed for Sprint 9 CLI polish). This is acceptable for
-# a local-only personal-use project; crewai's agent features are tested
-# independently.
+# crewai stable releases pin pydantic-settings<2.11, click<8.2, and
+# pydantic<2.12. Override to allow:
+#   * pydantic-settings 2.13+ (deep_merge=True) — Sprint 9 CLI polish
+#   * click 8.2.1+            (typer 0.24+ requirement)
+#   * pydantic 2.12+          (bundles pydantic-core 2.46 and jiter
+#                              0.14, which are the first versions with
+#                              Python 3.14 C-API compatibility and
+#                              pre-built 3.14 wheels)
+# Acceptable for a local-only personal-use project; crewai's agent
+# features are tested independently.
 override-dependencies = [
     "pydantic-settings>=2.13.0",
     "click>=8.2.1",
+    "pydantic>=2.12.0",
 ]
 
 [dependency-groups]

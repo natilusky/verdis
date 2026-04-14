@@ -48,25 +48,10 @@ jobs:
           --ignore-vuln CVE-2026-1839
           --ignore-vuln GHSA-pjjw-68hj-v9mw
 
-  codeql:
-    runs-on: ubuntu-latest
-    # Non-blocking until repo-level Code Scanning is enabled:
-    # Settings → Code security → Code scanning → Set up → Default.
-    # The analyze step uploads SARIF to that feature; it errors out
-    # with "Code scanning is not enabled" until you flip that toggle.
-    # Everything else here is already correctly configured.
-    continue-on-error: true
-    permissions:
-      # Overriding permissions drops workflow-level defaults, so we must
-      # re-declare contents:read for actions/checkout to fetch the repo,
-      # and actions:read so the `analyze` step can introspect the workflow
-      # run via the GitHub API (fetches the pull-request merge commit).
-      actions: read
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: github/codeql-action/init@v4
-        with:
-          languages: python
-      - uses: github/codeql-action/analyze@v4
+  # CodeQL removed: this repo is private and does not have GitHub
+  # Advanced Security enabled, so `github/codeql-action/analyze@v4`
+  # cannot upload SARIF to the Security tab and the job always fails.
+  # Our SAST coverage is provided by Ruff's `S` rules (flake8-bandit)
+  # which run in the main CI workflow, plus `pip-audit` above for
+  # dependency CVE scanning. If GHAS is enabled on this repo later,
+  # restore the codeql job from git history (pre-607148e).
