@@ -13,11 +13,25 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.12", "3.13"]
+        include:
+          # Python 3.14 is experimental: pydantic-core 2.33 pins PyO3 0.24
+          # which doesn't yet support 3.14 cpython ABI. PyPI has no 3.14
+          # wheels, so uv compiles from source. We force ABI3 forward-
+          # compatibility and mark the job non-blocking until pydantic
+          # ships a wheel built with PyO3 ≥0.26.
+          - python-version: "3.14"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
     permissions:
       contents: read
       id-token: write
+    env:
+      # Allows PyO3 0.24 to build an ABI3 wheel that runs on 3.14
+      # until pydantic-core releases a 3.14-native wheel.
+      PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
 
     steps:
       - uses: actions/checkout@v6
@@ -54,7 +68,7 @@ jobs:
         run: uv run --frozen --all-extras pytest tests/unit --memray --fail-on-increase
 
       - name: Upload coverage to Codecov
-        if: matrix.python-version == '3.14'
+        if: matrix.python-version == '3.13'
         uses: codecov/codecov-action@v6
         with:
           use_oidc: true
