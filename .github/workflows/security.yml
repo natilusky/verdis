@@ -52,7 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       # Overriding permissions drops workflow-level defaults, so we must
-      # re-declare contents:read for actions/checkout to fetch the repo.
+      # re-declare contents:read for actions/checkout to fetch the repo,
+      # and actions:read so the `analyze` step can introspect the workflow
+      # run via the GitHub API (fetches the pull-request merge commit).
+      actions: read
       contents: read
       security-events: write
     steps:

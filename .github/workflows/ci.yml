@@ -11,7 +11,12 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Verdis is macOS-only (CLAUDE.md: "Built for personal use on macOS
+    # Apple Silicon"). Several tests depend on macOS-specific features
+    # (pyobjc Quartz, CGSession, launchd plists, full-disk-access check,
+    # Rich terminal width), so CI runs on macOS runners — not Ubuntu —
+    # to exercise the same environment users will run in.
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
