@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import re
+
 from typer.testing import CliRunner
 
 from verdis.cli.main import app
 
 runner = CliRunner()
+
+# Matches release "v1.2.3" or hatch-vcs dev "v0.0.1.post1.dev73+gabcdef1.d20260413".
+# The leading "v" is emitted by the CLI (e.g. "Verdis v1.2.3").
+_VERSION_RE = re.compile(r"v\d+\.\d+\.\d+(\.post\d+)?(\.dev\d+\+g[0-9a-f]+(\.d\d+)?)?")
 
 
 class TestVersionCommand:
@@ -14,12 +20,13 @@ class TestVersionCommand:
         result = runner.invoke(app, ["--version"])
         assert result.exit_code == 0
         assert "Verdis" in result.stdout
-        assert "v" in result.stdout  # version string present
+        assert _VERSION_RE.search(result.stdout), f"No version string in output: {result.stdout!r}"
 
     def test_short_version_flag(self) -> None:
         result = runner.invoke(app, ["-V"])
         assert result.exit_code == 0
         assert "Verdis" in result.stdout
+        assert _VERSION_RE.search(result.stdout), f"No version string in output: {result.stdout!r}"
 
 
 class TestDoctorCommand:
