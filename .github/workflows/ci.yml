@@ -29,23 +29,29 @@ jobs:
           enable-cache: true
           cache-suffix: ${{ matrix.python-version }}
 
+      # Install dev extras (ruff, pyright, pytest-memray, etc.) once so subsequent
+      # `uv run --frozen` calls can find them. `uv run --frozen` alone does not
+      # pull in [project.optional-dependencies].
+      - name: Install dependencies
+        run: uv sync --frozen --all-extras
+
       - name: Format check
-        run: uv run --frozen ruff format --check src/ tests/
+        run: uv run --frozen --all-extras ruff format --check src/ tests/
 
       - name: Lint
-        run: uv run --frozen ruff check src/ tests/
+        run: uv run --frozen --all-extras ruff check src/ tests/
 
       - name: Type check
-        run: uv run --frozen pyright src/verdis
+        run: uv run --frozen --all-extras pyright src/verdis
 
       - name: Unit tests (parallel, coverage)
-        run: uv run --frozen pytest tests/unit -v -n auto --dist worksteal --timeout=30 --cov=src/verdis --cov-branch --cov-report=xml --cov-fail-under=80
+        run: uv run --frozen --all-extras pytest tests/unit -v -n auto --dist worksteal --timeout=30 --cov=src/verdis --cov-branch --cov-report=xml --cov-fail-under=80
 
       - name: Property tests
-        run: HYPOTHESIS_PROFILE=ci uv run --frozen pytest tests/property -v -n auto --timeout=60
+        run: HYPOTHESIS_PROFILE=ci uv run --frozen --all-extras pytest tests/property -v -n auto --timeout=60
 
       - name: Memory regression tests
-        run: uv run --frozen pytest tests/unit --memray --fail-on-increase
+        run: uv run --frozen --all-extras pytest tests/unit --memray --fail-on-increase
 
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.14'
