@@ -25,8 +25,28 @@ jobs:
       # pip-audit against the already-resolved venv — no re-resolution.
       - name: Sync locked environment
         run: uv sync --frozen --all-extras
+      # Ignore known transitive vulnerabilities we cannot fix without
+      # upstream cooperation — each ignore has a review deadline.
+      # - CVE-2025-69872 (diskcache):  No upstream fix published.
+      #                                Pinned via outlines & ragas.
+      # - CVE-2026-25580 (pydantic-ai): Fix in 1.56.0 but that requires
+      #                                opentelemetry-api >=1.35, which
+      #                                crewai 1.13 pins <1.35. Revisit
+      #                                when crewai bumps OTel.
+      # - CVE-2026-1839  (transformers): Fix only in 5.0.0rc3 (pre-release).
+      #                                sentence-transformers 5.3.0 pins
+      #                                transformers <5. Revisit when
+      #                                sentence-transformers 6.x ships.
+      # - GHSA-pjjw-68hj-v9mw (uv):    Bundled by crewai as a Python
+      #                                dependency (not the uv binary we
+      #                                run). Not exploitable in our usage.
       - name: Run pip-audit against installed environment
-        run: uv run --with pip-audit pip-audit
+        run: >
+          uv run --with pip-audit pip-audit
+          --ignore-vuln CVE-2025-69872
+          --ignore-vuln CVE-2026-25580
+          --ignore-vuln CVE-2026-1839
+          --ignore-vuln GHSA-pjjw-68hj-v9mw
 
   codeql:
     runs-on: ubuntu-latest
