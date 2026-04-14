@@ -92,7 +92,13 @@ jobs:
       - name: Property tests
         run: HYPOTHESIS_PROFILE=ci uv run --frozen --all-extras pytest tests/property -v -n auto --timeout=60
 
+      # Non-blocking until tests are annotated with @pytest.mark.limit_memory
+      # and a baseline is committed. Running memray against the full suite
+      # also breaks Typer's CliRunner stdout capture on 3.13, so the check
+      # has no real signal yet. Flip to blocking after adding memory markers
+      # to the algorithmic hot paths (search/, engine/, agents/).
       - name: Memory regression tests
+        continue-on-error: true
         run: uv run --frozen --all-extras pytest tests/unit --memray --fail-on-increase
 
       - name: Upload coverage to Codecov
