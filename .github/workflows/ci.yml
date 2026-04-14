@@ -37,23 +37,33 @@ jobs:
       # Allows PyO3 0.24 to build an ABI3 wheel that runs on 3.14
       # until pydantic-core releases a 3.14-native wheel.
       PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
-      # Force uv to use the Python installed by actions/setup-python
-      # (which has --enable-loadable-sqlite-extensions) rather than
-      # downloading its own python-build-standalone binary on macOS,
-      # which ships without that flag and breaks sqlite-vec.
+      # Force uv to use the Homebrew Python (set via UV_PYTHON in the
+      # "Install Homebrew Python" step) rather than downloading its
+      # own python-build-standalone binary on macOS, which ships
+      # without --enable-loadable-sqlite-extensions and breaks
+      # sqlite-vec (python-build-standalone issue #47).
       UV_PYTHON_PREFERENCE: only-system
 
     steps:
       - uses: actions/checkout@v6
 
-      # Use actions/setup-python so we get a Python built with
-      # --enable-loadable-sqlite-extensions (sqlite-vec needs
-      # `sqlite3.Connection.enable_load_extension`, which the default
-      # python-build-standalone binary on macOS does not expose).
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
+      # Use Homebrew Python on macOS because it ships with
+      # --enable-loadable-sqlite-extensions. Both the default
+      # python-build-standalone binary uv downloads AND the Python
+      # actions/setup-python provides on macOS are built WITHOUT
+      # that flag, which breaks sqlite-vec (upstream issue:
+      # python-build-standalone/python-build-standalone#47).
+      - name: Install Homebrew Python with sqlite extension support
+        run: |
+          brew update --quiet
+          brew install --quiet "python@${{ matrix.python-version }}" || \
+            brew upgrade --quiet "python@${{ matrix.python-version }}" || true
+          PY_PREFIX=$(brew --prefix "python@${{ matrix.python-version }}")
+          PY_BIN="$PY_PREFIX/bin/python${{ matrix.python-version }}"
+          echo "Using $PY_BIN"
+          "$PY_BIN" -c "import sqlite3; c = sqlite3.connect(':memory:'); c.enable_load_extension(False); print('ok')"
+          echo "$PY_PREFIX/bin" >> "$GITHUB_PATH"
+          echo "UV_PYTHON=$PY_BIN" >> "$GITHUB_ENV"
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v8.0.0
