@@ -50,6 +50,12 @@ jobs:
 
   codeql:
     runs-on: ubuntu-latest
+    # Non-blocking until repo-level Code Scanning is enabled:
+    # Settings → Code security → Code scanning → Set up → Default.
+    # The analyze step uploads SARIF to that feature; it errors out
+    # with "Code scanning is not enabled" until you flip that toggle.
+    # Everything else here is already correctly configured.
+    continue-on-error: true
     permissions:
       # Overriding permissions drops workflow-level defaults, so we must
       # re-declare contents:read for actions/checkout to fetch the repo,
