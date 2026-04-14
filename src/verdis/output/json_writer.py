@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -29,7 +29,7 @@ def write_findings_json(findings: list[Finding], output_path: str | Path) -> Pat
             "by_severity": _count_by(findings, "severity"),
             "by_confidence": _count_by(findings, "confidence"),
         },
-        "generated_at": datetime.now(tz=timezone.utc).isoformat(),
+        "generated_at": datetime.now(tz=UTC).isoformat(),
     }
     path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
     return path

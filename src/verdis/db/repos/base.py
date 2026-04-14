@@ -7,11 +7,11 @@ Defines the contracts that all persistence implementations must follow.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from datetime import datetime  # noqa: TCH003
+from datetime import datetime  # noqa: TC003
 
 from pydantic import BaseModel, Field
 
-from verdis.db.models import FindingState, Severity  # noqa: TCH001
+from verdis.db.models import FindingState, Severity  # noqa: TC001
 
 # ---------------------------------------------------------------------------
 # Input Validation Models

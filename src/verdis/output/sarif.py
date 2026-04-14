@@ -7,7 +7,7 @@ support the Static Analysis Results Format (OASIS standard).
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -74,9 +74,9 @@ def write_findings_sarif(
     path = Path(output_path)
 
     if start_time is None:
-        start_time = datetime.now(tz=timezone.utc)
+        start_time = datetime.now(tz=UTC)
     if end_time is None:
-        end_time = datetime.now(tz=timezone.utc)
+        end_time = datetime.now(tz=UTC)
 
     if start_time.tzinfo is None:
         msg = "start_time must be timezone-aware"

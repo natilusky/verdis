@@ -1,4 +1,5 @@
 """System memory monitoring for preemptive model fallback."""
+
 from __future__ import annotations
 
 import threading
@@ -41,9 +42,7 @@ class MemoryMonitor:
     Caches results to avoid excessive system calls.
     """
 
-    def __init__(
-        self, min_available_mb: float = MIN_AVAILABLE_MEMORY_MB
-    ) -> None:
+    def __init__(self, min_available_mb: float = MIN_AVAILABLE_MEMORY_MB) -> None:
         """Initialize the memory monitor.
 
         Args:

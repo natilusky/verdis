@@ -16,9 +16,29 @@ logger = structlog.get_logger(__name__)
 MAX_FILE_SIZE_KB = int(os.environ.get("VERDIS_MAX_FILE_SIZE_KB", "500"))
 
 SUPPORTED_EXTENSIONS = {
-    ".py", ".js", ".ts", ".jsx", ".tsx", ".java", ".go", ".rs",
-    ".rb", ".php", ".c", ".cpp", ".cs", ".swift", ".kt", ".sh",
-    ".sql", ".html", ".css", ".yml", ".yaml", ".toml", ".json",
+    ".py",
+    ".js",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".java",
+    ".go",
+    ".rs",
+    ".rb",
+    ".php",
+    ".c",
+    ".cpp",
+    ".cs",
+    ".swift",
+    ".kt",
+    ".sh",
+    ".sql",
+    ".html",
+    ".css",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".json",
 }
 
 EXTENSION_TO_LANGUAGE = {
@@ -128,8 +148,15 @@ def read_directory(
         raise NotADirectoryError(msg)
 
     skip_dirs = {
-        ".git", ".venv", "venv", "node_modules", "__pycache__",
-        ".pytest_cache", "dist", "build", ".eggs",
+        ".git",
+        ".venv",
+        "venv",
+        "node_modules",
+        "__pycache__",
+        ".pytest_cache",
+        "dist",
+        "build",
+        ".eggs",
     }
 
     results: list[tuple[str, str]] = []

@@ -1,0 +1,57 @@
+name: Security
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.0.0
+      # We can't use pypa/gh-action-pip-audit with a requirements.txt export:
+      # pip-audit invokes `pip install --dry-run` internally, and pip doesn't
+      # honor uv's `[tool.uv] override-dependencies`, so it hits a spurious
+      # click version conflict (crewai pins click<8.2 while our override
+      # forces click>=8.2.1). Instead, sync the locked environment and run
+      # pip-audit against the already-resolved venv — no re-resolution.
+      - name: Sync locked environment
+        run: uv sync --frozen --all-extras
+      # Ignore known transitive vulnerabilities we cannot fix without
+      # upstream cooperation — each ignore has a review deadline.
+      # - CVE-2025-69872 (diskcache):  No upstream fix published.
+      #                                Pinned via outlines & ragas.
+      # - CVE-2026-25580 (pydantic-ai): Fix in 1.56.0 but that requires
+      #                                opentelemetry-api >=1.35, which
+      #                                crewai 1.13 pins <1.35. Revisit
+      #                                when crewai bumps OTel.
+      # - CVE-2026-1839  (transformers): Fix only in 5.0.0rc3 (pre-release).
+      #                                sentence-transformers 5.3.0 pins
+      #                                transformers <5. Revisit when
+      #                                sentence-transformers 6.x ships.
+      # - GHSA-pjjw-68hj-v9mw (uv):    Bundled by crewai as a Python
+      #                                dependency (not the uv binary we
+      #                                run). Not exploitable in our usage.
+      - name: Run pip-audit against installed environment
+        run: >
+          uv run --with pip-audit pip-audit
+          --ignore-vuln CVE-2025-69872
+          --ignore-vuln CVE-2026-25580
+          --ignore-vuln CVE-2026-1839
+          --ignore-vuln GHSA-pjjw-68hj-v9mw
+
+  # CodeQL removed: this repo is private and does not have GitHub
+  # Advanced Security enabled, so `github/codeql-action/analyze@v4`
+  # cannot upload SARIF to the Security tab and the job always fails.
+  # Our SAST coverage is provided by Ruff's `S` rules (flake8-bandit)
+  # which run in the main CI workflow, plus `pip-audit` above for
+  # dependency CVE scanning. If GHAS is enabled on this repo later,
+  # restore the codeql job from git history (pre-607148e).

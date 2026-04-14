@@ -42,22 +42,22 @@ class TestOllamaFailureScenario:
                 )
             return {"findings": [], "model": model}
 
-        chain = FallbackChain([
-            ModelConfig(
-                name="qwen2.5-coder:14b",
-                provider="ollama",
-                priority=0,
-            ),
-            ModelConfig(
-                name="qwen3:4b",
-                provider="ollama",
-                priority=1,
-            ),
-        ])
-
-        result, used_model = await chain.execute(
-            mock_analyze, prompt="analyze this code"
+        chain = FallbackChain(
+            [
+                ModelConfig(
+                    name="qwen2.5-coder:14b",
+                    provider="ollama",
+                    priority=0,
+                ),
+                ModelConfig(
+                    name="qwen3:4b",
+                    provider="ollama",
+                    priority=1,
+                ),
+            ]
         )
+
+        result, used_model = await chain.execute(mock_analyze, prompt="analyze this code")
 
         assert result["model"] == "qwen3:4b"
         assert used_model.name == "qwen3:4b"
@@ -73,6 +73,7 @@ class TestOllamaFailureScenario:
         2. System falls back to smaller model
         3. Smaller model succeeds
         """
+
         async def mock_analyze(model: str, prompt: str) -> dict:
             if model == "qwen2.5-coder:14b":
                 raise LlmOOMError(
@@ -81,22 +82,22 @@ class TestOllamaFailureScenario:
                 )
             return {"findings": [{"title": "SQL Injection"}], "model": model}
 
-        chain = FallbackChain([
-            ModelConfig(
-                name="qwen2.5-coder:14b",
-                provider="ollama",
-                priority=0,
-            ),
-            ModelConfig(
-                name="qwen3:4b",
-                provider="ollama",
-                priority=1,
-            ),
-        ])
-
-        result, used_model = await chain.execute(
-            mock_analyze, prompt="test"
+        chain = FallbackChain(
+            [
+                ModelConfig(
+                    name="qwen2.5-coder:14b",
+                    provider="ollama",
+                    priority=0,
+                ),
+                ModelConfig(
+                    name="qwen3:4b",
+                    provider="ollama",
+                    priority=1,
+                ),
+            ]
         )
+
+        result, used_model = await chain.execute(mock_analyze, prompt="test")
 
         assert used_model.name == "qwen3:4b"
         assert len(result["findings"]) == 1
@@ -121,18 +122,20 @@ class TestOllamaFailureScenario:
                 )
             return {"findings": [], "model": model}
 
-        chain = FallbackChain([
-            ModelConfig(
-                name="qwen2.5-coder:14b",
-                provider="ollama",
-                priority=0,
-            ),
-            ModelConfig(
-                name="qwen3:4b",
-                provider="ollama",
-                priority=1,
-            ),
-        ])
+        chain = FallbackChain(
+            [
+                ModelConfig(
+                    name="qwen2.5-coder:14b",
+                    provider="ollama",
+                    priority=0,
+                ),
+                ModelConfig(
+                    name="qwen3:4b",
+                    provider="ollama",
+                    priority=1,
+                ),
+            ]
+        )
 
         # All ollama models should be skipped after first unavailable
         with pytest.raises(Exception, match="models exhausted"):
@@ -268,16 +271,12 @@ class TestDegradationWithFallback:
         3. Eventually succeed at reduced context
         """
         gd = GracefulDegradation()
-        search_results = [
-            f"result_{i}" for i in range(10)
-        ]
+        search_results = [f"result_{i}" for i in range(10)]
 
         attempts = 0
         final_context_size = 0
 
-        async def analyze_with_context(
-            model: str, prompt: str, context_size: int
-        ) -> dict:
+        async def analyze_with_context(model: str, prompt: str, context_size: int) -> dict:
             nonlocal attempts, final_context_size
             attempts += 1
             # Fail if context too large (simulates OOM)

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.models.finding import Finding
-from verdis.validation.heuristics import HeuristicChecker, HeuristicResult
+from verdis.validation.heuristics import HeuristicChecker
 
 SAMPLE_PYTHON = """\
 import os

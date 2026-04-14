@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import pytest
 from verdis.models.finding import Finding
-from verdis.validation.self_consistency import ConsistencyResult, SelfConsistencyChecker
+from verdis.validation.self_consistency import SelfConsistencyChecker
 
 
 def _make_finding(**kwargs: object) -> Finding:

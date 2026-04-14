@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestHealthEndpoint:
     async def test_health_returns_ok(self, client):
         resp = await client.get("/api/health")

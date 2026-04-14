@@ -18,21 +18,23 @@ async def test_secops_agent_produces_findings() -> None:
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
-    mock_response.response = json.dumps([
-        {
-            "file_path": "app.py",
-            "line_start": 5,
-            "line_end": 5,
-            "severity": "CRITICAL",
-            "confidence": "Verified",
-            "title": "SQL injection",
-            "description": "String formatting in SQL query.",
-            "evidence": "f\"SELECT * FROM {table}\"",
-            "suggestion": "Use parameterized queries.",
-            "rule_id": "SEC001",
-            "cwe_id": "CWE-89",
-        }
-    ])
+    mock_response.response = json.dumps(
+        [
+            {
+                "file_path": "app.py",
+                "line_start": 5,
+                "line_end": 5,
+                "severity": "CRITICAL",
+                "confidence": "Verified",
+                "title": "SQL injection",
+                "description": "String formatting in SQL query.",
+                "evidence": 'f"SELECT * FROM {table}"',
+                "suggestion": "Use parameterized queries.",
+                "rule_id": "SEC001",
+                "cwe_id": "CWE-89",
+            }
+        ]
+    )
     mock_response.tokens_per_second = 35.0
     mock_inference.analyze = AsyncMock(return_value=mock_response)
 
@@ -41,7 +43,7 @@ async def test_secops_agent_produces_findings() -> None:
         file_path="app.py",
         code="cursor.execute(f'SELECT * FROM {table}')",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -58,21 +60,23 @@ async def test_secops_handles_invalid_cwe() -> None:
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
-    mock_response.response = json.dumps([
-        {
-            "file_path": "app.py",
-            "line_start": 5,
-            "line_end": 5,
-            "severity": "HIGH",
-            "confidence": "Likely",
-            "title": "Hardcoded secret",
-            "description": "Password in source code.",
-            "evidence": "password = 'abc123'",
-            "suggestion": "Use environment variables.",
-            "rule_id": "SEC002",
-            "cwe_id": "not-a-cwe",
-        }
-    ])
+    mock_response.response = json.dumps(
+        [
+            {
+                "file_path": "app.py",
+                "line_start": 5,
+                "line_end": 5,
+                "severity": "HIGH",
+                "confidence": "Likely",
+                "title": "Hardcoded secret",
+                "description": "Password in source code.",
+                "evidence": "password = 'abc123'",
+                "suggestion": "Use environment variables.",
+                "rule_id": "SEC002",
+                "cwe_id": "not-a-cwe",
+            }
+        ]
+    )
     mock_response.tokens_per_second = 30.0
     mock_inference.analyze = AsyncMock(return_value=mock_response)
 
@@ -81,7 +85,7 @@ async def test_secops_handles_invalid_cwe() -> None:
         file_path="app.py",
         code="password = 'abc123'",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -97,21 +101,23 @@ async def test_qa_agent_produces_findings() -> None:
 
     mock_inference = AsyncMock()
     mock_response = MagicMock()
-    mock_response.response = json.dumps([
-        {
-            "file_path": "handler.py",
-            "line_start": 20,
-            "line_end": 25,
-            "severity": "MEDIUM",
-            "confidence": "Likely",
-            "title": "Missing error handling for file read",
-            "description": "No exception handling around file I/O.",
-            "evidence": "data = open(path).read()",
-            "suggestion": "Add try/except for FileNotFoundError.",
-            "rule_id": "ERR001",
-            "suggested_test": "test_read_missing_file_raises_error",
-        }
-    ])
+    mock_response.response = json.dumps(
+        [
+            {
+                "file_path": "handler.py",
+                "line_start": 20,
+                "line_end": 25,
+                "severity": "MEDIUM",
+                "confidence": "Likely",
+                "title": "Missing error handling for file read",
+                "description": "No exception handling around file I/O.",
+                "evidence": "data = open(path).read()",
+                "suggestion": "Add try/except for FileNotFoundError.",
+                "rule_id": "ERR001",
+                "suggested_test": "test_read_missing_file_raises_error",
+            }
+        ]
+    )
     mock_response.tokens_per_second = 40.0
     mock_inference.analyze = AsyncMock(return_value=mock_response)
 
@@ -120,7 +126,7 @@ async def test_qa_agent_produces_findings() -> None:
         file_path="handler.py",
         code="data = open(path).read()",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)
@@ -145,7 +151,7 @@ async def test_qa_handles_empty_response() -> None:
         file_path="app.py",
         code="pass",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     findings = await agent.run(ctx)

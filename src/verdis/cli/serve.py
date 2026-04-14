@@ -12,7 +12,7 @@ import threading
 from typing import Annotated
 
 import structlog
-import typer  # noqa: TCH002
+import typer
 
 logger = structlog.get_logger(__name__)
 

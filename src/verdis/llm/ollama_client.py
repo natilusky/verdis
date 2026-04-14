@@ -150,7 +150,7 @@ class OllamaClient:
         try:
             client = await self._get_client()
             response = await client.get("/api/tags", timeout=5.0)
-            return response.status_code == 200  # noqa: PLR2004
+            return response.status_code == 200
         except (httpx.ConnectError, httpx.TimeoutException):
             return False
         except Exception:
@@ -268,7 +268,7 @@ class OllamaClient:
                 timeout=httpx.Timeout(request_timeout, connect=10.0),
             )
 
-            if response.status_code == 404:  # noqa: PLR2004
+            if response.status_code == 404:
                 raise OllamaModelNotFoundError(model)
 
             response.raise_for_status()

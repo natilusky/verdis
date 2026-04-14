@@ -483,7 +483,9 @@ class TestCascadeDelete:
             # Verify cascade: files and findings should be gone
             async with factory() as session:
                 file_count = await session.execute(
-                    select(func.count()).select_from(FileRecord).where(
+                    select(func.count())
+                    .select_from(FileRecord)
+                    .where(
                         FileRecord.project_id == pid,
                     ),
                 )

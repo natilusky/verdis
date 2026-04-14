@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.exceptions import (
     CircuitBreakerOpenError,
     LlmOOMError,
@@ -13,13 +14,13 @@ from verdis.exceptions import (
 from verdis.resilience.fallback import FallbackChain, ModelConfig
 
 
-@pytest.fixture()
+@pytest.fixture
 def default_chain():
     """Fixture for default fallback chain."""
     return FallbackChain()
 
 
-@pytest.fixture()
+@pytest.fixture
 def custom_chain():
     """Fixture for custom fallback chain."""
     return FallbackChain(
@@ -117,7 +118,7 @@ class TestDefaultChain:
 class TestFallbackChainExecution:
     """Tests for FallbackChain.execute method."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_succeeds_with_first_model(self, default_chain):
         """Test execute succeeds when first model works."""
 
@@ -128,7 +129,7 @@ class TestFallbackChainExecution:
         assert "result from" in result
         assert model_cfg.name == default_chain.models[0].name
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_falls_back_on_timeout(self, custom_chain):
         """Test execute falls back when first model times out."""
         call_count = 0
@@ -145,7 +146,7 @@ class TestFallbackChainExecution:
         assert model_cfg.name == "model-b"
         assert "success from" in result
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_falls_back_on_oom(self, custom_chain):
         """Test execute falls back when first model runs out of memory."""
         call_count = 0
@@ -161,7 +162,7 @@ class TestFallbackChainExecution:
         assert call_count == 2
         assert model_cfg.name == "model-b"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_breaks_immediately_on_ollama_unavailable(self):
         """Test execute breaks immediately when Ollama is unavailable (local-only)."""
         chain = FallbackChain(
@@ -192,7 +193,7 @@ class TestFallbackChainExecution:
         # Should only try once — break immediately, don't retry other models
         assert call_count == 1
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_skips_circuit_breaker_open(self, custom_chain):
         """Test execute skips model when circuit breaker is open."""
         call_count = 0
@@ -208,7 +209,7 @@ class TestFallbackChainExecution:
         assert call_count == 2
         assert model_cfg.name == "model-b"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_all_models_exhausted_raises(self, custom_chain):
         """Test execute raises VerdisError when all models fail."""
 
@@ -218,7 +219,7 @@ class TestFallbackChainExecution:
         with pytest.raises(VerdisError, match="All.*exhausted"):
             await custom_chain.execute(mock_func)
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_propagates_unexpected_errors(self, custom_chain):
         """Test execute propagates unexpected errors immediately."""
 
@@ -228,7 +229,7 @@ class TestFallbackChainExecution:
         with pytest.raises(RuntimeError, match="unexpected error"):
             await custom_chain.execute(mock_func)
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_returns_model_config(self, custom_chain):
         """Test execute returns which model config succeeded."""
 
@@ -239,7 +240,7 @@ class TestFallbackChainExecution:
         assert isinstance(model_cfg, ModelConfig)
         assert model_cfg.name == custom_chain.models[0].name
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_with_args_and_kwargs(self, custom_chain):
         """Test execute passes through args and kwargs."""
 
@@ -267,7 +268,7 @@ class TestFallbackChainMethods:
         assert "model-b" in repr_str
         assert "FallbackChain" in repr_str
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_execute_logs_attempts(self, custom_chain):
         """Test execute logs model attempts (structlog uses different mechanism)."""
 
@@ -279,7 +280,7 @@ class TestFallbackChainMethods:
         assert result == "result"
         assert model_cfg.name == "model-a"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_fallback_chain_exhausted_logs_context(self, custom_chain, caplog):
         """Test exhausted chain includes context in error."""
 
@@ -324,7 +325,7 @@ class TestCustomChain:
             "high-priority",
         ]
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_single_model_chain(self):
         """Test chain with single model."""
         chain = FallbackChain(
@@ -342,7 +343,7 @@ class TestCustomChain:
         result, model_cfg = await chain.execute(mock_func)
         assert model_cfg.name == "only-model"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_single_model_chain_all_fail(self):
         """Test single-model chain raises when it fails."""
         chain = FallbackChain(
@@ -364,7 +365,7 @@ class TestCustomChain:
 class TestFallbackChainIntegration:
     """Integration tests for fallback chain."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_sequential_degradation(self, custom_chain):
         """Test models are tried sequentially on degradation."""
         attempts = []
@@ -379,7 +380,7 @@ class TestFallbackChainIntegration:
         assert attempts == ["model-a", "model-b"]
         assert model_cfg.name == "model-b"
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_mixed_error_types_degradation(self, custom_chain):
         """Test chain handles mixed error types during degradation."""
 

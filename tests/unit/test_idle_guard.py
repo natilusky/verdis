@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 
 import pytest
+
 from verdis.scheduler.idle import (
     CpuSnapshot,
     FakeIdleBackend,
@@ -117,19 +118,19 @@ class TestCpuSnapshot:
 class TestIdleGuardHappyPath:
     """Scenarios where is_idle should return True."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_idle_and_cpu_low(self) -> None:
         """User idle for > timeout, CPU low -> True."""
         guard = _make_guard(idle_seconds=600.0)
         assert await guard.is_idle() is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_screen_locked_counts_as_idle(self) -> None:
         """Screen locked overrides HID idle time -> True."""
         guard = _make_guard(idle_seconds=0.0, screen_locked=True)
         assert await guard.is_idle() is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_custom_idle_timeout(self) -> None:
         """Respect a non-default idle_timeout."""
         cfg = IdleGuardConfig(idle_timeout=60.0)
@@ -145,43 +146,43 @@ class TestIdleGuardHappyPath:
 class TestIdleGuardBlocked:
     """Scenarios where is_idle should return False."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_user_active(self) -> None:
         """User active (idle_seconds < timeout) -> False."""
         guard = _make_guard(idle_seconds=10.0)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_cpu_busy_avg(self) -> None:
         """User idle but avg CPU above threshold -> False."""
         guard = _make_guard(idle_seconds=600.0, cpu_fn=_high_cpu)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_cpu_busy_max_core(self) -> None:
         """User idle but a single core above threshold -> False."""
         guard = _make_guard(idle_seconds=600.0, cpu_fn=_high_max_core_cpu)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_thermal_serious(self) -> None:
         """Thermal state Serious (2) blocks even if idle + CPU low."""
         guard = _make_guard(idle_seconds=600.0, thermal=2)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_thermal_critical(self) -> None:
         """Thermal state Critical (3) blocks."""
         guard = _make_guard(idle_seconds=600.0, thermal=3)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_low_power_mode(self) -> None:
         """Low power mode blocks."""
         guard = _make_guard(idle_seconds=600.0, low_power=True)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_thermal_fair_allowed(self) -> None:
         """Thermal state Fair (1) does NOT block."""
         guard = _make_guard(idle_seconds=600.0, thermal=1)
@@ -196,28 +197,28 @@ class TestIdleGuardBlocked:
 class TestIdleGuardEdgeCases:
     """Edge cases and boundary conditions."""
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_exact_idle_timeout_boundary(self) -> None:
         """Exactly at idle_timeout should count as idle (>=)."""
         cfg = IdleGuardConfig(idle_timeout=300.0)
         guard = _make_guard(idle_seconds=300.0, config=cfg)
         assert await guard.is_idle() is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_just_below_idle_timeout(self) -> None:
         """One second below idle_timeout -> not idle."""
         cfg = IdleGuardConfig(idle_timeout=300.0)
         guard = _make_guard(idle_seconds=299.0, config=cfg)
         assert await guard.is_idle() is False
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_custom_cpu_threshold(self) -> None:
         """Raise CPU threshold so normally-busy CPU passes."""
         cfg = IdleGuardConfig(cpu_threshold=70.0)
         guard = _make_guard(idle_seconds=600.0, cpu_fn=_high_cpu, config=cfg)
         assert await guard.is_idle() is True
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_custom_thermal_threshold(self) -> None:
         """Raise thermal threshold so Serious (2) is allowed."""
         cfg = IdleGuardConfig(thermal_threshold=3)

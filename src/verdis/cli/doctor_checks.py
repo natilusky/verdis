@@ -677,11 +677,10 @@ class FullDiskAccessCheck:
         return CheckResult(
             name=self.name,
             status=CheckStatus.WARN,
-            message=("Full Disk Access not granted. " "Daemon may not access all project files."),
+            message=("Full Disk Access not granted. Daemon may not access all project files."),
             category=self.category,
             fix=(
-                "Grant Full Disk Access in System Settings > "
-                "Privacy & Security > Full Disk Access."
+                "Grant Full Disk Access in System Settings > Privacy & Security > Full Disk Access."
             ),
         )
 

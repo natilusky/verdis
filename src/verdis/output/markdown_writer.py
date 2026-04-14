@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -47,7 +47,7 @@ def write_findings_markdown(findings: list[Finding], output_path: str | Path) ->
     lines: list[str] = []
 
     lines.append("# Verdis Analysis Report\n")
-    lines.append(f"Generated: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n")
+    lines.append(f"Generated: {datetime.now(tz=UTC).strftime('%Y-%m-%d %H:%M UTC')}\n")
     lines.append(f"Total findings: {len(findings)}\n")
 
     # Summary table
@@ -75,18 +75,13 @@ def write_findings_markdown(findings: list[Finding], output_path: str | Path) ->
             marker = SEVERITY_MARKERS.get(f.severity, "-")
             title = _escape_markdown(f.title)
             desc = _escape_markdown(f.description)
+            lines.append(f"**[{marker}] {title}** (L{f.line_start}-{f.line_end})")
             lines.append(
-                f"**[{marker}] {title}** (L{f.line_start}-{f.line_end})"
-            )
-            lines.append(
-                f"- Severity: {f.severity} | Confidence: {f.confidence}"
-                f" | Rule: {f.rule_id}"
+                f"- Severity: {f.severity} | Confidence: {f.confidence} | Rule: {f.rule_id}"
             )
             lines.append(f"- {desc}")
             if f.suggestion:
-                lines.append(
-                    f"- Suggestion: {_escape_markdown(f.suggestion)}"
-                )
+                lines.append(f"- Suggestion: {_escape_markdown(f.suggestion)}")
             lines.append("")
 
     path.write_text("\n".join(lines), encoding="utf-8")

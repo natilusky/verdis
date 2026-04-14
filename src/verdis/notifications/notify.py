@@ -62,7 +62,7 @@ async def send_notification(
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
-        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5)
+        _stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5)
 
         if proc.returncode == 0:
             logger.info("notification_sent", title=title)

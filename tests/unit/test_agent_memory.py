@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -102,13 +102,13 @@ async def test_eviction_removes_old_memories() -> None:
         "id": "mem-old",
         "agent_name": "cto",
         "content": json.dumps({"findings_count": 1}),
-        "created_at": (datetime.now(tz=timezone.utc) - timedelta(days=45)).isoformat(),
+        "created_at": (datetime.now(tz=UTC) - timedelta(days=45)).isoformat(),
     }
     recent_memory = {
         "id": "mem-new",
         "agent_name": "cto",
         "content": json.dumps({"findings_count": 2}),
-        "created_at": datetime.now(tz=timezone.utc).isoformat(),
+        "created_at": datetime.now(tz=UTC).isoformat(),
     }
 
     mock_episodic_repo = MagicMock()
@@ -133,13 +133,13 @@ async def test_eviction_no_old_memories() -> None:
         "id": "mem-1",
         "agent_name": "cto",
         "content": json.dumps({"findings_count": 1}),
-        "created_at": datetime.now(tz=timezone.utc).isoformat(),
+        "created_at": datetime.now(tz=UTC).isoformat(),
     }
     recent_2 = {
         "id": "mem-2",
         "agent_name": "secops",
         "content": json.dumps({"findings_count": 2}),
-        "created_at": datetime.now(tz=timezone.utc).isoformat(),
+        "created_at": datetime.now(tz=UTC).isoformat(),
     }
 
     mock_episodic_repo = MagicMock()
@@ -164,13 +164,13 @@ async def test_eviction_all_old() -> None:
         "id": "mem-old-1",
         "agent_name": "cto",
         "content": json.dumps({"findings_count": 1}),
-        "created_at": (datetime.now(tz=timezone.utc) - timedelta(days=60)).isoformat(),
+        "created_at": (datetime.now(tz=UTC) - timedelta(days=60)).isoformat(),
     }
     old_2 = {
         "id": "mem-old-2",
         "agent_name": "secops",
         "content": json.dumps({"findings_count": 3}),
-        "created_at": (datetime.now(tz=timezone.utc) - timedelta(days=45)).isoformat(),
+        "created_at": (datetime.now(tz=UTC) - timedelta(days=45)).isoformat(),
     }
 
     mock_episodic_repo = MagicMock()

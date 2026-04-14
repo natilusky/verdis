@@ -13,13 +13,13 @@ import pytest
 ragas = pytest.importorskip("ragas")
 
 try:
-    from ragas.metrics.collections import (  # noqa: E402
+    from ragas.metrics.collections import (
         ContextPrecision,
         ContextRecall,
         Faithfulness,
     )
 except ImportError:
-    from ragas.metrics import (  # noqa: E402
+    from ragas.metrics import (
         ContextPrecision,
         ContextRecall,
         Faithfulness,

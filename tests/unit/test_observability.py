@@ -10,6 +10,7 @@ import structlog
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags
+
 from verdis.observability.logging import configure_structlog
 from verdis.observability.tracing import (
     add_open_telemetry_spans,
@@ -137,10 +138,10 @@ class TestSetupTracing:
     )
     def test_creates_providers_and_returns_cleanup(
         self,
-        mock_log_proc: MagicMock,  # noqa: ARG002
-        mock_span_proc: MagicMock,  # noqa: ARG002
-        mock_log_exp: MagicMock,  # noqa: ARG002
-        mock_span_exp: MagicMock,  # noqa: ARG002
+        mock_log_proc: MagicMock,
+        mock_span_proc: MagicMock,
+        mock_log_exp: MagicMock,
+        mock_span_exp: MagicMock,
     ) -> None:
         """setup_tracing should create providers and return a cleanup callable."""
         cleanup = setup_tracing(service_name="test-svc", endpoint="localhost:4317")

@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from typer.testing import CliRunner
+
 from verdis.cli.main import app
 from verdis.llm.ollama_client import ModelInfo, OllamaConnectionError
 

@@ -10,13 +10,14 @@ import json
 from datetime import UTC, datetime
 
 import pytest
+
 from verdis.models.finding import Finding
 from verdis.output.json_writer import write_findings_json
 from verdis.output.markdown_writer import write_findings_markdown
 from verdis.output.sarif import write_findings_sarif
 
 
-@pytest.fixture()
+@pytest.fixture
 def sample_findings() -> list[Finding]:
     """Create deterministic sample findings for snapshot testing."""
     return [
@@ -112,6 +113,10 @@ class TestSarifSnapshot:
                     art_loc["uri"] = "file:///normalized/src/app.py"
         for artifact in run.get("artifacts", []):
             artifact["location"]["uri"] = "file:///normalized/src/app.py"
+        # Normalize dynamic version from hatch-vcs
+        tool = run.get("tool", {}).get("driver", {})
+        if "version" in tool:
+            tool["version"] = "0.0.0"
         assert data == snapshot
 
     def test_sarif_has_version(self, sample_findings, tmp_path) -> None:

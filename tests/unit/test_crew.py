@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -13,7 +12,10 @@ from verdis.models.finding import Finding
 
 
 def _make_finding(
-    agent: str, file_path: str = "app.py", line: int = 10, rule_id: str = "GEN001",
+    agent: str,
+    file_path: str = "app.py",
+    line: int = 10,
+    rule_id: str = "GEN001",
 ) -> Finding:
     return Finding(
         file_path=file_path,
@@ -52,7 +54,7 @@ async def test_verdis_crew_runs_all_agents() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results = await crew.analyze(ctx)
@@ -75,7 +77,7 @@ async def test_verdis_crew_handles_agent_failure() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results = await crew.analyze(ctx)
@@ -90,7 +92,7 @@ async def test_verdis_crew_empty_agents() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results = await crew.analyze(ctx)
@@ -114,7 +116,7 @@ def test_parse_agent_names_rejects_unknown() -> None:
 async def test_crew_timeout_on_slow_agent() -> None:
     """Agent that exceeds timeout is skipped; other agent's findings are kept."""
     slow_agent = _make_mock_agent("cto", [])
-    slow_agent.run = AsyncMock(side_effect=asyncio.TimeoutError())
+    slow_agent.run = AsyncMock(side_effect=TimeoutError())
 
     fast_agent = _make_mock_agent("secops", [_make_finding("secops", "app.py", 20, "SEC002")])
 
@@ -123,7 +125,7 @@ async def test_crew_timeout_on_slow_agent() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results = await crew.analyze(ctx)
@@ -144,7 +146,7 @@ async def test_crew_all_agents_fail() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results = await crew.analyze(ctx)
@@ -161,7 +163,7 @@ async def test_crew_findings_from_multiple_files() -> None:
         file_path="a.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results1 = await crew.analyze(ctx1)
@@ -173,7 +175,7 @@ async def test_crew_findings_from_multiple_files() -> None:
         file_path="b.py",
         code="y = 2",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-001",
     )
     results2 = await crew.analyze(ctx2)

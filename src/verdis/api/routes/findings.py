@@ -11,9 +11,9 @@ from pydantic import BaseModel, Field
 from verdis.api.deps import get_findings_store, get_project_repo, get_session_repo
 from verdis.db.models import FindingState, Severity
 from verdis.db.repos.base import FindingsFilter
-from verdis.db.repos.project_repo import ProjectRepository  # noqa: TCH001
-from verdis.db.repos.session_repo import SessionRepository  # noqa: TCH001
-from verdis.db.repos.sqlite_store import SQLiteFindingsStore  # noqa: TCH001
+from verdis.db.repos.project_repo import ProjectRepository  # noqa: TC001
+from verdis.db.repos.session_repo import SessionRepository  # noqa: TC001
+from verdis.db.repos.sqlite_store import SQLiteFindingsStore  # noqa: TC001
 
 logger = structlog.get_logger(__name__)
 

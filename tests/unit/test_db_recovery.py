@@ -95,9 +95,7 @@ class TestIntegrityCheck:
 
         # Create a healthy database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.execute("INSERT INTO test (name) VALUES ('test')")
             await db.commit()
 
@@ -109,9 +107,7 @@ class TestIntegrityCheck:
         assert result.errors == []
         assert result.recovery_action == "none"
 
-    async def test_integrity_check_nonexistent_db(
-        self, tmp_path: Path
-    ) -> None:
+    async def test_integrity_check_nonexistent_db(self, tmp_path: Path) -> None:
         """Test integrity check on nonexistent database."""
         db_path = tmp_path / "nonexistent.db"
         recovery = DatabaseRecovery(db_path)
@@ -128,9 +124,7 @@ class TestIntegrityCheck:
 
         # Create a healthy database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)
@@ -158,9 +152,7 @@ class TestBackup:
 
         # Create a test database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.execute("INSERT INTO test (name) VALUES ('test')")
             await db.commit()
 
@@ -177,9 +169,7 @@ class TestBackup:
 
         # Create a test database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)
@@ -194,9 +184,7 @@ class TestBackup:
 
         # Create a test database with data
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.execute("INSERT INTO test (name) VALUES ('original')")
             await db.commit()
 
@@ -215,17 +203,13 @@ class TestBackup:
 class TestRecover:
     """Tests for database recovery."""
 
-    async def test_recover_healthy_db_no_action(
-        self, tmp_path: Path
-    ) -> None:
+    async def test_recover_healthy_db_no_action(self, tmp_path: Path) -> None:
         """Test recovery on healthy database takes no action."""
         db_path = tmp_path / "test.db"
 
         # Create a healthy database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)
@@ -259,9 +243,7 @@ class TestRebuild:
 
         # Create an initial database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)
@@ -279,9 +261,7 @@ class TestRebuild:
 
         # Create an initial database with data
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.execute("INSERT INTO test (name) VALUES ('old')")
             await db.commit()
 
@@ -291,9 +271,7 @@ class TestRebuild:
         # Verify new database exists and is empty
         async with aiosqlite.connect(str(db_path)) as db:
             # Check that test table doesn't exist (schema was rebuilt fresh)
-            cursor = await db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            )
+            cursor = await db.execute("SELECT name FROM sqlite_master WHERE type='table'")
             # After rebuild with init_db, only schema tables should exist
             # We just verify it's a fresh database
             await cursor.fetchall()
@@ -309,9 +287,7 @@ class TestRecoveryIntegration:
 
         # Create a healthy database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)
@@ -330,9 +306,7 @@ class TestRecoveryIntegration:
         assert recover_result.backup_path is not None
         assert recover_result.backup_path.exists()
 
-    async def test_recovery_creates_multiple_backups(
-        self, tmp_path: Path
-    ) -> None:
+    async def test_recovery_creates_multiple_backups(self, tmp_path: Path) -> None:
         """Test that multiple recoveries create separate backups."""
         import asyncio
 
@@ -340,9 +314,7 @@ class TestRecoveryIntegration:
 
         # Create database
         async with aiosqlite.connect(str(db_path)) as db:
-            await db.execute(
-                "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)"
-            )
+            await db.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
             await db.commit()
 
         recovery = DatabaseRecovery(db_path)

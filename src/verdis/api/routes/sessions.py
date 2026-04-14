@@ -7,7 +7,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from verdis.api.deps import get_session_repo
-from verdis.db.repos.session_repo import SessionRepository  # noqa: TCH001
+from verdis.db.repos.session_repo import SessionRepository  # noqa: TC001
 
 router = APIRouter(prefix="/api", tags=["sessions"])
 

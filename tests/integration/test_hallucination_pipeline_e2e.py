@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
 from verdis.models.finding import Finding
 from verdis.validation.pipeline import HallucinationPipeline, PipelineConfig
 

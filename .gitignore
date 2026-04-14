@@ -48,7 +48,7 @@ htmlcov/
 *.sqlite3
 
 # Ollama models (too large)
-models/
+/models/
 
 # Node (dashboard)
 node_modules/
@@ -57,6 +57,9 @@ node_modules/
 *.whl
 *.tar.gz
 
+# hatch-vcs generated version file (do not track — see pyproject.toml [tool.hatch.build.hooks.vcs])
+src/verdis/_version.py
+
 # Logs
 *.log
 logs/
@@ -64,3 +67,6 @@ logs/
 # Verdis runtime
 .verdis/
 verdis.db
+
+# Git worktrees
+.worktrees/

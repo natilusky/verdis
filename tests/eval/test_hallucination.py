@@ -12,14 +12,14 @@ import pytest
 
 deepeval = pytest.importorskip("deepeval")
 
-from deepeval.metrics import (  # noqa: E402
+from deepeval.metrics import (
     AnswerRelevancyMetric,
     ContextualPrecisionMetric,
     ContextualRecallMetric,
     FaithfulnessMetric,
     HallucinationMetric,
 )
-from deepeval.test_case import LLMTestCase  # noqa: E402
+from deepeval.test_case import LLMTestCase
 
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 

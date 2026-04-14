@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.db.repos.project_repo import ProjectRepository
 
 
-@pytest.mark.unit()
+@pytest.mark.unit
 class TestProjectsEndpoint:
     async def test_list_projects_empty(self, client):
         resp = await client.get("/api/projects")
@@ -17,7 +18,7 @@ class TestProjectsEndpoint:
         repo = ProjectRepository(session_factory)
         await repo.save_project(
             name="test-project",
-            path="/tmp/test-project",  # noqa: S108
+            path="/tmp/test-project",
             file_count=10,
         )
 

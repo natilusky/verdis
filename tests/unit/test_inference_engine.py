@@ -51,7 +51,7 @@ class TestAnalyze:
         mock_client.model_exists.return_value = True
         mock_client.generate.return_value = GenerateResponse(
             model="qwen2.5-coder:14b",
-            response="[{\"title\": \"test\"}]",
+            response='[{"title": "test"}]',
             done=True,
         )
         result = await engine.analyze("test prompt", model="qwen2.5-coder:14b")

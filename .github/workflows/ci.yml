@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Verdis is macOS-only (CLAUDE.md: "Built for personal use on macOS
+    # Apple Silicon"). Several tests depend on macOS-specific features
+    # (pyobjc Quartz, CGSession, launchd plists, full-disk-access check,
+    # Rich terminal width), so CI runs on macOS runners — not Ubuntu —
+    # to exercise the same environment users will run in.
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+        include:
+          # Python 3.14 is experimental: pydantic-core 2.33 pins PyO3 0.24
+          # which doesn't yet support 3.14 cpython ABI. PyPI has no 3.14
+          # wheels, so uv compiles from source. We force ABI3 forward-
+          # compatibility and mark the job non-blocking until pydantic
+          # ships a wheel built with PyO3 ≥0.26.
+          - python-version: "3.14"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # Allows PyO3 0.24 to build an ABI3 wheel that runs on 3.14
+      # until pydantic-core releases a 3.14-native wheel.
+      PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
+      # Force uv to use the Homebrew Python (set via UV_PYTHON in the
+      # "Install Homebrew Python" step) rather than downloading its
+      # own python-build-standalone binary on macOS, which ships
+      # without --enable-loadable-sqlite-extensions and breaks
+      # sqlite-vec (python-build-standalone issue #47).
+      UV_PYTHON_PREFERENCE: only-system
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Use Homebrew Python on macOS because it ships with
+      # --enable-loadable-sqlite-extensions. Both the default
+      # python-build-standalone binary uv downloads AND the Python
+      # actions/setup-python provides on macOS are built WITHOUT
+      # that flag, which breaks sqlite-vec (upstream issue:
+      # python-build-standalone/python-build-standalone#47).
+      - name: Install Homebrew Python with sqlite extension support
+        run: |
+          brew update --quiet
+          brew install --quiet "python@${{ matrix.python-version }}" || \
+            brew upgrade --quiet "python@${{ matrix.python-version }}" || true
+          PY_PREFIX=$(brew --prefix "python@${{ matrix.python-version }}")
+          PY_BIN="$PY_PREFIX/bin/python${{ matrix.python-version }}"
+          echo "Using $PY_BIN"
+          "$PY_BIN" -c "import sqlite3; c = sqlite3.connect(':memory:'); c.enable_load_extension(False); print('ok')"
+          echo "$PY_PREFIX/bin" >> "$GITHUB_PATH"
+          echo "UV_PYTHON=$PY_BIN" >> "$GITHUB_ENV"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.0.0
+        with:
+          enable-cache: true
+          cache-suffix: ${{ matrix.python-version }}
+
+      # Install dev extras (ruff, pyright, pytest-memray, etc.) once so subsequent
+      # `uv run --frozen` calls can find them. `uv run --frozen` alone does not
+      # pull in [project.optional-dependencies].
+      - name: Install dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Format check
+        run: uv run --frozen --all-extras ruff format --check src/ tests/
+
+      - name: Lint
+        run: uv run --frozen --all-extras ruff check src/ tests/
+
+      - name: Type check
+        run: uv run --frozen --all-extras pyright src/verdis
+
+      - name: Unit tests (parallel, coverage)
+        run: uv run --frozen --all-extras pytest tests/unit -v -n auto --dist worksteal --timeout=30 --cov=src/verdis --cov-branch --cov-report=xml --cov-fail-under=80
+
+      - name: Property tests
+        run: HYPOTHESIS_PROFILE=ci uv run --frozen --all-extras pytest tests/property -v -n auto --timeout=60
+
+      # Non-blocking until tests are annotated with @pytest.mark.limit_memory
+      # and a baseline is committed. Running memray against the full suite
+      # also breaks Typer's CliRunner stdout capture on 3.13, so the check
+      # has no real signal yet. Flip to blocking after adding memory markers
+      # to the algorithmic hot paths (search/, engine/, agents/).
+      - name: Memory regression tests
+        continue-on-error: true
+        run: uv run --frozen --all-extras pytest tests/unit --memray --fail-on-increase
+
+      - name: Upload coverage to Codecov
+        # Non-blocking: flip fail_ci_if_error back to true once the repo
+        # is registered with Codecov (https://codecov.io → link repo,
+        # accept OIDC from this workflow). Until then the upload 404s.
+        if: matrix.python-version == '3.13'
+        continue-on-error: true
+        uses: codecov/codecov-action@v6
+        with:
+          use_oidc: true
+          files: ./coverage.xml
+          fail_ci_if_error: false

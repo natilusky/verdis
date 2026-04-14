@@ -72,7 +72,7 @@ def _make_finding(
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def validator() -> ASTGroundingValidator:
     """Return a fresh ASTGroundingValidator instance."""
     return ASTGroundingValidator()

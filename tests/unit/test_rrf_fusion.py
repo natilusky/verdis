@@ -189,15 +189,17 @@ class TestRRFMetadata:
 
     def test_preserves_file_path(self):
         fusion = RRFFusion(k=60)
-        bm25 = [SearchResult(
-            file_path="auth/login.py",
-            start_line=10,
-            end_line=25,
-            content="def login(): pass",
-            score=5.0,
-            source="bm25",
-            chunk_id="auth/login.py:10-25",
-        )]
+        bm25 = [
+            SearchResult(
+                file_path="auth/login.py",
+                start_line=10,
+                end_line=25,
+                content="def login(): pass",
+                score=5.0,
+                source="bm25",
+                chunk_id="auth/login.py:10-25",
+            )
+        ]
         fused = fusion.fuse(bm25, [])
         assert fused[0].file_path == "auth/login.py"
         assert fused[0].start_line == 10

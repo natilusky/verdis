@@ -1,55 +1,62 @@
-# Contributing to NEXUS
+# Contributing to Verdis
 
-Thank you for your interest in contributing to NEXUS!
+Thank you for your interest in contributing to Verdis!
 
-## Developer Setup
+## Development Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nexus.git
-cd nexus
-bash scripts/setup.sh
-make check
+# Clone the repository
+git clone https://github.com/netanel/Nexus.git
+cd Nexus
+
+# Install uv (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install all dependencies
+uv sync --all-extras
+
+# Verify setup
+uv run verdis doctor
 ```
 
-## Contribution Types
+## Code Style
 
-- Bug fixes
-- New analysis agents (follow the agent template in `prompts/`)
-- Documentation improvements
-- Performance optimizations
-- Test coverage improvements
+- **Formatter**: Ruff (`uv run ruff format src/ tests/`)
+- **Linter**: Ruff (`uv run ruff check src/ tests/`)
+- **Type checker**: Pyright strict mode (`uv run pyright src/verdis`)
+- **Line length**: 100 characters
+- **Docstrings**: Google style
+- **Type hints**: Required on all public functions
 
-## Submission Process
+## Testing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/your-feature`
-3. Make changes following the code style in CLAUDE.md
-4. Run `make check` (must pass)
-5. Commit with conventional commits: `feat(agents): add DBA agent`
+```bash
+# Run all tests
+uv run pytest
+
+# Unit tests only
+uv run pytest tests/unit
+
+# With coverage
+uv run pytest tests/unit --cov=src/verdis --cov-branch
+
+# Property tests
+uv run pytest tests/property
+```
+
+## Pull Request Process
+
+1. Fork the repository and create a feature branch
+2. Make your changes with tests
+3. Ensure `uv run ruff format src/ tests/` and `uv run ruff check src/ tests/` pass
+4. Ensure `uv run pyright src/verdis` passes
+5. Ensure `uv run pytest tests/unit` passes
 6. Submit a pull request with a clear description
 
-## Conventional Commits
+## Architecture
 
-We use conventional commits for automatic changelog generation:
+See the [README](README.md) for architecture overview and module map.
 
-- `feat:` — new feature
-- `fix:` — bug fix
-- `docs:` — documentation only
-- `refactor:` — code change that neither fixes nor adds
-- `test:` — adding or updating tests
-- `chore:` — tooling, CI, dependencies
+## License
 
-## Code Standards
-
-- Python 3.12+ with type hints on all public functions
-- Pyright strict mode must pass
-- Ruff lint and format must pass
-- Google-style docstrings
-- 80%+ test coverage for new modules
-- Async-first for I/O operations
-
-## Reporting Issues
-
-Use GitHub Issues with the bug report or feature request template.
-Include: description, steps to reproduce, expected vs actual behavior,
-and your environment (OS, RAM, Python version).
+By contributing, you agree that your contributions will be licensed under the Apache License 2.0.

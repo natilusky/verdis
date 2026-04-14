@@ -52,30 +52,84 @@ LANGUAGE_MAP: dict[str, str] = {
 }
 
 # Extensions to skip entirely (binary, generated, etc.)
-SKIP_EXTENSIONS: frozenset[str] = frozenset({
-    ".pyc", ".pyo", ".so", ".dll", ".dylib", ".o", ".a",
-    ".exe", ".bin", ".wasm",
-    ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".bmp", ".webp",
-    ".mp3", ".mp4", ".wav", ".avi", ".mov",
-    ".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar",
-    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".pptx",
-    ".db", ".sqlite", ".sqlite3",
-    ".lock",
-})
+SKIP_EXTENSIONS: frozenset[str] = frozenset(
+    {
+        ".pyc",
+        ".pyo",
+        ".so",
+        ".dll",
+        ".dylib",
+        ".o",
+        ".a",
+        ".exe",
+        ".bin",
+        ".wasm",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".svg",
+        ".ico",
+        ".bmp",
+        ".webp",
+        ".mp3",
+        ".mp4",
+        ".wav",
+        ".avi",
+        ".mov",
+        ".zip",
+        ".tar",
+        ".gz",
+        ".bz2",
+        ".xz",
+        ".7z",
+        ".rar",
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".xls",
+        ".xlsx",
+        ".pptx",
+        ".db",
+        ".sqlite",
+        ".sqlite3",
+        ".lock",
+    }
+)
 
 # Directories to always skip
-SKIP_DIRS: frozenset[str] = frozenset({
-    ".git", ".hg", ".svn",
-    "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache",
-    ".ruff_cache", ".pyright",
-    ".tox", ".nox", ".eggs", "*.egg-info",
-    "venv", ".venv", "env", ".env",
-    "dist", "build", "_build",
-    ".next", ".nuxt", ".output",
-    "target",  # Rust/Java build output
-    "vendor",
-    "coverage", "htmlcov", ".coverage",
-})
+SKIP_DIRS: frozenset[str] = frozenset(
+    {
+        ".git",
+        ".hg",
+        ".svn",
+        "node_modules",
+        "__pycache__",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".pyright",
+        ".tox",
+        ".nox",
+        ".eggs",
+        "*.egg-info",
+        "venv",
+        ".venv",
+        "env",
+        ".env",
+        "dist",
+        "build",
+        "_build",
+        ".next",
+        ".nuxt",
+        ".output",
+        "target",  # Rust/Java build output
+        "vendor",
+        "coverage",
+        "htmlcov",
+        ".coverage",
+    }
+)
 
 # Max file size to index (10 MB)
 MAX_FILE_SIZE: int = 10 * 1024 * 1024
@@ -158,22 +212,16 @@ class PythonChunker(ChunkerBase):
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 for child in node.body:
-                    if isinstance(
-                        child, ast.FunctionDef | ast.AsyncFunctionDef
-                    ):
+                    if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef):
                         method_ids.add((child.lineno, child.name))
 
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-                chunk = self._extract_node(
-                    node, lines, file_path, "function", method_ids
-                )
+                chunk = self._extract_node(node, lines, file_path, "function", method_ids)
                 if chunk is not None:
                     chunks.append(chunk)
             elif isinstance(node, ast.ClassDef):
-                chunk = self._extract_node(
-                    node, lines, file_path, "class", method_ids
-                )
+                chunk = self._extract_node(node, lines, file_path, "class", method_ids)
                 if chunk is not None:
                     chunks.append(chunk)
 
@@ -289,14 +337,16 @@ class LineWindowChunker(ChunkerBase):
 
             # Skip empty or whitespace-only chunks
             if chunk_content.strip():
-                chunks.append(Chunk(
-                    file_path=file_path,
-                    start_line=i + 1,
-                    end_line=end_idx,
-                    content=chunk_content,
-                    chunk_type="window",
-                    language=language,
-                ))
+                chunks.append(
+                    Chunk(
+                        file_path=file_path,
+                        start_line=i + 1,
+                        end_line=end_idx,
+                        content=chunk_content,
+                        chunk_type="window",
+                        language=language,
+                    )
+                )
 
             i += step
             # Avoid creating a tiny trailing chunk
@@ -321,14 +371,13 @@ class ChunkerFactory:
     ) -> None:
         self._python_chunker = PythonChunker(min_lines=min_python_lines)
         self._line_chunker = LineWindowChunker(
-            window_size=window_size, overlap=overlap,
+            window_size=window_size,
+            overlap=overlap,
         )
         # Dictionary for custom registered chunkers
         self._custom_chunkers: dict[str, ChunkerBase] = {}
 
-    def register_chunker(
-        self, extension: str, chunker: ChunkerBase
-    ) -> None:
+    def register_chunker(self, extension: str, chunker: ChunkerBase) -> None:
         """Register a custom chunker for a file extension.
 
         Args:
@@ -419,10 +468,7 @@ def should_skip_path(path: Path) -> bool:
             return True
         # Then check glob patterns for entries containing wildcards
         for skip_pattern in SKIP_DIRS:
-            if (
-                ("*" in skip_pattern or "?" in skip_pattern)
-                and fnmatch.fnmatch(part, skip_pattern)
-            ):
+            if ("*" in skip_pattern or "?" in skip_pattern) and fnmatch.fnmatch(part, skip_pattern):
                 return True
 
     # Check extension

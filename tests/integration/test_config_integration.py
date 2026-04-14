@@ -6,6 +6,7 @@ import json
 from typing import TYPE_CHECKING
 
 from typer.testing import CliRunner
+
 from verdis.cli.main import app
 
 if TYPE_CHECKING:

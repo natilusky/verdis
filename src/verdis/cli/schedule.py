@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import asyncio
-from pathlib import Path  # noqa: TCH003 — used at runtime by Typer
+from pathlib import Path  # noqa: TC003 — used at runtime by Typer
 from typing import Annotated
 
 import structlog

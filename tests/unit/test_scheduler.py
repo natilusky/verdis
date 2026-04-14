@@ -5,13 +5,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+
 from verdis.scheduler.scheduler import _MISFIRE_GRACE_TIME, VerdisScheduler
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 # Dummy project paths used only as opaque string identifiers in tests.
-_PROJECT = "/var/verdis/project"  # noqa: S105
+_PROJECT = "/var/verdis/project"
 _PROJECT_A = "/var/verdis/a"
 _PROJECT_B = "/var/verdis/b"
 _PROJECT_X = "/var/verdis/x"
@@ -35,7 +36,7 @@ def _make_scheduler(tmp_path: Path) -> VerdisScheduler:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_add_cron_job_returns_id(tmp_path: Path) -> None:
     """add_cron_job should return a string job ID starting with 'cron-'."""
     sched = _make_scheduler(tmp_path)
@@ -48,7 +49,7 @@ async def test_add_cron_job_returns_id(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_cron_trigger_next_fire_time(tmp_path: Path) -> None:
     """CronTrigger configured via add_cron_job should produce a valid
     next fire time."""
@@ -64,7 +65,7 @@ async def test_cron_trigger_next_fire_time(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_invalid_cron_expression(tmp_path: Path) -> None:
     """add_cron_job should raise ValueError for a bad cron expression."""
     sched = _make_scheduler(tmp_path)
@@ -81,7 +82,7 @@ async def test_invalid_cron_expression(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_add_idle_job_returns_id(tmp_path: Path) -> None:
     """add_idle_job should return a string job ID starting with 'idle-'."""
     sched = _make_scheduler(tmp_path)
@@ -93,7 +94,7 @@ async def test_add_idle_job_returns_id(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_idle_job_has_interval_trigger(tmp_path: Path) -> None:
     """Idle job trigger string should mention 'interval'."""
     sched = _make_scheduler(tmp_path)
@@ -113,7 +114,7 @@ async def test_idle_job_has_interval_trigger(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_list_jobs_returns_all(tmp_path: Path) -> None:
     """list_jobs should return all scheduled jobs."""
     sched = _make_scheduler(tmp_path)
@@ -130,7 +131,7 @@ async def test_list_jobs_returns_all(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_list_jobs_contains_expected_keys(tmp_path: Path) -> None:
     """Each job dict should contain the expected metadata keys."""
     sched = _make_scheduler(tmp_path)
@@ -158,7 +159,7 @@ async def test_list_jobs_contains_expected_keys(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_remove_job_success(tmp_path: Path) -> None:
     """remove_job should return True and actually remove the job."""
     sched = _make_scheduler(tmp_path)
@@ -171,7 +172,7 @@ async def test_remove_job_success(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_remove_job_not_found(tmp_path: Path) -> None:
     """remove_job should return False for a non-existent job ID."""
     sched = _make_scheduler(tmp_path)
@@ -187,7 +188,7 @@ async def test_remove_job_not_found(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_max_instances_is_one(tmp_path: Path) -> None:
     """Jobs should have max_instances=1 to prevent concurrent execution."""
     sched = _make_scheduler(tmp_path)
@@ -200,7 +201,7 @@ async def test_max_instances_is_one(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_coalesce_is_true(tmp_path: Path) -> None:
     """Jobs should have coalesce=True to collapse missed runs."""
     sched = _make_scheduler(tmp_path)
@@ -213,7 +214,7 @@ async def test_coalesce_is_true(tmp_path: Path) -> None:
         await sched.shutdown(wait=False)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_misfire_grace_time(tmp_path: Path) -> None:
     """Jobs should have misfire_grace_time set to 1800 seconds."""
     sched = _make_scheduler(tmp_path)
@@ -231,7 +232,7 @@ async def test_misfire_grace_time(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_job_store_persistence(tmp_path: Path) -> None:
     """Jobs should survive scheduler shutdown and reload from SQLite."""
     db = tmp_path / "persist.db"

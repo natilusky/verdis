@@ -133,8 +133,8 @@ def _pull_model(model_name: str) -> None:
     import subprocess
 
     try:
-        subprocess.run(  # noqa: S603
-            ["ollama", "pull", model_name],  # noqa: S607
+        subprocess.run(
+            ["ollama", "pull", model_name],
             check=True,
             capture_output=False,
         )

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+
 from verdis.scheduler.idle import CpuSnapshot, FakeIdleBackend, IdleGuard, IdleGuardConfig
 from verdis.scheduler.scheduler import VerdisScheduler, _idle_job_wrapper
 
@@ -31,7 +32,7 @@ def _make_guard(
     )
 
 
-@pytest.mark.integration()
+@pytest.mark.integration
 class TestSchedulerIdleIntegration:
     """Integration: schedule an idle job, simulate idle, verify analysis fires."""
 

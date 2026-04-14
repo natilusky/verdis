@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from verdis.engine.dedup import (
     _cosine_similarity,
     dedup_exact,

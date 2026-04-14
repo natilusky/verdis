@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from unittest.mock import AsyncMock, patch
 
 from typer.testing import CliRunner
@@ -34,7 +35,8 @@ class TestReviewCommand:
         """Verify --model flag is accepted and forwarded."""
         with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
-                app, ["review", str(tmp_path), "--model", "test-model"],
+                app,
+                ["review", str(tmp_path), "--model", "test-model"],
             )
             assert result.exit_code == 0
             mock_run.assert_called_once()
@@ -47,16 +49,24 @@ class TestReviewCommand:
         """Verify --output-file flag is accepted and forwarded."""
         with patch("verdis.cli.main._run_review", new_callable=AsyncMock) as mock_run:
             result = runner.invoke(
-                app, ["review", str(tmp_path), "--output-file", "out.json"],
+                app,
+                ["review", str(tmp_path), "--output-file", "out.json"],
             )
             assert result.exit_code == 0
             mock_run.assert_called_once()
 
     def test_review_help_text(self) -> None:
         """Review --help should show expected options."""
-        result = runner.invoke(app, ["review", "--help"])
+        # Disable Rich colors/terminal width so the help output isn't wrapped
+        # or fragmented by ANSI escape sequences in narrower CI terminals.
+        result = runner.invoke(
+            app,
+            ["review", "--help"],
+            env={"NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "200"},
+        )
         assert result.exit_code == 0
-        output = result.output
+        # Strip any remaining ANSI escape sequences defensively.
+        output = re.sub(r"\x1b\[[0-9;]*[a-zA-Z]", "", result.output)
         assert "--model" in output
         assert "--output" in output
         assert "--agents" in output

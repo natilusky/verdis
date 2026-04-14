@@ -178,8 +178,8 @@ def install() -> None:
     # Load via launchctl
     uid = _get_uid()
     try:
-        subprocess.run(  # noqa: S603
-            ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],  # noqa: S607
+        subprocess.run(
+            ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],
             check=True,
             capture_output=True,
             text=True,
@@ -190,16 +190,15 @@ def install() -> None:
             logger.info("daemon_already_loaded_reloading")
             _bootout_gracefully(uid)
             try:
-                subprocess.run(  # noqa: S603
-                    ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],  # noqa: S607
+                subprocess.run(
+                    ["launchctl", "bootstrap", f"gui/{uid}", str(PLIST_PATH)],
                     check=True,
                     capture_output=True,
                     text=True,
                 )
             except subprocess.CalledProcessError as retry_exc:
                 err_console.print(
-                    f"[bold red]Error:[/bold red] launchctl re-bootstrap failed: "
-                    f"{retry_exc.stderr}"
+                    f"[bold red]Error:[/bold red] launchctl re-bootstrap failed: {retry_exc.stderr}"
                 )
                 raise typer.Exit(code=1) from None
         else:
@@ -245,8 +244,8 @@ def uninstall() -> None:
 def _bootout_gracefully(uid: int) -> None:
     """Run launchctl bootout, handling 'not loaded' gracefully."""
     try:
-        subprocess.run(  # noqa: S603
-            ["launchctl", "bootout", f"gui/{uid}", str(PLIST_PATH)],  # noqa: S607
+        subprocess.run(
+            ["launchctl", "bootout", f"gui/{uid}", str(PLIST_PATH)],
             check=True,
             capture_output=True,
             text=True,
@@ -275,8 +274,8 @@ def status() -> None:
 
     uid = _get_uid()
     try:
-        result = subprocess.run(  # noqa: S603
-            ["launchctl", "print", f"gui/{uid}/{LABEL}"],  # noqa: S607
+        result = subprocess.run(
+            ["launchctl", "print", f"gui/{uid}/{LABEL}"],
             capture_output=True,
             text=True,
             check=False,

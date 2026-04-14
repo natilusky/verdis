@@ -5,15 +5,16 @@ from __future__ import annotations
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import create_async_engine
+
 from verdis.api.server import create_app
 from verdis.db.engine import get_session_factory
 from verdis.db.models import Base
 
-TEST_TOKEN = "test-session-token-for-testing"  # noqa: S105
+TEST_TOKEN = "test-session-token-for-testing"
 TEST_PORT = 7680
 
 
-@pytest.fixture()
+@pytest.fixture
 async def engine():
     """Create an in-memory SQLite engine for testing."""
     eng = create_async_engine(
@@ -27,13 +28,13 @@ async def engine():
     await eng.dispose()
 
 
-@pytest.fixture()
+@pytest.fixture
 async def session_factory(engine):
     """Create a session factory from the test engine."""
     return get_session_factory(engine)
 
 
-@pytest.fixture()
+@pytest.fixture
 async def app(session_factory):
     """Create a FastAPI test app."""
     return create_app(
@@ -43,7 +44,7 @@ async def app(session_factory):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 async def client(app):
     """Create an authenticated httpx AsyncClient."""
     transport = ASGITransport(app=app)
@@ -58,7 +59,7 @@ async def client(app):
         yield client
 
 
-@pytest.fixture()
+@pytest.fixture
 async def unauthenticated_client(app):
     """Create an httpx AsyncClient without session token."""
     transport = ASGITransport(app=app)

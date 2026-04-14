@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from typer.testing import CliRunner
+
 from verdis.cli.main import app
 
 runner = CliRunner()

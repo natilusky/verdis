@@ -27,64 +27,70 @@ def _mock_inference(response_json: str) -> MagicMock:
 
 
 # Preset LLM responses for each agent
-_CTO_RESPONSE = json.dumps([
-    {
-        "file_path": "app.py",
-        "line_start": 10,
-        "line_end": 15,
-        "severity": "MEDIUM",
-        "confidence": "Likely",
-        "title": "Tight coupling between modules",
-        "description": "Direct import creates tight coupling.",
-        "evidence": "from db import query",
-        "suggestion": "Use dependency injection.",
-        "rule_id": "ARCH001",
-    },
-    {
-        "file_path": "app.py",
-        "line_start": 20,
-        "line_end": 20,
-        "severity": "HIGH",
-        "confidence": "Verified",
-        "title": "SQL injection risk",
-        "description": "String formatting in query.",
-        "evidence": "f\"SELECT * FROM {table}\"",
-        "suggestion": "Use parameterized queries.",
-        "rule_id": "SEC001",
-    },
-])
+_CTO_RESPONSE = json.dumps(
+    [
+        {
+            "file_path": "app.py",
+            "line_start": 10,
+            "line_end": 15,
+            "severity": "MEDIUM",
+            "confidence": "Likely",
+            "title": "Tight coupling between modules",
+            "description": "Direct import creates tight coupling.",
+            "evidence": "from db import query",
+            "suggestion": "Use dependency injection.",
+            "rule_id": "ARCH001",
+        },
+        {
+            "file_path": "app.py",
+            "line_start": 20,
+            "line_end": 20,
+            "severity": "HIGH",
+            "confidence": "Verified",
+            "title": "SQL injection risk",
+            "description": "String formatting in query.",
+            "evidence": 'f"SELECT * FROM {table}"',
+            "suggestion": "Use parameterized queries.",
+            "rule_id": "SEC001",
+        },
+    ]
+)
 
-_SECOPS_RESPONSE = json.dumps([
-    {
-        "file_path": "app.py",
-        "line_start": 20,
-        "line_end": 20,
-        "severity": "CRITICAL",
-        "confidence": "Verified",
-        "title": "SQL injection vulnerability",
-        "description": "User input in SQL string.",
-        "evidence": "f\"SELECT * FROM {table}\"",
-        "suggestion": "Use parameterized queries.",
-        "rule_id": "SEC001",
-        "cwe_id": "CWE-89",
-    },
-])
+_SECOPS_RESPONSE = json.dumps(
+    [
+        {
+            "file_path": "app.py",
+            "line_start": 20,
+            "line_end": 20,
+            "severity": "CRITICAL",
+            "confidence": "Verified",
+            "title": "SQL injection vulnerability",
+            "description": "User input in SQL string.",
+            "evidence": 'f"SELECT * FROM {table}"',
+            "suggestion": "Use parameterized queries.",
+            "rule_id": "SEC001",
+            "cwe_id": "CWE-89",
+        },
+    ]
+)
 
-_QA_RESPONSE = json.dumps([
-    {
-        "file_path": "app.py",
-        "line_start": 30,
-        "line_end": 35,
-        "severity": "MEDIUM",
-        "confidence": "Likely",
-        "title": "Missing error handling",
-        "description": "No exception handling for file I/O.",
-        "evidence": "open(path).read()",
-        "suggestion": "Add try/except.",
-        "rule_id": "ERR001",
-        "suggested_test": "test_file_not_found",
-    },
-])
+_QA_RESPONSE = json.dumps(
+    [
+        {
+            "file_path": "app.py",
+            "line_start": 30,
+            "line_end": 35,
+            "severity": "MEDIUM",
+            "confidence": "Likely",
+            "title": "Missing error handling",
+            "description": "No exception handling for file I/O.",
+            "evidence": "open(path).read()",
+            "suggestion": "Add try/except.",
+            "rule_id": "ERR001",
+            "suggested_test": "test_file_not_found",
+        },
+    ]
+)
 
 
 @pytest.mark.integration
@@ -106,7 +112,7 @@ async def test_multi_agent_analysis_with_consensus() -> None:
         file_path="app.py",
         code="from db import query\nx = f'SELECT * FROM {table}'\nopen(path).read()",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-integration",
     )
 
@@ -151,7 +157,7 @@ async def test_single_agent_mode() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-single",
     )
 
@@ -215,7 +221,7 @@ async def test_two_agent_subset() -> None:
         file_path="app.py",
         code="from db import query\nx = f'SELECT * FROM {table}'",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-subset",
     )
 
@@ -255,7 +261,7 @@ async def test_agent_failure_partial_results() -> None:
         file_path="app.py",
         code="x = 1",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-fail",
     )
 
@@ -291,7 +297,7 @@ async def test_workflow_with_mock_db() -> None:
     workflow = AnalysisWorkflow(crew=crew, findings_store=mock_store)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-wf",
         project_id="proj-wf",
         files=[("app.py", "from db import query\nx = f'SELECT * FROM {table}'", "python")],

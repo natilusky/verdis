@@ -16,11 +16,11 @@ import json
 import structlog
 from fastapi import APIRouter, Depends, Query
 from sse_starlette import EventSourceResponse
-from starlette.requests import Request  # noqa: TCH002
+from starlette.requests import Request  # noqa: TC002
 
 from verdis.api.deps import get_findings_store, get_session_repo
-from verdis.db.repos.session_repo import SessionRepository  # noqa: TCH001
-from verdis.db.repos.sqlite_store import SQLiteFindingsStore  # noqa: TCH001
+from verdis.db.repos.session_repo import SessionRepository  # noqa: TC001
+from verdis.db.repos.sqlite_store import SQLiteFindingsStore  # noqa: TC001
 
 logger = structlog.get_logger(__name__)
 

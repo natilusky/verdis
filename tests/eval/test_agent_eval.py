@@ -14,9 +14,9 @@ import pytest
 
 deepeval = pytest.importorskip("deepeval")
 
-from deepeval.dataset import EvaluationDataset, Golden  # noqa: E402
-from deepeval.metrics import GEval  # noqa: E402
-from deepeval.test_case import LLMTestCase, LLMTestCaseParams  # noqa: E402
+from deepeval.dataset import EvaluationDataset, Golden
+from deepeval.metrics import GEval
+from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 
 pytestmark = [pytest.mark.eval, pytest.mark.slow, pytest.mark.timeout(300)]
 

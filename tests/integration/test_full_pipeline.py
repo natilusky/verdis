@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from verdis.agents.crew import VerdisCrew
-from verdis.agents.cto import CTOAdvisor
 from verdis.agents.runner import AgentContext, AgentRunner
-from verdis.agents.secops import SecOpsAdvisor
 from verdis.agents.workflow import AnalysisWorkflow, WorkflowState
 from verdis.models.finding import Finding
 
@@ -26,48 +23,52 @@ def _mock_inference(response_json: str) -> MagicMock:
     return mock
 
 
-_CTO_RESPONSE = json.dumps([
-    {
-        "file_path": "app.py",
-        "line_start": 10,
-        "line_end": 15,
-        "severity": "MEDIUM",
-        "confidence": "Likely",
-        "title": "Tight coupling between modules",
-        "description": "Direct import creates tight coupling.",
-        "evidence": "from db import query",
-        "suggestion": "Use dependency injection.",
-        "rule_id": "ARCH001",
-    },
-    {
-        "file_path": "app.py",
-        "line_start": 20,
-        "line_end": 20,
-        "severity": "HIGH",
-        "confidence": "Verified",
-        "title": "SQL injection risk",
-        "description": "String formatting in query.",
-        "evidence": "f\"SELECT * FROM {table}\"",
-        "suggestion": "Use parameterized queries.",
-        "rule_id": "SEC001",
-    },
-])
+_CTO_RESPONSE = json.dumps(
+    [
+        {
+            "file_path": "app.py",
+            "line_start": 10,
+            "line_end": 15,
+            "severity": "MEDIUM",
+            "confidence": "Likely",
+            "title": "Tight coupling between modules",
+            "description": "Direct import creates tight coupling.",
+            "evidence": "from db import query",
+            "suggestion": "Use dependency injection.",
+            "rule_id": "ARCH001",
+        },
+        {
+            "file_path": "app.py",
+            "line_start": 20,
+            "line_end": 20,
+            "severity": "HIGH",
+            "confidence": "Verified",
+            "title": "SQL injection risk",
+            "description": "String formatting in query.",
+            "evidence": 'f"SELECT * FROM {table}"',
+            "suggestion": "Use parameterized queries.",
+            "rule_id": "SEC001",
+        },
+    ]
+)
 
-_SECOPS_RESPONSE = json.dumps([
-    {
-        "file_path": "app.py",
-        "line_start": 20,
-        "line_end": 20,
-        "severity": "CRITICAL",
-        "confidence": "Verified",
-        "title": "SQL injection vulnerability",
-        "description": "User input in SQL string.",
-        "evidence": "f\"SELECT * FROM {table}\"",
-        "suggestion": "Use parameterized queries.",
-        "rule_id": "SEC001",
-        "cwe_id": "CWE-89",
-    },
-])
+_SECOPS_RESPONSE = json.dumps(
+    [
+        {
+            "file_path": "app.py",
+            "line_start": 20,
+            "line_end": 20,
+            "severity": "CRITICAL",
+            "confidence": "Verified",
+            "title": "SQL injection vulnerability",
+            "description": "User input in SQL string.",
+            "evidence": 'f"SELECT * FROM {table}"',
+            "suggestion": "Use parameterized queries.",
+            "rule_id": "SEC001",
+            "cwe_id": "CWE-89",
+        },
+    ]
+)
 
 
 @pytest.mark.integration
@@ -110,7 +111,7 @@ async def test_review_to_db_roundtrip() -> None:
     workflow = AnalysisWorkflow(crew=mock_crew, findings_store=mock_store)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-roundtrip",
         project_id="proj-roundtrip",
         files=[("app.py", "x = 1", "python")],
@@ -172,7 +173,7 @@ async def test_consensus_persisted_to_db() -> None:
     workflow = AnalysisWorkflow(crew=mock_crew, findings_store=mock_store)
 
     state = WorkflowState(
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-consensus-db",
         project_id="proj-consensus-db",
         files=[("app.py", "x = 1", "python")],
@@ -238,7 +239,7 @@ async def test_review_with_search_context() -> None:
         file_path="app.py",
         code="import utils",
         language="python",
-        project_path="/tmp/test",  # noqa: S108
+        project_path="/tmp/test",
         session_id="sess-search",
         search_results=search_results,
     )

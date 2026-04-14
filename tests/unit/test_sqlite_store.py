@@ -80,7 +80,9 @@ class TestSaveFindings:
     @pytest.mark.asyncio
     async def test_saves_new_finding(self, store, project_id, analysis_session_id):
         count = await store.save_findings(
-            project_id, analysis_session_id, [_sample_finding()],
+            project_id,
+            analysis_session_id,
+            [_sample_finding()],
         )
         assert count == 1
 
@@ -92,7 +94,9 @@ class TestSaveFindings:
             _sample_finding(fingerprint="fp3", title="Finding 3"),
         ]
         count = await store.save_findings(
-            project_id, analysis_session_id, findings,
+            project_id,
+            analysis_session_id,
+            findings,
         )
         assert count == 3
 
@@ -105,14 +109,20 @@ class TestSaveFindings:
 
     @pytest.mark.asyncio
     async def test_creates_file_record(
-        self, store, session_factory, project_id, analysis_session_id,
+        self,
+        store,
+        session_factory,
+        project_id,
+        analysis_session_id,
     ):
         await store.save_findings(
-            project_id, analysis_session_id,
+            project_id,
+            analysis_session_id,
             [_sample_finding(file_path="new_file.py")],
         )
         async with session_factory() as session:
             from sqlalchemy import select
+
             result = await session.execute(
                 select(FileRecord).where(FileRecord.file_path == "new_file.py"),
             )
@@ -123,7 +133,9 @@ class TestSaveFindings:
     async def test_handles_invalid_severity(self, store, project_id, analysis_session_id):
         finding = _sample_finding(severity="BOGUS")
         count = await store.save_findings(
-            project_id, analysis_session_id, [finding],
+            project_id,
+            analysis_session_id,
+            [finding],
         )
         assert count == 1  # Falls back to MEDIUM
 
@@ -134,7 +146,9 @@ class TestGetProjectFindings:
     @pytest.mark.asyncio
     async def test_returns_saved_findings(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [_sample_finding()],
+            project_id,
+            analysis_session_id,
+            [_sample_finding()],
         )
         findings = await store.get_project_findings(project_id)
         assert len(findings) == 1
@@ -143,14 +157,18 @@ class TestGetProjectFindings:
     @pytest.mark.asyncio
     async def test_filter_by_severity(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [
+            project_id,
+            analysis_session_id,
+            [
                 _sample_finding(fingerprint="fp1", severity="HIGH"),
                 _sample_finding(fingerprint="fp2", severity="LOW"),
             ],
         )
         from verdis.db.repos.base import FindingsFilter
+
         findings = await store.get_project_findings(
-            project_id, FindingsFilter(severity=Severity.HIGH),
+            project_id,
+            FindingsFilter(severity=Severity.HIGH),
         )
         assert len(findings) == 1
         assert findings[0].severity == "HIGH"
@@ -163,7 +181,9 @@ class TestGetProjectFindings:
     @pytest.mark.asyncio
     async def test_ordered_by_severity_then_date(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [
+            project_id,
+            analysis_session_id,
+            [
                 _sample_finding(fingerprint="fp1", severity="LOW", title="Low"),
                 _sample_finding(fingerprint="fp2", severity="CRITICAL", title="Critical"),
                 _sample_finding(fingerprint="fp3", severity="HIGH", title="High"),
@@ -179,10 +199,16 @@ class TestGetFinding:
 
     @pytest.mark.asyncio
     async def test_returns_full_detail(
-        self, store, session_factory, project_id, analysis_session_id,
+        self,
+        store,
+        session_factory,
+        project_id,
+        analysis_session_id,
     ):
         await store.save_findings(
-            project_id, analysis_session_id, [_sample_finding()],
+            project_id,
+            analysis_session_id,
+            [_sample_finding()],
         )
         # Get the finding ID
         findings = await store.get_project_findings(project_id)
@@ -205,7 +231,9 @@ class TestUpdateFindingState:
     @pytest.mark.asyncio
     async def test_valid_transition(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [_sample_finding()],
+            project_id,
+            analysis_session_id,
+            [_sample_finding()],
         )
         findings = await store.get_project_findings(project_id)
         finding_id = findings[0].id
@@ -219,7 +247,9 @@ class TestUpdateFindingState:
     @pytest.mark.asyncio
     async def test_invalid_transition_raises(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [_sample_finding()],
+            project_id,
+            analysis_session_id,
+            [_sample_finding()],
         )
         findings = await store.get_project_findings(project_id)
         finding_id = findings[0].id
@@ -245,7 +275,9 @@ class TestGetStatistics:
     @pytest.mark.asyncio
     async def test_counts_by_severity(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [
+            project_id,
+            analysis_session_id,
+            [
                 _sample_finding(fingerprint="fp1", severity="HIGH"),
                 _sample_finding(fingerprint="fp2", severity="HIGH"),
                 _sample_finding(fingerprint="fp3", severity="LOW"),
@@ -263,7 +295,9 @@ class TestDeleteFindings:
     @pytest.mark.asyncio
     async def test_deletes_all(self, store, project_id, analysis_session_id):
         await store.save_findings(
-            project_id, analysis_session_id, [
+            project_id,
+            analysis_session_id,
+            [
                 _sample_finding(fingerprint="fp1"),
                 _sample_finding(fingerprint="fp2"),
             ],
@@ -280,7 +314,11 @@ class TestSaveFindingsConsensus:
 
     @pytest.mark.asyncio
     async def test_save_findings_with_consensus_fields(
-        self, store, session_factory, project_id, analysis_session_id,
+        self,
+        store,
+        session_factory,
+        project_id,
+        analysis_session_id,
     ):
         """Save a finding with agents_found_by and consensus, then verify persistence."""
         finding = _sample_finding(
@@ -289,13 +327,16 @@ class TestSaveFindingsConsensus:
             consensus=True,
         )
         count = await store.save_findings(
-            project_id, analysis_session_id, [finding],
+            project_id,
+            analysis_session_id,
+            [finding],
         )
         assert count == 1
 
         # Query back from DB and check the columns
         async with session_factory() as session:
             from sqlalchemy import select
+
             from verdis.db.models import FindingRecord
 
             result = await session.execute(
