@@ -2,10 +2,10 @@
 
 **Continuous Project Intelligence Engine**
 
-[![PyPI version](https://img.shields.io/pypi/v/verdis)](https://pypi.org/project/verdis/)
-[![Python versions](https://img.shields.io/pypi/pyversions/verdis)](https://pypi.org/project/verdis/)
-[![License](https://img.shields.io/github/license/netanel/Nexus)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/netanel/Nexus/ci.yml?branch=main&label=CI)](https://github.com/netanel/Nexus/actions)
+[![Status](https://img.shields.io/badge/status-pre--release-orange)](https://github.com/natilusky/verdis)
+[![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://python.org)
+[![License](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-macOS_Apple_Silicon-lightgrey)](https://www.apple.com/mac/)
 
 ## Overview
 
@@ -31,8 +31,8 @@ Verdis is a local-first AI code analysis tool. It runs Gemma 4 26B MoE via Ollam
 ### From a local clone (editable, recommended while pre-release)
 
 ```bash
-git clone https://github.com/netanel/Nexus.git
-cd Nexus
+git clone https://github.com/natilusky/verdis.git
+cd verdis
 uv tool install --overrides overrides.txt --editable .
 verdis doctor
 ```
@@ -94,8 +94,8 @@ verdis config set llm.model "gemma4:26b"
 ## Development
 
 ```bash
-git clone https://github.com/netanel/Nexus.git
-cd Nexus
+git clone https://github.com/natilusky/verdis.git
+cd verdis
 uv sync --all-extras
 uv run pytest tests/unit
 ```
