@@ -2,10 +2,10 @@
 
 **Continuous Project Intelligence Engine**
 
-[![PyPI version](https://img.shields.io/pypi/v/verdis)](https://pypi.org/project/verdis/)
-[![Python versions](https://img.shields.io/pypi/pyversions/verdis)](https://pypi.org/project/verdis/)
-[![License](https://img.shields.io/github/license/netanel/Nexus)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/netanel/Nexus/ci.yml?branch=main&label=CI)](https://github.com/netanel/Nexus/actions)
+[![Status](https://img.shields.io/badge/status-pre--release-orange)](https://github.com/natilusky/verdis)
+[![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://python.org)
+[![License](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-macOS_Apple_Silicon-lightgrey)](https://www.apple.com/mac/)
 
 ## Overview
 
@@ -22,17 +22,34 @@ Verdis is a local-first AI code analysis tool. It runs Gemma 4 26B MoE via Ollam
 
 ## Installation
 
-```bash
-pip install verdis
-# or
-uv add verdis
-```
-
 **Prerequisites:**
 
 - Python 3.12+
 - [Ollama](https://ollama.ai) with Gemma 4 model pulled
 - macOS Apple Silicon recommended (M-series, 24GB+ RAM)
+
+### From a local clone (editable, recommended while pre-release)
+
+```bash
+git clone https://github.com/natilusky/verdis.git
+cd verdis
+uv tool install --overrides overrides.txt --editable .
+verdis doctor
+```
+
+The `--overrides overrides.txt` flag is required: `uv tool install` does
+not read `[tool.uv] override-dependencies` from `pyproject.toml`, so the
+upstream crewai pins on pydantic/click/pydantic-settings need to be
+relaxed explicitly. See [`overrides.txt`](overrides.txt) for the
+rationale behind each override.
+
+### From PyPI (once published)
+
+```bash
+uv tool install verdis
+# or
+pipx install verdis
+```
 
 ## Quick Start
 
@@ -77,8 +94,8 @@ verdis config set llm.model "gemma4:26b"
 ## Development
 
 ```bash
-git clone https://github.com/netanel/Nexus.git
-cd Nexus
+git clone https://github.com/natilusky/verdis.git
+cd verdis
 uv sync --all-extras
 uv run pytest tests/unit
 ```

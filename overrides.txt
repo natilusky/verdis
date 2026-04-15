@@ -1,0 +1,21 @@
+# Dependency overrides for `uv tool install` / `pip install`.
+#
+# uv tool install does NOT read [tool.uv] override-dependencies from
+# pyproject.toml (that section only applies to `uv sync` inside the
+# project). So any install path that reuses pip's resolver needs to
+# be told about these overrides explicitly via --overrides.
+#
+# Usage:
+#   uv tool install --overrides overrides.txt --editable .
+#   pip install --constraint overrides.txt -e .
+#
+# Keep this file in sync with [tool.uv] override-dependencies in
+# pyproject.toml.
+
+# crewai stable pins pydantic-settings<2.11 — we need 2.13+ for deep_merge.
+pydantic-settings>=2.13.0
+# crewai pins click<8.2 — typer 0.24+ needs 8.2.1+.
+click>=8.2.1
+# crewai pins pydantic<2.12 — but 2.12+ (pydantic-core 2.46, jiter 0.14)
+# is the first release with working Python 3.14 wheels.
+pydantic>=2.12.0
