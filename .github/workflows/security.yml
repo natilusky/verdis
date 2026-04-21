@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v8.0.0
+      - uses: astral-sh/setup-uv@v8.1.0
       # We can't use pypa/gh-action-pip-audit with a requirements.txt export:
       # pip-audit invokes `pip install --dry-run` internally, and pip doesn't
       # honor uv's `[tool.uv] override-dependencies`, so it hits a spurious
