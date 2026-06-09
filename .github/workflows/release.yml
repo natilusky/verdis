@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v8.0.0
+        uses: astral-sh/setup-uv@v8.2.0
         with:
           enable-cache: true
 
@@ -58,7 +58,7 @@ jobs:
       url: https://pypi.org/p/verdis
     steps:
       - name: Setup uv
-        uses: astral-sh/setup-uv@v8.0.0
+        uses: astral-sh/setup-uv@v8.2.0
 
       - name: Download distributions
         uses: actions/download-artifact@v8

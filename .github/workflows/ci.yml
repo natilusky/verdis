@@ -66,7 +66,7 @@ jobs:
           echo "UV_PYTHON=$PY_BIN" >> "$GITHUB_ENV"
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v8.0.0
+        uses: astral-sh/setup-uv@v8.2.0
         with:
           enable-cache: true
           cache-suffix: ${{ matrix.python-version }}
@@ -107,7 +107,7 @@ jobs:
         # accept OIDC from this workflow). Until then the upload 404s.
         if: matrix.python-version == '3.13'
         continue-on-error: true
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           use_oidc: true
           files: ./coverage.xml
